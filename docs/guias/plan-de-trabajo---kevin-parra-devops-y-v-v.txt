@@ -1,0 +1,109 @@
+================================================================================
+PLAN DE TRABAJO INDIVIDUAL - PROYECTO INTEGRADOR INCIDENTFLOW (GRUPO 6)
+================================================================================
+Integrante: Kevin Bryan Parra Burbano
+Asignaturas: DevOps + Verificación y Validación de Software
+Rol:        Desarrollador Backend / Automatización y Pruebas Unitarias-POO
+Entrega:    Domingo 3 de enero de 2027, 23:59
+Defensa:    20 minutos (Bloque DevOps: 6 min | Bloque V&V: 6 min)
+================================================================================
+
+1. OBJETIVO PRINCIPAL
+Construir la API REST y la lógica de negocio de IncidentFlow aplicando
+programación orientada a objetos (POO) y las 6 reglas de negocio obligatorias,
+automatizar el entorno con scripts, separar los 3 ambientes (DEV, TEST, PROD) y
+lograr una cobertura de pruebas unitarias >= 80%.
+
+Stack definitivo acordado: FastAPI + PostgreSQL (backend Python + FastAPI +
+Uvicorn; PostgreSQL 16 en DEV y PROD; SQLite en memoria solo para TEST).
+
+2. PASO A PASO DE ACTIVIDADES
+
+--- FASE 1: Diseño POO y Requerimientos Backend (Días 1-3) ---
+[ ] 1. Diseñar e implementar al menos 3 clases/componentes diferenciados:
+       - Usuario (roles: admin / estándar, hash seguro de contraseña).
+       - Incidencia (atributos, validación de fechas, estados y prioridades).
+       - GestorIncidencias (registro, consulta, filtrado, asignación, historial
+         e indicadores).
+[ ] 2. Implementar todos los requerimientos funcionales (RF01 a RF10) en la API
+       REST con FastAPI + PostgreSQL:
+       - RF01: Registro de usuarios.
+       - RF02: Autenticación (login/logout, contraseñas con hash seguro - RNF03).
+       - RF03: Registro de incidencias (título, descripción, prioridad, fecha).
+       - RF04: Consulta de incidencias.
+       - RF05: Actualización de información y estado.
+       - RF06: Asignación de responsables.
+       - RF07: Gestión de estados (pendiente, en proceso, resuelta, cerrada).
+       - RF08: Búsqueda y filtrado (por prioridad, responsable o estado).
+       - RF09: Historial de cambios relevantes.
+       - RF10: Panel de indicadores (estadísticas básicas).
+[ ] 3. Garantizar que el backend valide las 6 REGLAS DE NEGOCIO obligatorias:
+       1) No se permite registrar una incidencia sin título.
+       2) La prioridad debe ser: baja, media, alta o crítica.
+       3) Una incidencia cerrada no puede modificarse sin reabrirla.
+       4) Una incidencia solo puede asignarse a un usuario registrado.
+       5) No se permiten fechas de resolución anteriores a la de registro.
+       6) Usuarios sin permisos administrativos no pueden eliminar incidencias.
+[ ] 4. Exponer el endpoint GET /health con FastAPI para monitoreo y estado de
+       la conexión a PostgreSQL (coordinar contrato JSON y entrypoint de
+       Uvicorn con Alexander).
+
+--- FASE 2: Administración de 3 Ambientes (Días 4-6) ---
+[ ] 5. Configurar 3 ambientes diferenciados mediante variables de entorno:
+       - DEV (Desarrollo): implementación y depuración (debug activo, PostgreSQL).
+       - TEST (Pruebas): ejecución de pruebas automatizadas (BD aislada/SQLite
+         en memoria).
+       - PROD (Producción/Demo): versión final (debug desactivado, PostgreSQL).
+[ ] 6. Crear archivos de plantilla (.env.dev.example, .env.test.example,
+       .env.prod.example) alineados a .env.example y documentar sus diferencias
+       en una tabla. NO subir archivos .env reales.
+[ ] 7. Tomar capturas demostrando cada ambiente en funcionamiento.
+
+--- FASE 3: Automatización mediante Scripts (Días 7-8) ---
+[ ] 8. Crear los 3 scripts obligatorios en la carpeta /scripts:
+       - setup.sh: instala o verifica dependencias y prepara el entorno.
+       - run.sh:   inicia los servicios necesarios.
+       - test.sh:  ejecuta todas las pruebas automatizadas y cobertura.
+[ ] 9. Asegurar que los 3 scripts incluyan:
+       - Mensajes informativos (echo claros).
+       - Validación básica de errores (set -e o condicionales).
+       - Códigos de salida apropiados (exit 0 / exit 1).
+       - Instrucciones de ejecución (permisos chmod +x).
+
+--- FASE 4: Pruebas Unitarias y POO - V&V (Días 9-13) ---
+[ ] 10. Implementar al menos 8 pruebas unitarias automatizadas (ej. pytest)
+        cubriendo las reglas de negocio:
+        - Registro válido, rechazo de título vacío, prioridades válidas/inválidas,
+          actualización de estados, verificación de permisos, cálculo de
+          indicadores, validación de fechas y reglas de asignación.
+[ ] 11. Implementar al menos 3 pruebas de software orientado a objetos (POO)
+        que evalúen métodos, estados de objetos, interacción entre clases,
+        manejo de excepciones y uso de mocks cuando corresponda.
+[ ] 12. Generar el reporte de cobertura de líneas apuntando a la meta sugerida
+        de >= 80% en la lógica de negocio.
+
+--- FASE 5: Informe Técnico y Defensa (Días 14-17) ---
+[ ] 13. Redactar las secciones del informe técnico: Requerimientos (3),
+        Infraestructura y ambientes (6) y Automatización (7).
+[ ] 14. Incluir las evidencias de pytest y el reporte de cobertura en Resultados
+        de pruebas (10).
+[ ] 15. Preparar la demostración de los scripts, ambientes y pruebas unitarias/
+        POO para la defensa grupal.
+
+3. EVIDENCIAS OBLIGATORIAS A ENTREGAR
+- Código backend modular y limpio (FastAPI + PostgreSQL) con las 3 clases POO y
+  las 6 reglas.
+- Archivos de configuración de los 3 ambientes y capturas de ejecución.
+- Scripts setup.sh, run.sh y test.sh funcionando sin errores.
+- Código de las 8+ pruebas unitarias y 3+ pruebas POO.
+- Capturas/reporte de ejecución de pruebas y cobertura (>= 80%).
+
+4. RECOMENDACIONES CLAVE
+- Aplica hash seguro (bcrypt, argon2 o passlib) desde el principio para cumplir
+  el RNF03 de seguridad.
+- Usa PostgreSQL 16 en DEV/PROD y una BD en memoria (SQLite) únicamente para el
+  ambiente TEST, así las pruebas corren rápido y no contaminan datos.
+- Coordina con Andrea el contrato de la API (rutas JSON y códigos HTTP) desde
+  el día 2 para que el frontend avance sin bloqueos.
+- Asegúrate de que test.sh funcione tanto en tu máquina como en GitHub Actions.
+================================================================================

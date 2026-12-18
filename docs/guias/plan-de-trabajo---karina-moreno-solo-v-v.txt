@@ -1,0 +1,104 @@
+================================================================================
+PLAN DE TRABAJO INDIVIDUAL - PROYECTO INTEGRADOR INCIDENTFLOW (GRUPO 6)
+================================================================================
+Integrante: Karina Elizabeth Moreno Cadena
+Asignaturas: Verificación y Validación de Software
+Rol:        Líder de QA / Planificación, Rendimiento (JMeter) y Defectos
+Entrega:    Domingo 3 de enero de 2027, 23:59
+Defensa:    20 minutos (Bloque V&V: 6 min + resultados/conclusiones)
+================================================================================
+
+1. OBJETIVO PRINCIPAL
+Liderar la estrategia de Verificación y Validación (V&V) de IncidentFlow:
+elaborar el Plan de Pruebas, consolidar la matriz de trazabilidad con mínimo 25
+casos de prueba, ejecutar las pruebas de carga y estrés en Apache JMeter y
+gestionar el registro de defectos y validación funcional.
+
+2. PASO A PASO DE ACTIVIDADES
+
+--- FASE 1: Plan de Pruebas (Días 1-4) ---
+[ ] 1. Elaborar el Plan de Pruebas completo con los 9 puntos obligatorios:
+       1) Objetivos de las pruebas.
+       2) Alcance.
+       3) Funcionalidades que serán evaluadas (RF01-RF10 y reglas de negocio).
+       4) Tipos y niveles de prueba.
+       5) Herramientas (pytest, Apache JMeter, Postman/Selenium, etc.).
+       6) Responsables (los 4 integrantes del grupo).
+       7) Criterios de entrada y salida.
+       8) Riesgos identificados y mitigación.
+       9) Estrategia de documentación de defectos.
+
+--- FASE 2: Matriz de 25 Casos de Prueba y Trazabilidad (Días 5-9) ---
+[ ] 2. Crear el documento/tabla maestra con un MÍNIMO DE 25 casos de prueba:
+       - 8 casos de pruebas Unitarias (coordinar resultados con Kevin).
+       - 5 casos de pruebas de Integración (coordinar con Alexander).
+       - 5 casos de pruebas de Sistema y Funcionales (coordinar con Andrea).
+       - 4 casos de pruebas Negativas y de Valores Límite (coordinar con Andrea).
+       - 3 casos de pruebas de Software Orientado a Objetos (coordinar con Kevin).
+[ ] 3. Verificar que CADA uno de los 25 casos incluya los 9 campos exigidos:
+       - Identificador (ej. CP-U01, CP-I01, CP-S01...).
+       - Requerimiento relacionado (trazabilidad RNF07).
+       - Objetivo.
+       - Precondiciones.
+       - Datos de entrada.
+       - Procedimiento.
+       - Resultado esperado.
+       - Resultado obtenido.
+       - Estado (Aprobado / Fallido).
+
+--- FASE 3: Pruebas de Carga y Estrés en Apache JMeter (Días 10-13) ---
+[ ] 4. Preparar el plan de pruebas en Apache JMeter (.jmx) apuntando al
+       endpoint de consulta del listado de incidencias (RF04).
+[ ] 5. Ejecutar la PRUEBA DE CARGA obligatoria:
+       - 20 usuarios concurrentes.
+       - Duración: 3 minutos.
+       - Verificar el criterio de aceptación RNF02 (95% de solicitudes < 2 s).
+[ ] 6. Ejecutar la PRUEBA DE ESTRÉS obligatoria incrementando la carga:
+       - Escalón 1: 20 usuarios.
+       - Escalón 2: 40 usuarios.
+       - Escalón 3: 60 usuarios.
+[ ] 7. Analizar y graficar las métricas clave obtenidas:
+       - Tiempo de respuesta (promedio y percentil 95).
+       - Throughput (solicitudes por segundo).
+       - Porcentaje de errores.
+       - Punto de degradación del servicio.
+[ ] 8. Documentar el entorno donde corrieron las pruebas (CPU, RAM, Docker) y
+       justificar si la carga de 20 usuarios es representativa.
+
+--- FASE 4: Gestión de Defectos y Validación Funcional (Días 12-15) ---
+[ ] 9. Elaborar el Registro de Defectos con todos los campos exigidos:
+       - Identificador (ej. DEF-001).
+       - Descripción del defecto.
+       - Severidad (Crítica, Alta, Media, Baja).
+       - Pasos para reproducir.
+       - Resultado esperado vs. Resultado obtenido.
+       - Estado (Abierto, En corrección, Cerrado/Verificado).
+       - Acción correctiva aplicada por el equipo.
+[ ] 10. Ejecutar escenarios representativos de usuario final para confirmar la
+        validación funcional completa de IncidentFlow antes de la entrega.
+
+--- FASE 5: Informe Técnico y Defensa (Días 15-17) ---
+[ ] 11. Redactar las secciones del informe técnico: Estrategia de V&V (9),
+        Resultados de pruebas (10 - consolidando lo de todos) y Problemas
+        encontrados (12).
+[ ] 12. Preparar los gráficos de JMeter, la matriz de trazabilidad y el registro
+        de defectos para exponer en el bloque de V&V de la defensa grupal.
+
+3. EVIDENCIAS OBLIGATORIAS A ENTREGAR
+- Plan de Pruebas completo.
+- Matriz de trazabilidad con los 25+ casos de prueba documentados y ejecutados.
+- Archivo .jmx, reportes y gráficos de Apache JMeter (carga y estrés).
+- Tabla de registro de defectos encontrados y corregidos.
+- Secciones 9, 10 y 12 del informe técnico.
+
+4. RECOMENDACIONES CLAVE
+- No esperes al final para el Plan de Pruebas ni la plantilla de los 25 casos:
+  déjalos listos la primera semana y solo ve llenando "Resultado obtenido" y
+  "Estado" cuando el código esté funcionando.
+- Ejecuta las pruebas de JMeter por línea de comandos (non-GUI mode) para
+  obtener el reporte HTML automático con gráficos profesionales y sin saturar
+  la memoria de tu computadora.
+- Registra defectos reales que encuentren durante las pruebas (aunque sean
+  menores de validación o mensajes de error); los docentes evalúan que exista
+  gestión real de defectos, no que no haya habido errores nunca.
+================================================================================

@@ -1,0 +1,83 @@
+================================================================================
+PLAN DE TRABAJO INDIVIDUAL - PROYECTO INTEGRADOR INCIDENTFLOW (GRUPO 6)
+================================================================================
+Integrante: Andrea Monserrath Vinueza Valdiviezo
+Asignaturas: DevOps + Verificación y Validación de Software
+Rol:        Desarrolladora Frontend / Gestión Ágil y Pruebas de Sistema
+Entrega:    Domingo 3 de enero de 2027, 23:59
+Defensa:    20 minutos (Bloque DevOps: 6 min | Bloque V&V: 6 min)
+================================================================================
+
+1. OBJETIVO PRINCIPAL
+Organizar y documentar la metodología ágil del equipo (Kanban),
+desarrollar la interfaz web completa y usable de IncidentFlow, y ejecutar las
+pruebas de sistema, usabilidad y casos negativos/valores límite.
+
+2. PASO A PASO DE ACTIVIDADES
+
+--- FASE 1: Metodología Ágil - DevOps (Días 1-3) ---
+[ ] 1. Seleccionar la metodología ágil Kanban y justificar por qué se
+       adapta mejor a un equipo de 4 personas y 17 días de trabajo.
+[ ] 2. Crear el tablero digital GitHub Projects (IncidentFlow Kanban) con los roles
+       de cada integrante y las tareas iniciales (Product Backlog).
+[ ] 3. Mantener actualizado el tablero durante todo el proyecto (BACKLOG,
+       EN PROGRESO, EN REVISION / PRUEBAS, BLOQUEADO, HECHO).
+[ ] 4. Registrar evidencias de seguimiento: capturas del tablero en distintos
+       días, asignación de responsables y breves minutas de reuniones/acuerdos.
+
+--- FASE 2: Desarrollo del Frontend Web (Días 4-9) ---
+[ ] 5. Construir las pantallas web conectadas a la API REST de Kevin:
+       - Registro de usuario y Login / Logout (RF01, RF02).
+       - Listado de incidencias con búsqueda y filtros por prioridad,
+         responsable y estado (RF04, RF08).
+       - Formulario de creación y edición de incidencias (RF03, RF05).
+       - Asignación de responsable y cambio de estados (RF06, RF07).
+       - Vista de historial de cambios por incidencia (RF09).
+       - Panel de indicadores / dashboard básico con estadísticas (RF10).
+[ ] 6. Implementar validaciones claras en formularios (título obligatorio,
+       prioridades permitidas, mensajes de error amigables del backend).
+[ ] 7. Asegurar que la interfaz muestre claramente cuándo un botón/acción no
+       está permitido según rol o estado (ej. incidencia cerrada o sin permisos
+       de administrador).
+
+--- FASE 3: Pruebas de Sistema, Web y Negativas - V&V (Días 10-13) ---
+[ ] 8. Ejecutar y documentar al menos 5 pruebas de sistema y aplicaciones web
+       evaluando funcionalidad, seguridad básica, usabilidad, compatibilidad y
+       manejo de errores:
+       1) Registrar una incidencia correctamente.
+       2) Intentar registrar una incidencia sin título.
+       3) Consultar una incidencia inexistente.
+       4) Intentar modificar/eliminar una incidencia sin autorización.
+       5) Validar comportamiento de formularios y navegación.
+[ ] 9. Ejecutar y documentar al menos 4 pruebas negativas y de valores límite
+       basadas en las reglas de negocio (ej. fecha de resolución anterior a
+       registro, prioridad inválida, modificar incidencia cerrada sin reabrir,
+       asignar a usuario inexistente).
+[ ] 10. Tomar capturas limpias de todas las pantallas del sistema funcionando
+        para el entregable de evidencias técnicas.
+
+--- FASE 4: Informe Técnico y Defensa (Días 14-17) ---
+[ ] 11. Redactar las secciones del informe técnico: Introducción (1),
+        Descripción del problema (2), Metodología de desarrollo (5),
+        Conclusiones (13) y Recomendaciones (14).
+[ ] 12. Verificar junto con todo el grupo que el informe final cumpla la
+        extensión sugerida de 15 a 20 páginas y tenga buena presentación.
+[ ] 13. Preparar la demostración visual del tablero ágil y de la interfaz web
+        funcionando para la defensa grupal.
+
+3. EVIDENCIAS OBLIGATORIAS A ENTREGAR
+- Capturas del tablero ágil, backlog, roles y seguimiento de reuniones.
+- Código frontend completo y capturas de todas las pantallas de IncidentFlow.
+- Evidencias de las 5+ pruebas de sistema y 4+ pruebas negativas/límite.
+- Secciones 1, 2, 5, 13 y 14 del informe técnico.
+
+4. RECOMENDACIONES CLAVE
+- Mantén el frontend simple y limpio (HTML, CSS y JS o framework ligero) para
+  integrarlo rápido con Nginx en Docker sin problemas de compilación.
+- Si usas GitHub Projects dentro del mismo repo de Alexander, tendrás toda la
+  evidencia ágil en un solo lugar y enlazada a los commits.
+- Toma capturas del tablero al inicio, a la mitad y al final del proyecto; los
+  docentes valoran ver el progreso real en el tiempo.
+- Coordina con Karina las pantallas exactas y datos de prueba que ella usará en
+  su matriz de casos de prueba y registro de defectos.
+================================================================================

@@ -1,0 +1,139 @@
+================================================================================
+BITÁCORA PERSONAL DE AVANCES — ALEXANDER — FASE 1
+Proyecto Integrador IncidentFlow (Grupo 6) — DevOps + V&V
+================================================================================
+
+--------------------------------------------------------------------------------
+1. DATOS GENERALES
+--------------------------------------------------------------------------------
+Integrante : alexandervi1 (Alexander Rafael Villalva Dumancela)
+Rol        : Líder Técnico / Arquitecto DevOps e Integración
+Fecha      : 17 de diciembre de 2026
+Rama       : docs/arquitectura-guias-y-bitacora
+Repositorio: https://github.com/alexandervi1/incidentflow
+Tablero    : IncidentFlow Kanban (GitHub Projects — público)
+PR #1      : cerrado y fusionado (main -> develop)
+             Commit de contenido en main: dee84a3
+             Merge en develop: 1457dbb
+             Rama temporal chore/sync-readme eliminada
+PR nuevo   : pendiente de abrir/fusionar desde esta rama hacia develop
+
+--------------------------------------------------------------------------------
+2. QUÉ SE REALIZÓ EN FASE 1
+--------------------------------------------------------------------------------
+[X] Repositorio público creado: https://github.com/alexandervi1/incidentflow
+[X] Colaboradores invitados con permisos diferenciados:
+    alexandervi1 (Admin), Thedondayo / Andrea3691 / karinaemc (Write)
+[X] Ramas main y develop protegidas con el Ruleset "proteccion-ramas":
+    - Bloquea borrado de ramas y force pushes
+    - Exige Pull Request para integrar cambios
+[X] Estructura base de carpetas subida:
+    /backend, /frontend, /scripts, /tests, /.github/workflows, /docs/diagramas
+[X] Archivos base creados: .gitignore, .env.example, README.md,
+    docs/minutas_kanban.md
+[X] 5 etiquetas creadas: backend, frontend, devops, qa-vyv, docs
+[X] Tablero "IncidentFlow Kanban" (GitHub Projects, público) con 5 columnas
+    exactas: BACKLOG | EN PROGRESO | EN REVISION / PRUEBAS | BLOQUEADO | HECHO
+[X] Sincronización de ramas completada mediante PR #1 (main -> develop):
+    - Fusionado con éxito (commit dee84a3, merge 1457dbb)
+    - Rama temporal chore/sync-readme eliminada
+    - develop local sincronizado por fast-forward
+[X] Stack definitivo acordado con Kevin: FastAPI + PostgreSQL
+    - Frontend: Nginx (nginx:alpine) + HTML/CSS/JS, puerto 8080:80
+    - Backend: Python + FastAPI + Uvicorn, puerto 8000:8000
+    - Base de datos: PostgreSQL 16 (postgres:16-alpine), puerto interno 5432
+[X] Ordenamiento de la documentación personal/equipo y actualización de
+    README.md con diagrama de arquitectura en Mermaid.js:
+    - docs/bitacoras/avances-alexander-fase1.txt
+    - docs/guias/guia-git-pr-e-ia.txt
+    - docs/guias/ con los planes de trabajo y guía Kanban del equipo
+    (preparado en rama docs/arquitectura-guias-y-bitacora; falta fusionar PR)
+
+--------------------------------------------------------------------------------
+3. QUÉ FALTA EN FASE 1 Y FASE 2
+--------------------------------------------------------------------------------
+[ ] Fusionar el Pull Request de esta rama (docs/arquitectura-guias-y-bitacora)
+    hacia develop tras revisión del equipo
+[ ] Exportar (opcional) el diagrama de arquitectura en Draw.io y guardarlo en
+    docs/diagramas/
+[ ] Confirmar con Kevin el contrato final JSON de GET /health (200 ok /
+    503 degraded según conectividad con la base de datos)
+[ ] Confirmar con Kevin el entrypoint exacto de Uvicorn y el puerto interno 8000
+[ ] Crear backend/Dockerfile (Python + FastAPI + Uvicorn, imagen ligera)
+[ ] Crear frontend/Dockerfile (nginx:alpine) + frontend/nginx.conf con proxy
+    inverso /api/* -> http://backend:8000/
+[ ] Crear compose.yaml con servicios frontend (8080:80), backend (8000:8000),
+    db (PostgreSQL 16, puerto interno 5432), red incidentflow-net, volumen
+    persistente pgdata y healthchecks
+
+--------------------------------------------------------------------------------
+4. RESUMEN DE SIGUIENTES FASES (PLAN DE ALEXANDER)
+--------------------------------------------------------------------------------
+Fase 2 (Días 4-7) — Contenerización con Docker:
+  Dockerfiles de backend y frontend, compose.yaml, red incidentflow-net,
+  volumen pgdata y evidencias de comandos Docker (build, images, compose
+  config, up -d, ps, logs, down).
+
+Fase 3 (Días 8-11) — Pipeline CI/CD en GitHub Actions:
+  Workflow .github/workflows/ci-cd.yml con las 9 etapas mínimas (checkout,
+  dependencias, análisis estático, pruebas, build de imagen, validación de
+  Compose, despliegue demo, verificación /health y artifact de reporte).
+
+Fase 4 (Días 12-13) — Monitoreo y recuperación ante fallos:
+  Verificación de GET /health, logs estructurados/docker logs y simulacro de
+  fallo controlado con documentación de detección y recuperación.
+
+Fase 5 (Días 12-14) — Pruebas de integración (V&V):
+  Al menos 5 pruebas de integración automatizadas y justificación de la
+  estrategia en el informe técnico.
+
+Fase 6 (Días 15-17) — Informe técnico y defensa:
+  Secciones 4, 8 y 11 del informe, README.md final con instrucciones y
+  preparación de la demostración en vivo.
+
+Entrega: domingo 3 de enero de 2027, 23:59.
+
+--------------------------------------------------------------------------------
+5. CÓMO SE HIZO
+--------------------------------------------------------------------------------
+Flujo Git aplicado para esta tarea (comandos verificados):
+
+  git status
+  git checkout develop
+  git pull origin develop
+  git checkout -b docs/arquitectura-guias-y-bitacora
+  mkdir -p docs/bitacoras docs/guias
+  # creación/edición de README.md, docs/bitacoras/... y docs/guias/...
+  git status
+  git diff --stat
+  # pendiente de aprobación: git add, git commit y git push
+  # luego: abrir PR con base develop y compare docs/arquitectura-guias-y-bitacora
+
+Sincronización del PR #1 (verificada):
+  - PR #1: main -> develop
+  - Commit de contenido en main: dee84a3
+  - Merge resultante en develop: 1457dbb
+  - Rama temporal chore/sync-readme eliminada
+  - develop local actualizado por fast-forward tras el merge
+
+Verificación de seguridad:
+  - No se editó main ni develop directamente.
+  - No se incluyeron archivos .env reales, credenciales ni secretos.
+  - No se modificaron backend/, frontend/, scripts/, tests/ ni .github/.
+  - No se incluyeron códigos estudiantiles ni notas académicas personales.
+
+--------------------------------------------------------------------------------
+6. USO DE IA
+--------------------------------------------------------------------------------
+Se utilizó apoyo de un asistente de IA para:
+  - Revisar capturas y estado del repositorio.
+  - Estructurar la documentación y el diagrama de arquitectura.
+  - Validar los pasos y comandos de Git Flow.
+
+Alexander verificó cada comando, diff y Pull Request antes de fusionar.
+La IA no ejecutó commits ni push sin aprobación; la revisión y decisión final
+de integración fueron humanas.
+
+================================================================================
+FIN DE LA BITÁCORA — FASE 1
+================================================================================

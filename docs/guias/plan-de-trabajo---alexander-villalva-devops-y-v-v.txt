@@ -1,0 +1,130 @@
+================================================================================
+PLAN DE TRABAJO INDIVIDUAL - PROYECTO INTEGRADOR INCIDENTFLOW (GRUPO 6)
+================================================================================
+Integrante:  Alexander Rafael Villalva Dumancela
+Asignaturas: DevOps + Verificación y Validación de Software
+Rol:         Líder Técnico / Arquitecto DevOps e Integración
+Repositorio: https://github.com/alexandervi1/incidentflow (público)
+Tablero:     IncidentFlow Kanban (GitHub Projects)
+Entrega:     Domingo 3 de enero de 2027, 23:59
+Defensa:     20 minutos (Bloque DevOps: 6 min | Bloque V&V: 6 min)
+================================================================================
+
+1. OBJETIVO PRINCIPAL
+Garantizar la infraestructura reproducible del proyecto IncidentFlow mediante
+contenedores (Docker y Docker Compose), automatizar el flujo de integración y
+entrega continua (CI/CD), implementar el monitoreo con recuperación ante fallos
+y ejecutar las pruebas de integración entre los servicios.
+
+Stack definitivo acordado: FastAPI + PostgreSQL (backend Python + FastAPI +
+Uvicorn, base de datos PostgreSQL 16, frontend Nginx + HTML/CSS/JS).
+
+2. PASO A PASO DE ACTIVIDADES
+
+--- FASE 1: Repositorio y Arquitectura (Días 1-3) ---
+[X] 1. Crear el repositorio en GitHub con ramas protegidas (main y develop) y
+       agregar a los 3 compañeros como colaboradores.
+       (Completado: ruleset proteccion-ramas activo en main y develop exigiendo
+       Pull Request, tablero IncidentFlow Kanban y etiquetas configuradas,
+       sincronización inicial main -> develop cerrada vía PR #1 [commit dee84a3,
+       merge 1457dbb] y rama temporal chore/sync-readme eliminada.)
+[X] 2. Definir la estructura base de carpetas (/backend, /frontend, /scripts,
+       /tests, /.github/workflows, /docs).
+       (Completado: estructura base creada junto con .env.example, .gitignore
+       y README.md corregido. Pendiente subir docs/guias/ y docs/bitacoras/
+       mediante Pull Request hacia develop.)
+[X] 3. Diseñar el diagrama de arquitectura que muestre claramente:
+       (Completado en README.md con diagrama Mermaid.js dentro de la rama
+       docs/arquitectura-guias-y-bitacora; pendiente fusionar PR. Exportación
+       opcional a Draw.io en docs/diagramas/.)
+       - Servicio Frontend (Nginx + HTML/CSS/JS, puerto 8080:80)
+       - Servicio Backend (API REST en Python con FastAPI + Uvicorn, 8000:8000)
+       - Persistencia de datos (PostgreSQL 16, puerto interno 5432)
+       - Flujo de red y puertos entre contenedores (red incidentflow-net,
+         proxy /api/* -> http://backend:8000/ y volumen pgdata).
+[X] 4. Redactar la justificación técnica de la arquitectura elegida (por qué un
+       monolito modular con 2 servicios + BD es adecuado).
+       (Completado en README.md: monolito modular con frontend Nginx, backend
+       FastAPI + Uvicorn y PostgreSQL 16; pendiente fusionar PR.)
+
+--- FASE 2: Contenerización con Docker (Días 4-7) ---
+[ ] 5. Crear el Dockerfile del backend (Python + FastAPI + Uvicorn, multi-stage
+       o imagen ligera slim, sin credenciales quemadas).
+[ ] 6. Crear el Dockerfile del frontend (ej. nginx:alpine).
+[ ] 7. Crear el archivo compose.yaml levantando los 3 servicios (frontend,
+       backend y base de datos PostgreSQL 16) con redes (incidentflow-net),
+       volúmenes persistentes (pgdata) y variables de entorno (.env).
+[ ] 8. Probar y capturar evidencia de los comandos mínimos exigidos:
+       - docker build
+       - docker images
+       - docker compose config
+       - docker compose up -d
+       - docker compose ps
+       - docker compose logs
+       - docker compose down
+[ ] 9. Verificar la comunicación real entre frontend -> backend -> base de datos.
+
+--- FASE 3: Pipeline CI/CD en GitHub Actions (Días 8-11) ---
+[ ] 10. Crear el workflow en .github/workflows/ci-cd.yml con las 9 etapas mínimas:
+        1) Checkout (obtener código del repositorio).
+        2) Instalar dependencias.
+        3) Análisis estático / validación de código (ej. flake8 o ruff).
+        4) Ejecutar pruebas automatizadas (unitarias e integración).
+        5) Construir la imagen Docker.
+        6) Validar la configuración de Docker Compose (docker compose config).
+        7) Preparar/ejecutar el despliegue en ambiente de demostración.
+        8) Verificar el funcionamiento (petición al endpoint /health).
+        9) Generar y subir un reporte de ejecución como artifact.
+[ ] 11. Tomar capturas del pipeline ejecutado en verde (checks y reportes).
+
+--- FASE 4: Monitoreo y Recuperación ante Fallos (Días 12-13) ---
+[ ] 12. Verificar junto con Kevin que el backend (FastAPI + PostgreSQL) exponga
+        el endpoint GET /health respondiendo estado de la API y conexión a la BD.
+        (Pendiente: acordar contrato JSON de respuesta junto con el stack.)
+[ ] 13. Configurar logs estructurados en la aplicación y revisar docker logs.
+[ ] 14. Realizar un simulacro de fallo controlado (detener el contenedor del
+        backend o de la BD) y documentar:
+        - Cómo se detecta el fallo.
+        - Qué información muestran los logs.
+        - Cómo se restaura el servicio.
+        - Cómo se verifica la recuperación.
+
+--- FASE 5: Pruebas de Integración - V&V (Días 12-14) ---
+[ ] 15. Implementar y ejecutar al menos 5 pruebas de integración automatizadas
+        que comprueben:
+        - Backend y base de datos PostgreSQL.
+        - API REST y lógica de negocio.
+        - Autenticación y autorización.
+        - Interacción entre componentes de la aplicación.
+        - Comunicación entre servicios contenerizados.
+[ ] 16. Justificar la estrategia de integración utilizada en el informe técnico.
+
+--- FASE 6: Informe Técnico y Defensa (Días 15-17) ---
+[ ] 17. Redactar las secciones del informe técnico: Arquitectura (4), CI/CD (8)
+        y Verificación del despliegue (11).
+[ ] 18. Consolidar el README.md final con instrucciones claras para levantar
+        todo el proyecto.
+[ ] 19. Preparar la demostración en vivo de Docker, pipeline CI/CD, /health y
+        pruebas de integración para la defensa grupal.
+
+3. EVIDENCIAS OBLIGATORIAS A ENTREGAR
+- Capturas de ejecución de todos los comandos Docker y Docker Compose.
+- Capturas del pipeline CI/CD en GitHub Actions ejecutado correctamente.
+- Evidencia del endpoint /health, logs y prueba de fallo/recuperación.
+- Código y resultados de las 5 pruebas de integración.
+- Secciones 4, 8 y 11 del informe técnico.
+
+4. RECOMENDACIONES CLAVE
+- Nunca subas archivos .env reales ni contraseñas al repositorio; usa .env.example.
+- Usa healthchecks dentro de compose.yaml para que el backend espere a que la
+  base de datos esté lista antes de arrancar.
+- Si el despliegue completamente automático es complejo, recuerda que el
+  documento acepta entrega continua con despliegue final controlado.
+- Coordina con Kevin desde el día 1 los nombres de las variables de entorno y
+  puertos para evitar conflictos al unir el código.
+- Trabaja siempre en ramas de trabajo (feat/, fix/, chore/, docs/) partiendo de
+  develop y abre Pull Request hacia develop; nunca hagas push directo a main ni
+  a develop.
+- Documenta cada avance relevante (y cualquier tarea asistida con agentes de IA)
+  en archivos .txt dentro de docs/bitacoras/ sin incluir datos sensibles.
+================================================================================

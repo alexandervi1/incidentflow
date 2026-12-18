@@ -1,0 +1,161 @@
+================================================================================
+GUIA COMPLETA: METODOLOGIA KANBAN Y HERRAMIENTAS DE COLABORACION
+Proyecto Integrador: IncidentFlow (DevOps + Verificacion y Validacion)
+Grupo 6 | Entrega: Domingo 3 de enero de 2027, 23:59
+Integrantes:
+  - Alexander Rafael Villalva Dumancela - DevOps + V&V
+  - Kevin Bryan Parra Burbano           - DevOps + V&V
+  - Andrea Monserrath Vinueza Valdiviezo - DevOps + V&V (Facilitadora Kanban)
+  - Karina Elizabeth Moreno Cadena      - Solo V&V (QA Leader)
+================================================================================
+
+1. JUSTIFICACION DE KANBAN (Lista para adaptar al Informe Tecnico)
+Se selecciono la metodologia agil Kanban por encima de Scrum debido a cuatro
+factores criticos del proyecto:
+  1) Plazo corto y flujo continuo (17 dias): Permite entregar valor desde el dia 1
+     sin detener al equipo en ceremonias de Sprint ni reuniones extensas.
+  2) Equipo asimetrico (DevOps + V&V): Mientras tres integrantes construyen la
+     infraestructura, backend y frontend, la cuarta integrante ejecuta el plan
+     de pruebas y QA. Kanban permite que las tareas fluyan en paralelo sin
+     esperar al cierre de un Sprint.
+  3) Integracion natural con DevOps y CI/CD: El tablero refleja visualmente el
+     estado real del codigo hasta su verificacion y despliegue, ayudando a
+     detectar cuellos de botella rapidamente.
+  4) Limite de trabajo en progreso (WIP): Evita que el equipo deje tareas a
+     medias y prioriza terminar, probar e integrar antes de abrir trabajo nuevo.
+
+--------------------------------------------------------------------------------
+2. ESTRUCTURA DEL TABLERO KANBAN (Columnas y Limites WIP)
+--------------------------------------------------------------------------------
+El tablero debe tener exactamente 5 columnas para reflejar el ciclo completo de
+DevOps + V&V:
+
+  [1] BACKLOG (Por hacer)       | WIP: Sin limite
+      Todas las tareas del proyecto priorizadas de arriba hacia abajo.
+
+  [2] EN PROGRESO               | WIP max: 4 tarjetas (1 por integrante)
+      Solo la tarea en la que cada persona esta trabajando HOY.
+
+  [3] EN REVISION / PRUEBAS     | WIP max: 3 tarjetas
+      Pull Requests abiertos, revision de codigo, ejecucion de pytest, Docker
+      o validacion funcional/JMeter por parte de Karina.
+
+  [4] BLOQUEADO                 | WIP: Ideal 0
+      Tareas detenidas por una dependencia (ej. frontend esperando un endpoint
+      del backend). Se marca en rojo y se resuelve en la siguiente micro-reunion.
+
+  [5] HECHO (Done)              | WIP: Sin limite
+      Solo entran aqui tareas que cumplen la "Definicion de Hecho" (DoD).
+
+ETIQUETAS (Labels) RECOMENDADAS:
+  - [backend]   Logica POO, API REST, reglas de negocio, BD
+  - [frontend]  Interfaz web, formularios, dashboard
+  - [devops]    Docker, Compose, scripts .sh, ambientes, CI/CD, /health
+  - [qa-vyv]    Plan de pruebas, 25 casos, pytest, JMeter, defectos
+  - [docs]      Informe tecnico (15-20 pags), README, diagramas
+
+DEFINICION DE HECHO (Definition of Done - DoD):
+Una tarjeta solo puede moverse a "HECHO" cuando:
+  1. El codigo o documento esta subido al repositorio (commit/PR).
+  2. Pasa las pruebas correspondientes sin errores graves.
+  3. Se guardo la evidencia (captura o reporte) para el informe tecnico.
+
+--------------------------------------------------------------------------------
+3. COMO USAR Y DOCUMENTAR KANBAN PARA OBTENER 10/10 EN LA RUBRICA
+--------------------------------------------------------------------------------
+La rubrica de DevOps exige: "Aplica la metodologia, roles, planificacion y
+seguimiento con evidencias completas". Sigan estos 4 pasos:
+
+A) Formato estandar de cada tarjeta (Issue):
+   - Titulo claro: [ETIQUETA] Verbo + entregable (ej. "[devops] Crear compose.yaml")
+   - Descripcion breve: Que se debe hacer y que RF/RNF cumple.
+   - Responsable asignado: 1 sola persona.
+   - Criterio de aceptacion: Lista de verificacion (checkboxes) de 2 a 3 puntos.
+
+B) Cadencia de seguimiento (Micro-reuniones asincronicas o de 10 min):
+   Cada 2 o 3 dias (por Google Meet, Discord o hilo en WhatsApp), cada miembro
+   responde 3 preguntas cortas:
+     1. Que pase a HECHO desde la ultima reunion?
+     2. Que estoy moviendo a EN PROGRESO?
+     3. Tengo algun BLOQUEO?
+
+C) Plantilla de minuta rapida (guardar en /docs/minutas_kanban.md):
+   Fecha: DD/MM/AAAA
+   Participantes: Alexander, Kevin, Andrea, Karina
+   Avances completados: ...
+   Siguientes tareas: ...
+   Bloqueos y solucion acordada: ...
+   (Adjuntar captura de la reunion o del hilo).
+
+D) Capturas obligatorias del tablero (progreso real en el tiempo):
+   - Captura 1 (Dia 1-2): Tablero inicial con todo el Backlog asignado.
+   - Captura 2 (Dia 8-9): Tablero a mitad de proyecto (varias en progreso/pruebas).
+   - Captura 3 (Dia 16-17): Tablero final con casi todas las tarjetas en HECHO.
+
+E) Hitos internos sugeridos (sin necesidad de usar Scrum):
+   - Hito 1 (22 dic): App base (backend + frontend + BD) + Plan de pruebas.
+   - Hito 2 (28 dic): Docker/Compose + 3 scripts + CI/CD + pytest (>=80%).
+   - Hito 3 (2 ene):  JMeter + Defectos + Informe (15-20 pags) + Ensayo defensa.
+
+--------------------------------------------------------------------------------
+4. HERRAMIENTAS RECOMENDADAS (Priorizando Gratis y Open Source)
+--------------------------------------------------------------------------------
+
+A) GESTION DE TABLERO KANBAN
+   1. GitHub Projects (RECOMENDADA #1 - Gratis)
+      - Por que: Integrada directamente en el repositorio de IncidentFlow. Los
+        Issues, commits y Pull Requests se mueven solos entre columnas. Ideal
+        para que el docente verifique el trabajo real en un solo enlace.
+   2. Focalboard / Wekan / Taiga (Open Source)
+      - Alternativas open-source muy potentes si quisieran un tablero separado,
+        especialmente Taiga (enfocada en ingenieria de software y Kanban).
+   3. Trello (Gratis en su plan base)
+      - Muy intuitiva y rapida para empezar, aunque queda separada de GitHub.
+
+B) DIAGRAMAS (Arquitectura, Clases POO, Flujo CI/CD, Red Docker)
+   1. Draw.io / diagrams.net (RECOMENDADA #1 - Open Source y 100% Gratis)
+      - Permite colaborar en tiempo real guardando el archivo .drawio en Google
+        Drive o directo en el repositorio (/docs/diagramas). Exporta a PNG/SVG.
+   2. Mermaid.js (Open Source y 100% Gratis)
+      - Diagramas como codigo dentro de Markdown. GitHub los renderiza solo en
+        el README.md sin necesidad de programas externos.
+   3. Excalidraw (Open Source y 100% Gratis)
+      - Ideal para bocetos rapidos de arquitectura y lluvia de ideas en vivo.
+
+C) DOCUMENTACION COLABORATIVA (Informe Tecnico 15-20 pags y Plan de Pruebas)
+   1. Markdown + GitHub (RECOMENDADA #1 para docs tecnicos - Gratis)
+      - README, minutas, matriz de casos de prueba y registro de defectos en el
+        propio repo con historial de cambios.
+   2. Google Docs / LibreOffice Writer (Gratis)
+      - Google Docs es excelente para redactar el informe final de 15-20 paginas
+        entre los 4 en tiempo real y luego exportar a PDF.
+   3. CryptPad / HackMD / Etherpad (Open Source y Gratis)
+      - Edicion colaborativa en Markdown o texto enriquecido sin instalar nada.
+   4. Notion (Gratis para estudiantes/uso personal)
+      - Muy util para centralizar wiki, minutas, tablas de casos y enlaces.
+
+D) CONTROL DE VERSIONES, CI/CD Y DESARROLLO
+   1. Git + GitHub + GitHub Actions (Gratis para repositorios publicos/academicos)
+   2. VS Code + extension Live Share (Gratis para programar en pareja en vivo)
+   3. Docker Engine + Docker Compose (Gratis / Open Source en Linux)
+
+E) PRUEBAS, QA Y RENDIMIENTO (V&V)
+   1. pytest + pytest-cov (Open Source / Gratis) - Unitarias, integracion y POO.
+   2. Apache JMeter (Open Source / Gratis) - Carga (20 usr) y estres (20-40-60).
+   3. Postman / Bruno / Hoppscotch (Gratis; Bruno y Hoppscotch son Open Source)
+      - Para probar rapidamente los endpoints de la API REST.
+   4. Playwright / Selenium (Open Source / Gratis) - Pruebas web automatizadas.
+
+--------------------------------------------------------------------------------
+5. HERRAMIENTAS DE PAGO (Opcionales - solo si ya cuentan con licencia)
+--------------------------------------------------------------------------------
+No son necesarias para el proyecto, pero se listan como alternativa profesional:
+  - Jira Software (Atlassian): Estandar empresarial para Kanban/Scrum (tiene
+    capa gratuita para equipos pequenos, pero funciones avanzadas son de pago).
+  - Confluence (Atlassian): Documentacion corporativa integrada con Jira.
+  - Lucidchart / Miro: Diagramas y pizarras colaborativas muy pulidas (planes
+    gratuitos muy limitados en numero de tableros/objetos).
+  - Linear: Gestion de tareas ultrarrapida para equipos de desarrollo.
+  - Microsoft Word (Microsoft 365): Maquetacion formal del informe si la
+    universidad les provee licencia institucional gratuita.
+================================================================================

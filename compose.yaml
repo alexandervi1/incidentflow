@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: incidentflow-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-incidentflow}
+      POSTGRES_USER: ${DB_USER:-incidentflow_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-cambiar_en_entorno_local}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - incidentflow-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-incidentflow_user} -d ${DB_NAME:-incidentflow}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: incidentflow-backend
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - incidentflow-net
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  frontend:
+    build: ./frontend
+    container_name: incidentflow-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - incidentflow-net
+
+volumes:
+  pgdata:
+
+networks:
+  incidentflow-net:
+    driver: bridge

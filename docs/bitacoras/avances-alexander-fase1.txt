@@ -16,7 +16,7 @@ PR #1      : cerrado y fusionado (main -> develop)
              Commit de contenido en main: dee84a3
              Merge en develop: 1457dbb
              Rama temporal chore/sync-readme eliminada
-PR nuevo   : pendiente de abrir/fusionar desde esta rama hacia develop
+PR #2      : fusionado en develop (merge 5ce499d, commit c7d58c2)
 
 --------------------------------------------------------------------------------
 2. QUÉ SE REALIZÓ EN FASE 1
@@ -47,13 +47,13 @@ PR nuevo   : pendiente de abrir/fusionar desde esta rama hacia develop
     - docs/bitacoras/avances-alexander-fase1.txt
     - docs/guias/guia-git-pr-e-ia.txt
     - docs/guias/ con los planes de trabajo y guía Kanban del equipo
-    (preparado en rama docs/arquitectura-guias-y-bitacora; falta fusionar PR)
+    (fusionado en develop mediante PR #2, merge 5ce499d, commit c7d58c2)
 
 --------------------------------------------------------------------------------
 3. QUÉ FALTA EN FASE 1 Y FASE 2
 --------------------------------------------------------------------------------
-[ ] Fusionar el Pull Request de esta rama (docs/arquitectura-guias-y-bitacora)
-    hacia develop tras revisión del equipo
+[X] Fusionar el Pull Request de esta rama (docs/arquitectura-guias-y-bitacora)
+    hacia develop tras revisión del equipo (PR #2, merge 5ce499d, commit c7d58c2)
 [ ] Exportar (opcional) el diagrama de arquitectura en Draw.io y guardarlo en
     docs/diagramas/
 [ ] Confirmar con Kevin el contrato final JSON de GET /health (200 ok /
@@ -106,8 +106,8 @@ Flujo Git aplicado para esta tarea (comandos verificados):
   # creación/edición de README.md, docs/bitacoras/... y docs/guias/...
   git status
   git diff --stat
-  # pendiente de aprobación: git add, git commit y git push
-  # luego: abrir PR con base develop y compare docs/arquitectura-guias-y-bitacora
+  # commit c7d58c2 subido con correo noreply; fusionado en PR #2 (merge 5ce499d)
+  # luego: rama temporal docs/arquitectura-guias-y-bitacora eliminada local y remotamente
 
 Sincronización del PR #1 (verificada):
   - PR #1: main -> develop

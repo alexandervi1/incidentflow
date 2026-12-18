@@ -31,12 +31,13 @@ Uvicorn, base de datos PostgreSQL 16, frontend Nginx + HTML/CSS/JS).
 [X] 2. Definir la estructura base de carpetas (/backend, /frontend, /scripts,
        /tests, /.github/workflows, /docs).
        (Completado: estructura base creada junto con .env.example, .gitignore
-       y README.md corregido. Pendiente subir docs/guias/ y docs/bitacoras/
-       mediante Pull Request hacia develop.)
+       y README.md corregido. docs/guias/ y docs/bitacoras/ subidos y
+       fusionados en develop mediante PR #2 [merge 5ce499d, commit c7d58c2].)
 [X] 3. Diseñar el diagrama de arquitectura que muestre claramente:
        (Completado en README.md con diagrama Mermaid.js dentro de la rama
-       docs/arquitectura-guias-y-bitacora; pendiente fusionar PR. Exportación
-       opcional a Draw.io en docs/diagramas/.)
+       docs/arquitectura-guias-y-bitacora, fusionado en develop mediante PR #2
+       [merge 5ce499d, commit c7d58c2]. Exportación opcional a Draw.io en
+       docs/diagramas/.)
        - Servicio Frontend (Nginx + HTML/CSS/JS, puerto 8080:80)
        - Servicio Backend (API REST en Python con FastAPI + Uvicorn, 8000:8000)
        - Persistencia de datos (PostgreSQL 16, puerto interno 5432)
@@ -45,7 +46,8 @@ Uvicorn, base de datos PostgreSQL 16, frontend Nginx + HTML/CSS/JS).
 [X] 4. Redactar la justificación técnica de la arquitectura elegida (por qué un
        monolito modular con 2 servicios + BD es adecuado).
        (Completado en README.md: monolito modular con frontend Nginx, backend
-       FastAPI + Uvicorn y PostgreSQL 16; pendiente fusionar PR.)
+       FastAPI + Uvicorn y PostgreSQL 16; fusionado en develop mediante PR #2
+       [merge 5ce499d, commit c7d58c2].)
 
 --- FASE 2: Contenerización con Docker (Días 4-7) ---
 [ ] 5. Crear el Dockerfile del backend (Python + FastAPI + Uvicorn, multi-stage
@@ -80,7 +82,7 @@ Uvicorn, base de datos PostgreSQL 16, frontend Nginx + HTML/CSS/JS).
 --- FASE 4: Monitoreo y Recuperación ante Fallos (Días 12-13) ---
 [ ] 12. Verificar junto con Kevin que el backend (FastAPI + PostgreSQL) exponga
         el endpoint GET /health respondiendo estado de la API y conexión a la BD.
-        (Pendiente: acordar contrato JSON de respuesta junto con el stack.)
+        (Pendiente: confirmar el contrato JSON final de respuesta de GET /health y el entrypoint de Uvicorn con Kevin; el stack FastAPI + PostgreSQL ya está acordado.)
 [ ] 13. Configurar logs estructurados en la aplicación y revisar docker logs.
 [ ] 14. Realizar un simulacro de fallo controlado (detener el contenedor del
         backend o de la BD) y documentar:

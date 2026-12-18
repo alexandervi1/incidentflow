@@ -16,14 +16,18 @@ pruebas de sistema, usabilidad y casos negativos/valores límite.
 2. PASO A PASO DE ACTIVIDADES
 
 --- FASE 1: Metodología Ágil - DevOps (Días 1-3) ---
-[ ] 1. Seleccionar la metodología ágil Kanban y justificar por qué se
+[X] 1. Seleccionar la metodología ágil Kanban y justificar por qué se
        adapta mejor a un equipo de 4 personas y 17 días de trabajo.
-[ ] 2. Crear el tablero digital GitHub Projects (IncidentFlow Kanban) con los roles
+[X] 2. Crear el tablero digital GitHub Projects (IncidentFlow Kanban) con los roles
        de cada integrante y las tareas iniciales (Product Backlog).
 [ ] 3. Mantener actualizado el tablero durante todo el proyecto (BACKLOG,
        EN PROGRESO, EN REVISION / PRUEBAS, BLOQUEADO, HECHO).
 [ ] 4. Registrar evidencias de seguimiento: capturas del tablero en distintos
        días, asignación de responsables y breves minutas de reuniones/acuerdos.
+
+       Nota: los ítems 1 y 2 ya fueron configurados (Kanban y tablero GitHub
+       Projects IncidentFlow Kanban con las 5 columnas exactas); Andrea asume
+       la gestión del tablero y la Captura 1.
 
 --- FASE 2: Desarrollo del Frontend Web (Días 4-9) ---
 [ ] 5. Construir las pantallas web conectadas a la API REST de Kevin:

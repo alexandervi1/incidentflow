@@ -7,11 +7,11 @@
   - Fase 1 cerrada y base de contenedores de Fase 2 subida en la rama `develop`.
   - Tablero `IncidentFlow Kanban` configurado con las 5 columnas (`BACKLOG`, `EN PROGRESO`, `EN REVISION / PRUEBAS`, `BLOQUEADO`, `HECHO`).
   - Creación de tarjetas iniciales (#6 a #11) en `BACKLOG` y registro de la tarjeta #5 en `EN REVISION / PRUEBAS`.
-  - **Evidencia:** Captura 1 del tablero inicial (`captura-1-kanban-inicial.png`).
+  - **Evidencia:** tablero `IncidentFlow Kanban` en GitHub Projects. La Captura 1
+    (`docs/imagenes/captura-1-kanban-inicial.png`) queda pendiente de anexar al informe final.
 - **Siguientes tareas:**
   - **Kevin:** Confirmar entrypoint de Uvicorn, campos JSON de `GET /health` y prefijo `/api/` antes del primer `docker compose up --build`.
   - **Karina:** Avanzar con el Plan de Pruebas y la plantilla de la matriz de casos de prueba.
   - **Andrea:** Mantener actualizado el tablero Kanban, registrar minutas y avanzar con el frontend.
 - **Bloqueos y solución acordada:**
   - Karina aún no aparece en la lista de `Assignees` para la tarjeta #9; se le avisará al equipo para que acepte la invitación al repositorio.
-```[cite: 1, 5, 7, 8]

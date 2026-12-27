@@ -108,6 +108,22 @@ def test_flujo_completo_de_incidencia(cliente, admin, estandar):
     assert cliente.get(url, headers=h_admin).status_code == 404
 
 
+def test_put_rechaza_campos_desconocidos_y_fecha_nula(cliente, admin):
+    headers, _ = admin
+    iid = cliente.post("/incidencias", json={"titulo": "X"}, headers=headers).json()["id"]
+
+    desconocido = cliente.put(
+        f"/incidencias/{iid}",
+        json={"fecha_registro": "2026-12-01T00:00:00"},
+        headers=headers,
+    )
+    assert desconocido.status_code == 422
+
+    cliente.patch(f"/incidencias/{iid}/estado", json={"estado": "resuelta"}, headers=headers)
+    nula = cliente.put(f"/incidencias/{iid}", json={"fecha_resolucion": None}, headers=headers)
+    assert nula.status_code == 422
+
+
 def test_metricas(cliente):
     cliente.get("/health")
     datos = cliente.get("/metrics").json()

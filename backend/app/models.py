@@ -8,7 +8,7 @@
 
 import re
 import unicodedata
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import bcrypt
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
@@ -23,6 +23,8 @@ ROLES = ("admin", "estandar")
 PATRON_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 LONGITUD_MAX_TITULO = 200
 LONGITUD_MIN_PASSWORD = 6
+TOLERANCIA_RELOJ = timedelta(minutes=5)
+SIN_CAMBIO = object()
 
 
 def ahora() -> datetime:
@@ -114,7 +116,10 @@ class Incidencia(Base):
         self.descripcion = (descripcion or "").strip()
         self.prioridad = self.validar_prioridad(prioridad)
         self.estado = "pendiente"
-        self.fecha_registro = normalizar_fecha(fecha_registro) or ahora()
+        registro = normalizar_fecha(fecha_registro) or ahora()
+        if registro > ahora() + TOLERANCIA_RELOJ:
+            raise ReglaNegocioError("La fecha de registro no puede ser futura")
+        self.fecha_registro = registro
         self.fecha_resolucion = None
         self.creador_id = creador_id
         self.responsable_id = None
@@ -151,9 +156,13 @@ class Incidencia(Base):
         titulo: str | None = None,
         descripcion: str | None = None,
         prioridad: str | None = None,
-        fecha_resolucion: datetime | None = None,
+        fecha_resolucion: datetime | None | object = SIN_CAMBIO,
     ) -> dict:
-        """Modifica los campos enviados y devuelve {campo: (anterior, nuevo)}."""
+        """Modifica los campos enviados y devuelve {campo: (anterior, nuevo)}.
+
+        `fecha_resolucion=None` explícito no borra la fecha: la fecha de resolución
+        solo cambia con las transiciones de estado (PATCH /incidencias/{id}/estado).
+        """
         self.asegurar_modificable()
         cambios: dict = {}
         nuevos = {}
@@ -163,7 +172,12 @@ class Incidencia(Base):
             nuevos["descripcion"] = descripcion.strip()
         if prioridad is not None:
             nuevos["prioridad"] = self.validar_prioridad(prioridad)
-        if fecha_resolucion is not None:
+        if fecha_resolucion is not SIN_CAMBIO:
+            if fecha_resolucion is None:
+                raise ReglaNegocioError(
+                    "La fecha de resolución no se puede borrar; "
+                    "cambie el estado con PATCH /incidencias/{id}/estado"
+                )
             nuevos["fecha_resolucion"] = self.validar_fecha_resolucion(fecha_resolucion)
         for campo, valor in nuevos.items():
             anterior = getattr(self, campo)

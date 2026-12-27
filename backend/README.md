@@ -33,7 +33,7 @@ requieren el encabezado `Authorization: Bearer <access_token>`.
 | POST | `/incidencias` | RF03 | `{titulo, descripcion, prioridad, fecha_registro?}` | 201 / 422 |
 | GET | `/incidencias` | RF04, RF08 | `?prioridad=&estado=&responsable_id=&q=&limite=50&desplazamiento=0` | 200 lista |
 | GET | `/incidencias/{id}` | RF04 | — | 200 / 404 |
-| PUT | `/incidencias/{id}` | RF05 | `{titulo?, descripcion?, prioridad?, fecha_resolucion?}` | 200 / 409 cerrada / 422 |
+| PUT | `/incidencias/{id}` | RF05 | `{titulo?, descripcion?, prioridad?, fecha_resolucion?}` (sin `null`; campos desconocidos = 422) | 200 / 409 cerrada / 422 |
 | PATCH | `/incidencias/{id}/estado` | RF07 | `{estado}` | 200 / 422 |
 | PATCH | `/incidencias/{id}/asignar` | RF06 | `{responsable_id}` | 200 / 409 cerrada / 422 usuario inexistente |
 | DELETE | `/incidencias/{id}` | Regla 6 | — | 204 / 403 no admin / 404 |
@@ -45,6 +45,10 @@ Valores permitidos:
 - `estado`: `pendiente`, `en_proceso`, `resuelta`, `cerrada`. Pasar de `cerrada` a otro estado = **reabrir**.
 
 Los errores siempre vienen como `{"detail": "mensaje en español"}`, listo para mostrar en pantalla.
+
+Los cuerpos de entrada rechazan campos desconocidos con 422 (un typo del frontend no se
+ignora en silencio). `PUT` tampoco borra la fecha de resolución: se limpia sola al cambiar
+de estado, p. ej. de `resuelta` a `en_proceso`.
 
 **Rol admin:** el **primer usuario registrado** queda como `admin`; los siguientes son `estandar`.
 
@@ -65,7 +69,16 @@ Los errores siempre vienen como `{"detail": "mensaje en español"}`, listo para 
 |---|---|---|---|
 | Archivo | `.env.dev` | `.env.test` (o la plantilla) | `.env` (desde `.env.prod.example`) |
 | Cómo se inicia | `./scripts/run.sh dev` | `./scripts/test.sh` | `./scripts/run.sh prod` |
-| Base de datos | SQLite en archivo | SQLite en memoria (aislada) | PostgreSQL 16 en Docker |
+| Base de datos | SQLite en archivo (por defecto) · PostgreSQL 16 si se definen `DB_*` | SQLite en memoria (aislada) | PostgreSQL 16 en Docker |
 | DEBUG / logs | `true` / nivel DEBUG | `false` | `false` / nivel INFO |
 | Recarga automática | Sí (`--reload`) | No | No |
 | Duración del token | 480 min | 15 min | 60 min |
+
+**PROD es estricto:** `cargar_settings()` lanza `RuntimeError` al arrancar si falta
+`SECRET_KEY` (o es la de desarrollo), si `DB_PASSWORD` sigue siendo el valor de ejemplo o
+si no hay destino PostgreSQL. Así un contenedor de PROD no puede quedarse en SQLite con la
+clave pública por un `.env` incompleto.
+
+**PostgreSQL en DEV:** el plan de trabajo pide PostgreSQL 16 en DEV y PROD. El camino está
+en `.env.dev.example` (bloque comentado `DB_*`); requiere publicar el puerto del servicio
+`db` de `compose.yaml` y comentar `DATABASE_URL`, que tiene prioridad sobre `DB_*`.

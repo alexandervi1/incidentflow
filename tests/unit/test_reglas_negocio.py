@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.errores import IncidenciaCerradaError, PermisoDenegadoError, ReglaNegocioError
-from app.models import Incidencia, Usuario
+from app.models import Incidencia, Usuario, ahora
 from app.servicios import GestorIncidencias
 
 
@@ -142,6 +142,22 @@ def test_cp_u10_password_con_hash_bcrypt():
     assert u.verificar_password("secreto123")
     assert not u.verificar_password("otra")
     assert not u.verificar_password("")
+
+
+# CP-U11 - RF03: la fecha de registro no puede ser futura (dato del cliente)
+def test_cp_u11_fecha_de_registro_futura():
+    with pytest.raises(ReglaNegocioError, match="futura"):
+        Incidencia("Servidor mañana", "", "media", ahora() + timedelta(days=1))
+
+
+# CP-U12 - RF05: PUT no borra la fecha de resolución; solo la cambia el estado
+def test_cp_u12_put_no_borra_fecha_resolucion():
+    inc = Incidencia("Disco lleno", "", "alta")
+    inc.cambiar_estado("resuelta")
+    fecha = inc.fecha_resolucion
+    with pytest.raises(ReglaNegocioError, match="no se puede borrar"):
+        inc.actualizar(fecha_resolucion=None)
+    assert inc.fecha_resolucion == fecha
 
 
 @pytest.mark.parametrize(

@@ -9,13 +9,19 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 
-class RegistroUsuarioIn(BaseModel):
+class EntradaIn(BaseModel):
+    """Cuerpos de entrada: un campo desconocido (typo) es 422, no un cambio silencioso."""
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class RegistroUsuarioIn(EntradaIn):
     nombre: str = Field(examples=["Ana Pérez"])
     email: str = Field(examples=["ana@example.com"])
     password: str = Field(examples=["secreto123"])
 
 
-class LoginIn(BaseModel):
+class LoginIn(EntradaIn):
     email: str = Field(examples=["ana@example.com"])
     password: str = Field(examples=["secreto123"])
 
@@ -34,7 +40,7 @@ class TokenOut(BaseModel):
     usuario: UsuarioOut
 
 
-class IncidenciaCrearIn(BaseModel):
+class IncidenciaCrearIn(EntradaIn):
     titulo: str | None = Field(default=None, examples=["Servidor de correo caído"])
     descripcion: str = Field(default="", examples=["No se pueden enviar correos desde las 9:00"])
     prioridad: str = Field(default="media", examples=["alta"])
@@ -43,18 +49,18 @@ class IncidenciaCrearIn(BaseModel):
     )
 
 
-class IncidenciaActualizarIn(BaseModel):
+class IncidenciaActualizarIn(EntradaIn):
     titulo: str | None = None
     descripcion: str | None = None
     prioridad: str | None = None
     fecha_resolucion: datetime | None = None
 
 
-class EstadoIn(BaseModel):
+class EstadoIn(EntradaIn):
     estado: str = Field(examples=["en_proceso"])
 
 
-class AsignacionIn(BaseModel):
+class AsignacionIn(EntradaIn):
     responsable_id: int = Field(examples=[2])
 
 

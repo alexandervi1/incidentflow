@@ -1,5 +1,8 @@
 """Acceso a datos. GestorIncidencias depende de esta interfaz, lo que permite
-reemplazarla por un mock en las pruebas de software orientado a objetos."""
+reemplazarla por un mock en las pruebas de software orientado a objetos.
+
+El repositorio no confirma transacciones: `get_db` hace un único commit por
+solicitud, de modo que crear una incidencia y su historial es atómico."""
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
@@ -14,13 +17,13 @@ class RepositorioSQL:
     # ---------- Persistencia genérica ----------
     def guardar(self, objeto):
         self.db.add(objeto)
-        self.db.commit()
+        self.db.flush()
         self.db.refresh(objeto)
         return objeto
 
     def eliminar(self, objeto) -> None:
         self.db.delete(objeto)
-        self.db.commit()
+        self.db.flush()
 
     # ---------- Usuarios ----------
     def obtener_usuario(self, usuario_id: int) -> Usuario | None:

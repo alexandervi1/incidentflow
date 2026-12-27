@@ -48,6 +48,40 @@ def test_ambiente_invalido_vuelve_a_dev(entorno_limpio):
     assert cargar_settings().app_env == "dev"
 
 
+def test_prod_exige_secret_key_propia(entorno_limpio):
+    entorno_limpio.setenv("APP_ENV", "prod")
+    entorno_limpio.setenv("DB_HOST", "db")
+    entorno_limpio.setenv("DB_PASSWORD", "p")
+    entorno_limpio.delenv("SECRET_KEY", raising=False)
+    with pytest.raises(RuntimeError, match="SECRET_KEY"):
+        cargar_settings()
+
+
+def test_prod_rechaza_secret_key_de_desarrollo(entorno_limpio):
+    entorno_limpio.setenv("APP_ENV", "prod")
+    entorno_limpio.setenv("DB_HOST", "db")
+    entorno_limpio.setenv("DB_PASSWORD", "p")
+    entorno_limpio.setenv("SECRET_KEY", "clave-solo-para-desarrollo")
+    with pytest.raises(RuntimeError, match="SECRET_KEY"):
+        cargar_settings()
+
+
+def test_prod_exige_destino_postgres(entorno_limpio):
+    entorno_limpio.setenv("APP_ENV", "prod")
+    entorno_limpio.setenv("SECRET_KEY", "clave-de-produccion-de-32-caracteres")
+    with pytest.raises(RuntimeError, match="PostgreSQL"):
+        cargar_settings()
+
+
+def test_prod_rechaza_password_de_ejemplo(entorno_limpio):
+    entorno_limpio.setenv("APP_ENV", "prod")
+    entorno_limpio.setenv("SECRET_KEY", "clave-de-produccion-de-32-caracteres")
+    entorno_limpio.setenv("DB_HOST", "db")
+    entorno_limpio.setenv("DB_PASSWORD", "cambiar_en_entorno_local")
+    with pytest.raises(RuntimeError, match="DB_PASSWORD"):
+        cargar_settings()
+
+
 def test_url_postgres_usa_driver_psycopg2():
     from app.database import normalizar_url
 

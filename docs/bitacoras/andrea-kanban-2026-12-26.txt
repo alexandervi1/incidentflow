@@ -25,14 +25,17 @@ Herramientas de apoyo / IA: Gemini (guia paso a paso para GitHub Projects,
   * #11 [docs] Redactar secciones 1, 2, 5, 13 y 14 del informe
 - Asignacion de responsables en las tarjetas disponibles (nota: la tarjeta #9
   de Karina quedo pendiente de asignacion hasta que acepte la invitacion).
-- Toma de la Captura 1 del tablero inicial (captura-1-kanban-inicial.png) con
-  las 5 columnas y las tarjetas iniciales visibles.
+- Captura 1 del tablero inicial con las 5 columnas y las tarjetas iniciales
+  visibles: pendiente de anexar como docs/imagenes/captura-1-kanban-inicial.png
+  (el archivo aun no esta en el repositorio); el tablero vive en GitHub Projects.
 - Actualizacion de docs/minutas_kanban.md con la Minuta #1 del proyecto.
-- Apertura del Pull Request #12 hacia la rama develop (sin push directo):
+- Apertura de los Pull Requests #12 (minuta) y #13 (esta bitacora) hacia la rama
+  develop, sin push directo:
   https://github.com/alexandervi1/incidentflow/pull/12
+  https://github.com/alexandervi1/incidentflow/pull/13
 
 2. PENDIENTES / SIGUIENTES PASOS
-- Esperar revision y merge del PR #12 en develop.
+- Esperar revision y merge de los PR #12 y #13 en develop.
 - Continuar con el desarrollo del Frontend (login, listado, filtros y
   formularios) conectado a la API REST.
 - Redactar las secciones 1, 2, 5, 13 y 14 del informe tecnico.

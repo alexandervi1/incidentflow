@@ -1,0 +1,97 @@
+================================================================================
+BITÁCORA PERSONAL DE AVANCES — KEVIN — FASE 1 A 4 (BACKEND, AMBIENTES, SCRIPTS
+Y PRUEBAS UNITARIAS/POO)
+Proyecto Integrador IncidentFlow (Grupo 6) — DevOps + V&V
+================================================================================
+
+--------------------------------------------------------------------------------
+1. DATOS GENERALES
+--------------------------------------------------------------------------------
+Proyecto   : IncidentFlow (Grupo 6) — DevOps + V&V
+Rol        : Desarrollador Backend / POO / Scripts / Pruebas Unitarias
+Integrante : Thedondayo (Kevin Bryan Parra Burbano)
+Rama       : feat/backend-api (creada desde develop en 74c0867)
+Fecha      : 26 de diciembre de 2026
+PR         : feat/backend-api -> develop
+
+--------------------------------------------------------------------------------
+2. QUÉ SE REALIZÓ
+--------------------------------------------------------------------------------
+[X] API REST en FastAPI con los 10 requerimientos funcionales (RF01-RF10).
+[X] Clases POO con responsabilidades diferenciadas: Usuario, Incidencia,
+    GestorIncidencias, ServicioAutenticacion y RepositorioSQL.
+[X] 6 reglas de negocio validadas en las clases de dominio.
+[X] Contraseñas con hash bcrypt (RNF03) y sesión con JWT + logout real
+    (tabla tokens_revocados).
+[X] GET /health: 200 {"status":"ok"} / 503 {"status":"degraded"} según la BD.
+[X] GET /metrics y logs estructurados por solicitud (método, ruta, código,
+    duración en ms) para monitoreo (RNF08).
+[X] 3 ambientes: .env.dev.example, .env.test.example, .env.prod.example.
+[X] 3 scripts en /scripts: setup.sh, run.sh (dev | prod | stop), test.sh.
+[X] 41 pruebas automatizadas con pytest, cobertura 97 % (meta >= 80 %).
+[X] Análisis estático con ruff (backend/ruff.toml).
+[X] backend/Dockerfile instala desde requirements.txt (TODO pendiente de Fase 2).
+
+Archivos creados/editados:
+  backend/app/{__init__,config,database,errores,models,repositorio,
+               servicios,schemas,dependencias,rutas,main}.py
+  backend/requirements.txt, backend/requirements-dev.txt, backend/ruff.toml,
+  backend/.dockerignore, backend/README.md, backend/Dockerfile
+  scripts/setup.sh, scripts/run.sh, scripts/test.sh
+  tests/unit/{conftest,test_reglas_negocio,test_poo,test_api,test_config}.py
+  .env.dev.example, .env.test.example, .env.prod.example
+
+--------------------------------------------------------------------------------
+3. CÓMO SE HIZO
+--------------------------------------------------------------------------------
+Decisiones técnicas:
+  - Entrypoint: app.main:app (coincide con el Dockerfile de Alexander).
+  - Rutas sin prefijo /api: Nginx recorta /api/ con proxy_pass .../;
+  - Las reglas de negocio viven en las clases de dominio y no en Pydantic, para
+    que cada regla tenga una sola fuente de verdad y se pruebe unitariamente.
+  - GestorIncidencias recibe el repositorio por constructor (inyección de
+    dependencias), lo que permite reemplazarlo por MagicMock en pruebas POO.
+  - El primer usuario registrado queda como admin; los demás como estandar.
+  - SQLAlchemy 2.1 usa por defecto el driver psycopg (v3) con postgresql://;
+    se normaliza a postgresql+psycopg2:// para usar psycopg2-binary.
+  - DEV usa SQLite en archivo para depurar sin contenedores; TEST usa SQLite en
+    memoria; PROD usa PostgreSQL 16 en Docker Compose.
+  - Variables DB_* de .env.example se mantienen sin cambios.
+
+Pruebas por tipo (para la matriz de Karina):
+  - Unitarias CP-U01..CP-U10 (tests/unit/test_reglas_negocio.py).
+  - POO CP-OO01..CP-OO05 con mocks (tests/unit/test_poo.py).
+  - API con TestClient (tests/unit/test_api.py) y configuración por ambiente
+    (tests/unit/test_config.py).
+
+Verificación:
+  ./scripts/setup.sh      -> ambiente listo
+  ./scripts/test.sh       -> ruff sin errores, 41 pruebas OK, cobertura 97 %
+  ./scripts/run.sh dev    -> /health 200 con environment=dev
+  ./scripts/run.sh prod   -> stack Docker Compose, /health 200
+  Simulacro de fallo: con la BD detenida /health responde 503 "degraded" y
+  el log registra event=health_degraded; al reiniciar la BD vuelve a 200.
+
+--------------------------------------------------------------------------------
+4. USO DE IA / AGENTE
+--------------------------------------------------------------------------------
+Se utilizó un asistente de IA (Claude) para generar la base del código del
+backend, las pruebas, los scripts y esta bitácora siguiendo los planes de
+trabajo y la guía del equipo. Kevin revisó el código, ejecutó test.sh y los
+scripts en GitHub Codespaces y verificó git status y git diff antes del
+commit; la aprobación de git add, git commit y git push es humana.
+
+--------------------------------------------------------------------------------
+5. PENDIENTES Y BLOQUEOS
+--------------------------------------------------------------------------------
+[ ] Alexander: usar ./scripts/test.sh en el workflow CI (etapas 2-4) y
+    publicar htmlcov/ como artifact.
+[ ] Alexander: pruebas de integración contra PostgreSQL (tests/integration).
+[ ] Andrea: consumir el contrato de backend/README.md desde /api/...
+[ ] Karina: usar CP-U01..CP-U10 y CP-OO01..CP-OO05 en la matriz; para JMeter
+    hacer login (POST /api/auth/login) y enviar el token Bearer.
+[ ] Capturas de cada ambiente funcionando y del reporte de cobertura.
+
+================================================================================
+FIN DE LA BITÁCORA
+================================================================================

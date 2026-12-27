@@ -1,0 +1,11 @@
+# Análisis estático (etapa 3 del pipeline CI). Uso: ruff check --config backend/ruff.toml backend tests
+line-length = 110
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "W", "I", "B"]
+# B008: FastAPI usa Depends() en los argumentos por diseño.
+ignore = ["B008"]
+
+[lint.isort]
+known-first-party = ["app"]

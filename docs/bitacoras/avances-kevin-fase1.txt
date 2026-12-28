@@ -54,7 +54,7 @@ Decisiones técnicas:
   - El primer usuario registrado queda como admin; los demás como estandar.
   - SQLAlchemy 2.1 usa por defecto el driver psycopg (v3) con postgresql://;
     se normaliza a postgresql+psycopg2:// para usar psycopg2-binary.
-  - DEV usa SQLite en archivo para depurar sin contenedores; TEST usa SQLite en
+  - (Actualizado en la sección 5) DEV usa PostgreSQL 16 en contenedor propio; TEST usa SQLite en
     memoria; PROD usa PostgreSQL 16 en Docker Compose.
   - Variables DB_* de .env.example se mantienen sin cambios.
 
@@ -64,13 +64,29 @@ Pruebas por tipo (para la matriz de Karina):
   - API con TestClient (tests/unit/test_api.py) y configuración por ambiente
     (tests/unit/test_config.py).
 
-Verificación:
-  ./scripts/setup.sh      -> ambiente listo
-  ./scripts/test.sh       -> ruff sin errores, 41 pruebas OK, cobertura 97 %
-  ./scripts/run.sh dev    -> /health 200 con environment=dev
-  ./scripts/run.sh prod   -> stack Docker Compose, /health 200
-  Simulacro de fallo: con la BD detenida /health responde 503 "degraded" y
-  el log registra event=health_degraded; al reiniciar la BD vuelve a 200.
+Verificación (26/12/2026, GitHub Codespaces, Python 3.14.2, Docker 29.9.2):
+  ./scripts/setup.sh      -> pasos 1/5 a 5/5 OK, "Ambiente listo"
+  ./scripts/test.sh       -> APP_ENV=test, ruff "All checks passed",
+                             41 pruebas OK, cobertura 97,59 %
+  ./scripts/run.sh dev    -> Swagger en /docs con 17 endpoints;
+                             /health 200 con environment=dev
+  ./scripts/run.sh prod   -> db y backend healthy, frontend started;
+                             /health 200 con environment=prod
+  docker compose logs backend -> líneas event=request ... status=200
+  ./scripts/run.sh stop   -> servicios detenidos, datos en volumen pgdata
+  Además, en una prueba previa contra PostgreSQL 16: con la BD detenida
+  /health responde 503 "degraded" y el log registra event=health_degraded;
+  al reiniciar la BD vuelve a 200.
+
+Evidencias (capturas guardadas para el informe):
+  01 setup.sh | 02 test.sh con APP_ENV=test y ruff | 03 test.sh 41 passed y
+  cobertura | 04 Swagger | 05 /health DEV | 06 run.sh prod | 07 logs backend
+  | 08 run.sh stop | 09 Pull Request feat/backend-api -> develop
+
+Informe técnico:
+  Secciones 3 (Requerimientos), 6 (Infraestructura y ambientes),
+  7 (Automatización) y aporte a la 10 (pruebas unitarias, POO y cobertura)
+  redactadas en docs/informe/secciones-kevin-3-6-7-10.txt.
 
 --------------------------------------------------------------------------------
 4. USO DE IA / AGENTE
@@ -82,7 +98,39 @@ scripts en GitHub Codespaces y verificó git status y git diff antes del
 commit; la aprobación de git add, git commit y git push es humana.
 
 --------------------------------------------------------------------------------
-5. PENDIENTES Y BLOQUEOS
+5. REVISIÓN DEL PR #14 Y CORRECCIONES (26-27/12/2026)
+--------------------------------------------------------------------------------
+Alexander revisó el PR (ruff, pytest, TestClient: 41/41, 97 %) y dejó el commit
+0add5d8 "fix(backend): validación estricta de PROD, fechas y transacción por
+solicitud": PROD no arranca con valores de ejemplo, .env.prod.example compone
+la URL desde DB_*, se rechaza fecha_registro futura, los cuerpos rechazan
+campos desconocidos (extra="forbid") y hay un commit por solicitud.
+
+Correcciones de Kevin sobre ese commit:
+[X] DEV en PostgreSQL 16, como dice el plan de trabajo: run.sh dev levanta un
+    contenedor propio (incidentflow-db-dev, localhost:5433, volumen
+    incidentflow_pgdata_dev), espera pg_isready por TCP e inicia uvicorn. No
+    requiere cambios en compose.yaml. Sin Docker: DATABASE_URL de SQLite.
+[X] run.sh prod crea .env con DB_PASSWORD y SECRET_KEY aleatorias. Con la
+    validación estricta, el .env copiado de la plantilla ya no arrancaba; si
+    encuentra uno con valores de ejemplo se detiene y explica cómo regenerarlo.
+[X] config.py rechaza también la SECRET_KEY de la plantilla en PROD.
+[X] get_db con scope="function": el commit termina antes de enviar la
+    respuesta. Antes se ejecutaba después y, si fallaba, el cliente ya había
+    recibido 201. Prueba nueva: un commit fallido responde 500 y no guarda nada
+    (la prueba falla sin la corrección).
+[X] /indicadores: el tiempo promedio solo cuenta incidencias resueltas o
+    cerradas (antes podía dar promedio con 0 % resueltas).
+[X] Documentación (backend/README.md, informe y esta bitácora) alineada con el
+    código: 51 pruebas, cobertura 98,53 %.
+
+Observaciones de Alexander que quedan para después (no bloquean el merge):
+[ ] /usuarios devuelve el email de todos a cualquier usuario autenticado.
+[ ] /metrics es público (útil para monitoreo; se puede proteger después).
+[ ] tokens_revocados crece sin purga; create_all no es una migración.
+
+--------------------------------------------------------------------------------
+6. PENDIENTES Y BLOQUEOS
 --------------------------------------------------------------------------------
 [ ] Alexander: usar ./scripts/test.sh en el workflow CI (etapas 2-4) y
     publicar htmlcov/ como artifact.
@@ -90,7 +138,12 @@ commit; la aprobación de git add, git commit y git push es humana.
 [ ] Andrea: consumir el contrato de backend/README.md desde /api/...
 [ ] Karina: usar CP-U01..CP-U10 y CP-OO01..CP-OO05 en la matriz; para JMeter
     hacer login (POST /api/auth/login) y enviar el token Bearer.
-[ ] Capturas de cada ambiente funcionando y del reporte de cobertura.
+[X] Capturas de cada ambiente funcionando y del reporte de cobertura.
+[X] Secciones 3, 6, 7 y aporte a la 10 del informe técnico.
+[X] Revisión del PR por Alexander.
+[ ] Merge del PR #14 a develop.
+[ ] Recapturar run.sh dev (PostgreSQL de DEV) y test.sh (51 pruebas).
+[ ] Preparar demostración de scripts, ambientes y pruebas para la defensa.
 
 ================================================================================
 FIN DE LA BITÁCORA

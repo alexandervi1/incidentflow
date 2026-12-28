@@ -172,3 +172,12 @@ def test_cp_u12_put_no_borra_fecha_resolucion():
 def test_cp_u10b_validaciones_de_usuario(nombre, email, password, rol):
     with pytest.raises(ReglaNegocioError):
         Usuario(nombre, email, password, rol)
+
+
+def test_cp_u07c_promedio_ignora_fechas_de_incidencias_no_resueltas():
+    registro = datetime(2026, 12, 1, 8, 0, 0)
+    pendiente = Incidencia("Pendiente con fecha", "", "media", registro)
+    pendiente.fecha_resolucion = registro + timedelta(hours=10)  # fijada por PUT, sigue pendiente
+    ind = GestorIncidencias(RepoFalso([pendiente])).calcular_indicadores()
+    assert ind["porcentaje_resueltas"] == 0.0
+    assert ind["tiempo_promedio_resolucion_horas"] is None

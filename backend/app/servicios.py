@@ -130,7 +130,7 @@ class GestorIncidencias:
             por_prioridad[inc.prioridad] = por_prioridad.get(inc.prioridad, 0) + 1
             if inc.responsable_id is None:
                 sin_asignar += 1
-            if inc.fecha_resolucion is not None:
+            if inc.estado in ("resuelta", "cerrada") and inc.fecha_resolucion is not None:
                 delta = inc.fecha_resolucion - inc.fecha_registro
                 horas_resolucion.append(delta.total_seconds() / 3600)
         total = len(incidencias)

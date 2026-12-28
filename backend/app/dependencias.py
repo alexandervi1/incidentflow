@@ -14,7 +14,9 @@ from .servicios import GestorIncidencias, ServicioAutenticacion
 esquema_bearer = HTTPBearer(auto_error=False)
 
 
-def get_repositorio(db: Session = Depends(get_db)) -> RepositorioSQL:
+# scope="function": el commit de get_db termina ANTES de enviar la respuesta;
+# si falla, el cliente recibe 500 y no un 201 de algo que no se guardó.
+def get_repositorio(db: Session = Depends(get_db, scope="function")) -> RepositorioSQL:
     return RepositorioSQL(db)
 
 

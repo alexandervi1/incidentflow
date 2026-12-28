@@ -128,3 +128,19 @@ def test_metricas(cliente):
     cliente.get("/health")
     datos = cliente.get("/metrics").json()
     assert datos["solicitudes_totales"] >= 1
+
+
+def test_si_falla_el_commit_responde_500_y_no_guarda(cliente, admin, monkeypatch):
+    from sqlalchemy.orm import Session
+
+    headers, _ = admin
+    commit_original = Session.commit
+
+    def commit_roto(self):
+        raise RuntimeError("fallo simulado al confirmar la transacción")
+
+    monkeypatch.setattr(Session, "commit", commit_roto)
+    r = cliente.post("/incidencias", json={"titulo": "No debe quedar", "prioridad": "alta"}, headers=headers)
+    assert r.status_code == 500
+    monkeypatch.setattr(Session, "commit", commit_original)
+    assert cliente.get("/incidencias", headers=headers).json() == []

@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 AMBIENTES_VALIDOS = ("dev", "test", "prod")
 SECRETO_POR_DEFECTO = "clave-solo-para-desarrollo"
+SECRETO_DE_PLANTILLA = "generar_clave_segura_de_32_caracteres_o_mas"
 CONTRASENA_POR_DEFECTO = "cambiar_en_entorno_local"
 LONGITUD_MIN_SECRETO = 16
 
@@ -37,7 +38,7 @@ def _validar_prod(database_url: str, secret_key: str) -> None:
     problemas: list[str] = []
     secreto_invalido = (
         not os.getenv("SECRET_KEY")
-        or secret_key == SECRETO_POR_DEFECTO
+        or secret_key in (SECRETO_POR_DEFECTO, SECRETO_DE_PLANTILLA)
         or len(secret_key) < LONGITUD_MIN_SECRETO
     )
     if secreto_invalido:

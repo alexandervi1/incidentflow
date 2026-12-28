@@ -88,3 +88,12 @@ def test_url_postgres_usa_driver_psycopg2():
     assert normalizar_url("postgresql://u:p@db:5432/x") == "postgresql+psycopg2://u:p@db:5432/x"
     assert normalizar_url("postgres://u:p@db/x") == "postgresql+psycopg2://u:p@db/x"
     assert normalizar_url("sqlite:///:memory:") == "sqlite:///:memory:"
+
+
+def test_prod_rechaza_secret_key_de_la_plantilla(entorno_limpio):
+    entorno_limpio.setenv("APP_ENV", "prod")
+    entorno_limpio.setenv("DB_HOST", "db")
+    entorno_limpio.setenv("DB_PASSWORD", "p")
+    entorno_limpio.setenv("SECRET_KEY", "generar_clave_segura_de_32_caracteres_o_mas")
+    with pytest.raises(RuntimeError, match="SECRET_KEY"):
+        cargar_settings()

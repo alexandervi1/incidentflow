@@ -69,7 +69,7 @@ de estado, p. ej. de `resuelta` a `en_proceso`.
 |---|---|---|---|
 | Archivo | `.env.dev` | `.env.test` (o la plantilla) | `.env` (desde `.env.prod.example`) |
 | Cómo se inicia | `./scripts/run.sh dev` | `./scripts/test.sh` | `./scripts/run.sh prod` |
-| Base de datos | SQLite en archivo (por defecto) · PostgreSQL 16 si se definen `DB_*` | SQLite en memoria (aislada) | PostgreSQL 16 en Docker |
+| Base de datos | PostgreSQL 16 en contenedor propio `incidentflow-db-dev` (localhost:5433, volumen `incidentflow_pgdata_dev`) | SQLite en memoria (aislada) | PostgreSQL 16 en Docker Compose (volumen `pgdata`) |
 | DEBUG / logs | `true` / nivel DEBUG | `false` | `false` / nivel INFO |
 | Recarga automática | Sí (`--reload`) | No | No |
 | Duración del token | 480 min | 15 min | 60 min |
@@ -79,6 +79,12 @@ de estado, p. ej. de `resuelta` a `en_proceso`.
 si no hay destino PostgreSQL. Así un contenedor de PROD no puede quedarse en SQLite con la
 clave pública por un `.env` incompleto.
 
-**PostgreSQL en DEV:** el plan de trabajo pide PostgreSQL 16 en DEV y PROD. El camino está
-en `.env.dev.example` (bloque comentado `DB_*`); requiere publicar el puerto del servicio
-`db` de `compose.yaml` y comentar `DATABASE_URL`, que tiene prioridad sobre `DB_*`.
+**PostgreSQL en DEV:** `./scripts/run.sh dev` crea (o reinicia) el contenedor
+`incidentflow-db-dev` con PostgreSQL 16, espera a que acepte conexiones y luego inicia
+uvicorn. Usa su propio volumen, así los datos de DEV nunca se mezclan con los de PROD, y
+no requiere cambios en `compose.yaml`. Sin Docker, se puede descomentar
+`DATABASE_URL=sqlite:///./incidentflow-dev.db` en `.env.dev`.
+
+**`.env` de PROD:** la primera vez, `./scripts/run.sh prod` lo crea con `DB_PASSWORD` y
+`SECRET_KEY` aleatorias. Si encuentra un `.env` con los valores de ejemplo se detiene y
+explica cómo regenerarlo.

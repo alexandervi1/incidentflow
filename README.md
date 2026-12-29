@@ -138,20 +138,32 @@ git push -u origin feat/mi-tarea
 
 ---
 
-## Ejecución local (en preparación — Fase 2)
+## Ejecución local
 
-Los `Dockerfile` de `backend` y `frontend`, el `nginx.conf` con el proxy
-`/api/*` y el archivo `compose.yaml` se integrarán en la **Fase 2** del plan de
-trabajo.
-
-Cuando estén disponibles, el entorno se levantará con:
+Requisitos: Python >= 3.10, Docker y Docker Compose.
 
 ```bash
-docker compose up --build
+./scripts/setup.sh      # crea .venv e instala backend/requirements-dev.txt
+./scripts/run.sh dev    # PostgreSQL 16 de DEV (localhost:5433) + API con recarga
+./scripts/test.sh       # ruff + pytest + cobertura (mínimo 80 %)
+./scripts/run.sh prod   # stack completo en Docker Compose (db, backend, frontend)
+./scripts/run.sh stop   # detiene el stack y la base de DEV
+
+# pruebas de integración contra PostgreSQL (usa la BD de `run.sh dev`)
+DATABASE_URL=postgresql://incidentflow_dev:cambiar_en_entorno_local@localhost:5433/incidentflow_dev \
+  pytest tests/integration
 ```
 
-y quedará expuesto en:
+El workflow `.github/workflows/ci-cd.yml` ejecuta ruff, las pruebas unitarias y de
+integración, el build de la imagen y `docker compose config` en cada PR, y el
+despliegue de demostración con `/health` en cada push a `develop`.
 
-- Frontend: `http://localhost:8080`
+Servicios con `run.sh prod`:
+
+- Frontend: `http://localhost:8080` (contenido de la interfaz en desarrollo)
 - Backend / Swagger: `http://localhost:8000/docs`
 - Healthcheck: `http://localhost:8000/health`
+
+Los ambientes y sus variables están en `.env.dev.example`, `.env.test.example`
+y `.env.prod.example`; el contrato de la API se documenta en
+`backend/README.md`.

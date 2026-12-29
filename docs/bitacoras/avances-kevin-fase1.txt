@@ -133,11 +133,12 @@ Observaciones de Alexander que quedan para después (no bloquean el merge):
 --------------------------------------------------------------------------------
 6. PENDIENTES Y BLOQUEOS
 --------------------------------------------------------------------------------
-[ ] Alexander: usar ./scripts/test.sh en el workflow CI (etapas 2-4) y
-    publicar htmlcov/ como artifact.
-[ ] Alexander: pruebas de integración contra PostgreSQL (tests/integration).
+[X] Alexander: workflow CI en `.github/workflows/ci-cd.yml` (etapas 1-9) y
+    artifact reporte-pruebas con htmlcov/.
+[X] Alexander: pruebas de integración contra PostgreSQL: 6 casos CP-I01..CP-I06
+    en tests/integration, ejecutados por el job integracion del pipeline.
 [ ] Andrea: consumir el contrato de backend/README.md desde /api/...
-[ ] Karina: usar CP-U01..CP-U12 y CP-OO01..CP-OO05 en la matriz; para JMeter
+[ ] Karina: usar CP-U01..CP-U12, CP-I01..CP-I06 y CP-OO01..CP-OO05 en la matriz; para JMeter
     hacer login (POST /api/auth/login) y enviar el token Bearer.
 [X] Capturas de cada ambiente funcionando y del reporte de cobertura.
 [X] Secciones 3, 6, 7 y aporte a la 10 del informe técnico.

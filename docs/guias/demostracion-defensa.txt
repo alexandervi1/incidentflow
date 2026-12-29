@@ -1,0 +1,121 @@
+================================================================================
+GUÍA DE DEMOSTRACIÓN — DEFENSA GRUPAL (BLOQUE DEVOPS DE ALEXANDER)
+Proyecto Integrador IncidentFlow · Grupo 6 · Entrega 03/01/2027
+Duración objetivo del bloque: 10–12 minutos.
+================================================================================
+
+0. ANTES DE EMPEZAR (5 minutos antes)
+--------------------------------------------------------------------------------
+[ ] Docker Desktop abierto y en estado "Running" (docker ps responde).
+[ ] Terminal en la raíz del repositorio, rama develop actualizada:
+      git checkout develop && git pull origin develop
+[ ] Puertos libres: 8000/8080 (si están ocupados, usar 8001/8081 con las
+    variables de entorno, como se indica abajo).
+[ ] Pestañas abiertas: repositorio en GitHub → Actions (run 52429318203) y
+    el documento del informe (plantilla con las secciones pegadas).
+[ ] Respaldos listos por si no hay red o Docker: docs/evidencias/*.txt.
+
+--------------------------------------------------------------------------------
+1. PRUEBAS AUTOMATIZADAS — 2 minutos
+--------------------------------------------------------------------------------
+Comando:
+  ./scripts/test.sh
+
+Qué mostrar:
+  - ruff sin hallazgos.
+  - "51 passed" y "Total coverage: 98.53 %, meta 80 %".
+  - htmlcov/index.html abierto en el navegador (cobertura por módulo).
+
+Frase de apoyo: "el mismo script que ejecuta el pipeline; no hay una ruta de
+pruebas distinta para el desarrollador".
+
+Integración contra PostgreSQL (si hay tiempo):
+  DATABASE_URL=postgresql://incidentflow_dev:cambiar_en_entorno_local@localhost:5433/incidentflow_dev \
+    pytest tests/integration -q
+  Esperado: "6 passed" (CP-I01..CP-I06), incluida la prueba de atomicidad.
+
+--------------------------------------------------------------------------------
+2. DOCKER Y COMPOSE — 3 minutos
+--------------------------------------------------------------------------------
+  docker --version && docker compose version
+  docker build -t incidentflow-backend:demo backend
+  docker images incidentflow-backend
+  docker compose config -q          # sin salida = válido
+  docker compose config --services  # db, backend, frontend
+  docker compose up -d --build
+  docker compose ps                 # db y backend "healthy"
+  curl -sS http://localhost:8000/health
+  curl -sS http://localhost:8080/api/health   # proxy de Nginx
+
+Qué destacar:
+  - El backend espera a la base por healthchecks (depends_on service_healthy).
+  - PROD no arranca con secretos de ejemplo: si no existe .env, run.sh prod
+    genera contraseñas aleatorias; si .env trae valores de plantilla, se detiene.
+
+Si 8000/8080 están ocupados:
+  BACKEND_PORT=8001 FRONTEND_PORT=8081 docker compose up -d --build
+  curl -sS http://localhost:8001/health
+
+--------------------------------------------------------------------------------
+3. CAÍDA Y RECUPERACIÓN — 2 minutos
+--------------------------------------------------------------------------------
+  docker compose stop db
+  curl -sS -w "\nHTTP %{http_code}\n" http://localhost:8000/health
+    Esperado: 503 {"status":"degraded","database":"error"}
+  docker compose logs --tail=10 backend
+    Esperado: event=health_degraded database=error
+  docker compose start db
+  curl -sS http://localhost:8000/health
+    Esperado: 200 ok en ~2 s, sin reiniciar el backend.
+
+--------------------------------------------------------------------------------
+4. PIPELINE CI/CD — 2 minutos
+--------------------------------------------------------------------------------
+Mostrar la pestaña Actions del repositorio:
+  - Run 52429318203 (push a develop): 4 jobs en verde.
+  - Artifacts: reporte-pruebas (htmlcov), reporte-integracion, evidencia-despliegue.
+  - Abrir el job de despliegue y señalar el paso "Verificar contenedores y /health".
+
+Explicar: cada PR corre calidad (ruff + pytest + cobertura), integración con
+PostgreSQL 16, build de imagen y validación de Compose; el despliegue solo en
+develop y manual. Un fallo rompe el pipeline antes de integrar.
+
+--------------------------------------------------------------------------------
+5. EVIDENCIAS Y DOCUMENTO — 1 minuto
+--------------------------------------------------------------------------------
+  - docs/evidencias/README.md: mapa de figuras 11.1–11.5 y 8.1.
+  - docs/diagramas/: figuras 4.1 y 4.2 ya exportadas.
+  - docs/informe/plantilla-informe.docx: portada, índice automático y secciones.
+
+--------------------------------------------------------------------------------
+6. CIERRE Y LIMPIEZA
+--------------------------------------------------------------------------------
+  docker compose down        # conserva el volumen pgdata
+  ./scripts/run.sh stop      # detiene también la base de DEV si estaba activa
+
+--------------------------------------------------------------------------------
+7. CONTINGENCIAS
+--------------------------------------------------------------------------------
+| Situación | Qué hacer |
+|---|---|
+| Docker no arranca | Mostrar docs/evidencias/docker-*.txt y el run del pipeline; explicar que la salida es real y reproducible |
+| Puertos ocupados | Usar BACKEND_PORT/FRONTEND_PORT (8001/8081) |
+| Sin red | Los .txt de evidencias y el informe local cubren la demo; el pipeline se explica con capturas |
+| Pregunta por el frontend | Declarar sin rodeos: contenedor y proxy operativos, pantallas pendientes; las pruebas de sistema y JMeter dependen de eso |
+| Pregunta por SQLite en TEST | Las unitarias deben ser rápidas y no depender de datos; PostgreSQL se prueba en integración y en el pipeline |
+
+--------------------------------------------------------------------------------
+8. PREGUNTAS TÉCNICAS PROBABLES
+--------------------------------------------------------------------------------
+- ¿Por qué monolito modular y no microservicios? Alcance y equipo; menor costo
+  operativo, y el desacople ya existe por capas.
+- ¿Cómo garantizan la atomicidad? Un único commit por solicitud con
+  get_db(scope="function"); si falla el historial, rollback y 500 (§11).
+- ¿Qué pasa si la base se cae en producción? /health responde 503 y el
+  healthcheck marca el backend; al volver la base, la API se recupera sin
+  reinicio (demostrado).
+- ¿Cómo protegen los secretos? .env fuera del repositorio, plantillas sin
+  valores reales y validación estricta en PROD.
+- ¿La cobertura es real? 98,53 % de líneas medidas por pytest-cov; el reporte
+  HTML se publica como artifact del pipeline.
+================================================================================

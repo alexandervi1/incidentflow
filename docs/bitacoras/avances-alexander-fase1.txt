@@ -1,5 +1,5 @@
 ================================================================================
-BITÁCORA PERSONAL DE AVANCES — ALEXANDER — FASE 1
+BITÁCORA PERSONAL DE AVANCES — ALEXANDER — FASES 1 A 6
 Proyecto Integrador IncidentFlow (Grupo 6) — DevOps + V&V
 ================================================================================
 
@@ -54,17 +54,15 @@ PR #2      : fusionado en develop (merge 5ce499d, commit c7d58c2)
 --------------------------------------------------------------------------------
 [X] Fusionar el Pull Request de esta rama (docs/arquitectura-guias-y-bitacora)
     hacia develop tras revisión del equipo (PR #2, merge 5ce499d, commit c7d58c2)
-[ ] Exportar (opcional) el diagrama de arquitectura en Draw.io y guardarlo en
-    docs/diagramas/
-[ ] Confirmar con Kevin el contrato final JSON de GET /health (200 ok /
-    503 degraded según conectividad con la base de datos)
-[ ] Confirmar con Kevin el entrypoint exacto de Uvicorn y el puerto interno 8000
-[ ] Crear backend/Dockerfile (Python + FastAPI + Uvicorn, imagen ligera)
-[ ] Crear frontend/Dockerfile (nginx:alpine) + frontend/nginx.conf con proxy
-    inverso /api/* -> http://backend:8000/
-[ ] Crear compose.yaml con servicios frontend (8080:80), backend (8000:8000),
-    db (PostgreSQL 16, puerto interno 5432), red incidentflow-net, volumen
-    persistente pgdata y healthchecks
+[X] Diagramas exportados a PNG en docs/diagramas/ (figura 4.1 y 4.2, con su
+    fuente .mmd en el mismo directorio)
+[X] Contrato de GET /health acordado con Kevin: 200 "ok" y 503 "degraded" según
+    la conexión con la base de datos
+[X] Entrypoint de Uvicorn confirmado: uvicorn app.main:app, puerto interno 8000
+[X] backend/Dockerfile creado (python:3.12-slim, requirements y uvicorn)
+[X] frontend/Dockerfile + frontend/nginx.conf con proxy /api/* y fallback SPA
+[X] compose.yaml con frontend (8080:80), backend (8000:8000), db (PostgreSQL 16,
+    puerto interno 5432), red incidentflow-net, volumen pgdata y healthchecks
 
 --------------------------------------------------------------------------------
 4. RESUMEN DE SIGUIENTES FASES (PLAN DE ALEXANDER)
@@ -134,6 +132,38 @@ Alexander verificó cada comando, diff y Pull Request antes de fusionar.
 La IA no ejecutó commits ni push sin aprobación; la revisión y decisión final
 de integración fueron humanas.
 
+En la fase 6 el apoyo se extendió a redactar borradores de secciones y a
+revisar el PR de backend de Kevin. Los borradores llevan dueño explícito y
+quedan a validación de esa persona antes de firmarse.
+
+--------------------------------------------------------------------------------
+7. CIERRE DE FASES 2 A 6 (28/12/2026)
+--------------------------------------------------------------------------------
+[X] Fase 2 — Contenerización: Dockerfiles, nginx.conf, compose.yaml con red,
+    volumen y healthchecks; build, up, ps, logs y down verificados.
+[X] Fase 3 — Pipeline: .github/workflows/ci-cd.yml con las 9 etapas; runs
+    52415543082 (manual), 52417687365 (PR con integración) y 52429318203
+    (develop) en verde, con artifacts de pruebas, integración y despliegue.
+[X] Fase 4 — Monitoreo y fallo controlado: /health 200/503, logs estructurados
+    y simulacro: detener la base devuelve 503 "degraded" y al reiniciarla la API
+    responde 200 en 2 s sin reiniciar el backend.
+[X] Fase 5 — Integración: tests/integration con CP-I01..CP-I06 contra
+    PostgreSQL 16, ejecutadas por el job "integracion" del pipeline.
+[X] Fase 6 — Informe: secciones 4, 8 y 11 en
+    docs/informe/secciones-alexander-4-8-11.txt; esqueleto y control de
+    extensión en informe-consolidado.txt; plantilla .docx con portada, resumen,
+    índice automático y numeración i-ii / 1..N.
+[X] Evidencias: docs/evidencias/docker-01..05 y pipeline-52429318203.txt;
+    figuras 4.1 y 4.2 exportadas a docs/diagramas/.
+[X] README final: estado del proyecto, estructura actualizada, comandos reales
+    y enlace a las ejecuciones del pipeline.
+[X] Revisión del PR #14 de Kevin: se verificaron sus afirmaciones (PROD
+    estricto, fecha futura, PUT con null, atomicidad, indicadores solo
+    resueltas), se aplicaron correcciones y se mergeó a develop (250a244).
+[ ] PR develop -> main: se abre cuando el informe esté consolidado y existan
+    las pruebas de sistema.
+[ ] Ensayo de la demostración con docs/guias/demostracion-defensa.txt.
+
 ================================================================================
-FIN DE LA BITÁCORA — FASE 1
+FIN DE LA BITÁCORA — FASES 1 A 6 (actualizada el 28/12/2026)
 ================================================================================

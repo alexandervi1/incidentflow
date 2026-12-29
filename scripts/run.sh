@@ -61,11 +61,22 @@ case "$MODO" in
     else
       info "BD de DEV definida por DATABASE_URL (${DATABASE_URL%%:*}); no se levanta contenedor."
     fi
-    # shellcheck disable=SC1091
-    source .venv/bin/activate
+    # Ruta POSIX del entorno virtual: bash separa PATH por ":" y una ruta
+    # "C:\..." quedaría partida en dos entradas.
+    convertir_ruta() {
+      if command -v cygpath >/dev/null 2>&1; then
+        cygpath -u "$1"
+      else
+        printf '%s' "$1" | sed -E 's#^([A-Za-z]):#/\L\1#; s#\\#/#g'
+      fi
+    }
+    if [ -d ".venv/bin" ]; then VENV_BIN="$(cd .venv/bin && pwd)"; else VENV_BIN="$(cd .venv/Scripts && pwd)"; fi
+    VENV_BIN="$(convertir_ruta "$VENV_BIN")"
+    export VIRTUAL_ENV="$(convertir_ruta "$RAIZ/.venv")"
+    export PATH="$VENV_BIN:$PATH"
     info "Ambiente DEV ($ARCHIVO) -> http://localhost:${BACKEND_PORT:-8000}/docs  (Ctrl+C para detener)"
     cd backend
-    exec uvicorn app.main:app --reload --host 0.0.0.0 --port "${BACKEND_PORT:-8000}"
+    exec "$VENV_BIN/python" -m uvicorn app.main:app --reload --host 0.0.0.0 --port "${BACKEND_PORT:-8000}"
     ;;
 
   prod)

@@ -55,9 +55,9 @@ G.6 Prueba de fallo y recuperación
 
 ```text
 docker compose stop db
-curl -o /dev/null -w "%{http_code}" http://localhost:8000/health   # 503
+curl -o /dev/null -w "%{http_code}" http://localhost:8000/health   # 503 tras ~3,8 s
 docker compose start db
-curl -o /dev/null -w "%{http_code}" http://localhost:8000/health   # 200 en ~2 s
+curl -o /dev/null -w "%{http_code}" http://localhost:8000/health   # 200 en <1 s
 ```
 
 El backend no se reinicia: la sesión de base de datos se recupera y el

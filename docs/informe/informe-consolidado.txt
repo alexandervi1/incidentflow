@@ -94,8 +94,8 @@ A.5 Mapa de figuras y tablas
 | Figura | Contenido | Estado de la evidencia |
 |---|---|---|
 | 2.1 | Flujo actual del registro de incidencias (diagrama) | TEXTO LISTO (Mermaid en §2); exportar a PNG |
-| 4.1 | Diagrama de contenedores y red | PENDIENTE (exportar Mermaid a PNG en `docs/diagramas/`) |
-| 4.2 | Flujo de una petición (Nginx → API → BD) | PENDIENTE (Mermaid de §4.3) |
+| 4.1 | Diagrama de contenedores y red | LISTO: `docs/diagramas/figura-4-1-contenedores.png` |
+| 4.2 | Flujo de una petición (Nginx → API → BD) | LISTO: `docs/diagramas/figura-4-2-flujo-peticion.png` |
 | 5.1 | Tablero Kanban inicial | LISTO: `docs/imagenes/captura-1-kanban-inicial.jpeg` |
 | 5.2 | Tablero al cierre o reunión de equipo | PENDIENTE (Andrea) |
 | 6.1–6.3 | Ambientes y variables de entorno (Codespaces) | Citadas por Kevin; confirmar capturas en `docs/evidencias/` |
@@ -139,8 +139,8 @@ A.7 Bloqueos del armado
    de defectos en el repositorio. Bloquea §9, §12 y la consolidación de §10.
 3. **Capturas de pantalla**: las evidencias de Docker y pipeline existen como
    salida de terminal (`.txt`); faltan las imágenes para el documento.
-4. **Diagramas**: `docs/diagramas/` solo tiene `.gitkeep`; los Mermaid de §4 y el
-   de §2 hay que exportarlos a PNG.
+4. **Diagramas**: los de §4 ya están exportados (PNG y fuente `.mmd` en
+   `docs/diagramas/`); falta el de §2, que pertenece a Andrea.
 5. **PR final**: `main` está 31 commits detrás de `develop`; el PR
    `develop → main` se abre cuando 1–4 estén resueltos o, como mínimo, cuando el
    cuerpo del informe esté completo.

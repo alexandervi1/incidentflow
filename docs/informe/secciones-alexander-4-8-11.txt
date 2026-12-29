@@ -48,8 +48,8 @@ que inicia antes que su base de datos.
 
 Figura 4.1. Contenedores, red y volumen del stack: frontend detrás de Nginx,
 backend FastAPI y PostgreSQL en la red `incidentflow-net`, con `pgdata` como
-volumen persistente. (Diagrama a exportar desde el repositorio a
-`docs/diagramas/` en PNG para el documento final.)
+volumen persistente. Archivo: `docs/diagramas/figura-4-1-contenedores.png`
+(fuente Mermaid en el mismo directorio).
 
 4.3 Flujo de una petición
 
@@ -63,8 +63,9 @@ flowchart LR
 ```
 
 Figura 4.2. Flujo de una petición: navegador → Nginx (`/api/*`) → FastAPI →
-PostgreSQL, con `GET /health` alimentando el healthcheck de Compose.
-(Diagrama Mermaid del repositorio; exportar a PNG para el documento final.)
+PostgreSQL, con `GET /health` alimentando el healthcheck de Compose. Archivo:
+`docs/diagramas/figura-4-2-flujo-peticion.png` (fuente Mermaid en el mismo
+directorio).
 
 1. El navegador pide `http://localhost:8080/` y Nginx entrega el frontend.
 2. Las llamadas a `/api/...` las reenvía Nginx a `http://backend:8000/`; la barra

@@ -1,0 +1,13 @@
+%%{init: {'theme':'neutral'}}%%
+flowchart LR
+  U[Usuario / navegador]
+  subgraph NET[Red Docker incidentflow-net]
+    F[frontend<br/>nginx:alpine<br/>8080:80]
+    B[backend<br/>FastAPI + Uvicorn<br/>8000:8000<br/>/docs · /health]
+    D[(db<br/>postgres:16-alpine<br/>5432 interno)]
+    V[(volumen pgdata)]
+  end
+  U -->|HTTP :8080| F
+  F -->|"proxy_pass /api/* → backend:8000"| B
+  B -->|TCP 5432| D
+  D --- V

@@ -13,10 +13,13 @@ PARTE A — CONTROL DE ARMADO
 
 A.1 Cómo se arma el documento
 
-1. Crear el documento final (Google Docs o Word) con la plantilla del Anexo 0.
-2. Pegar, en orden, el contenido de cada fuente respetando la numeración de la
-   tabla A.2. No renumerar secciones: la numeración del plan (1–14) es la que
-   revisa el docente.
+1. Abrir `docs/informe/plantilla-informe.docx`: portada, resumen, índice y las
+   14 secciones ya están maquetados con los estilos del Anexo 0. El detalle de
+   formato está en `portada-y-plantilla.txt`.
+2. Completar la portada (docente, universidad, facultad) y pegar, en orden, el
+   contenido de cada fuente respetando la numeración de la tabla A.2. No
+   renumerar secciones: la numeración del plan (1–14) es la que revisa el
+   docente.
 3. Insertar las figuras en los puntos marcados como [FIGURA n.m] y sustituir
    las citas a `.txt` de `docs/evidencias/` por la captura de pantalla cuando
    exista.
@@ -24,12 +27,14 @@ A.1 Cómo se arma el documento
    el cuerpo se mantiene dentro de 20 páginas.
 5. Aplicar las reglas editoriales A.4 y pasar el control de A.5 antes del PR
    `develop → main`.
+6. Borrar las notas grises de armado y actualizar el índice (`Ctrl+A` y `F9`)
+   antes de exportar el PDF definitivo.
 
 A.2 Estado por sección
 
 | # | Sección | Responsable | Fuente / estado | Palabras | Págs. objetivo |
 |---|---------|-------------|-----------------|----------|----------------|
-| — | Portada, resumen, índice | Alexander | POR ESCRIBIR | 0 | 1,7 |
+| — | Portada, resumen, índice | Alexander | LISTO — `portada-y-plantilla.txt` y `plantilla-informe.docx` | — | 2 (i–ii) |
 | 1 | Introducción | Andrea | LISTO — `secciones-andrea-1-2-5-13-14.txt` | 521 | 1,1 |
 | 2 | Descripción del problema | Andrea | LISTO — `secciones-andrea-1-2-5-13-14.txt` | 510 | 1,1 |
 | 3 | Requerimientos | Kevin | LISTO — `secciones-kevin-3-6-7-10.txt` | 573 | 1,2 |
@@ -47,20 +52,21 @@ A.2 Estado por sección
 | — | Bibliografía y anexos | Alexander | PENDIENTE | 0 | aparte |
 
 Totales: 12 secciones escritas con 7 215 palabras (~15,0 págs. a 480
-palabras/página). Faltan tres bloques con 1 868 palabras (portada ~860, §9 576,
-§12 432) para llegar a 9 083 palabras ≈ 18,9 páginas, dentro del rango 15–20.
-La columna "Págs. objetivo" es orientativa: el control real es el total y el
-máximo de 20.
+palabras/página). La portada, el resumen y el índice ya están maquetados en 2
+páginas preliminares (i–ii) y no se cuentan como palabras del cuerpo. Faltan §9
+(576 palabras) y §12 (432): cuerpo de 17,1 páginas + 2 preliminares ≈ 19,1
+páginas físicas, dentro del límite de 20. La columna "Págs. objetivo" es
+orientativa: el control real es el total y el máximo de 20.
 
 A.3 Presupuesto de extensión
 
 | Bloque | Palabras | Páginas |
 |---|---|---|
-| Portada + resumen + índice | 860 | 1,8 |
+| Portada + resumen + índice (i–ii) | — | 2 |
 | §9 Estrategia de V&V | 576 | 1,2 |
 | §12 Problemas encontrados | 432 | 0,9 |
 | Ya escritas (§1–§8, §10, §11, §13, §14) | 7 215 | 15,0 |
-| **Total** | **9 083** | **18,9** |
+| **Total** | **8 223** | **17,1 cuerpo + 2 = 19,1** |
 
 Regla: si una sección supera su presupuesto en más del 20 %, recortar tablas de
 detalle hacia anexos, no prosa. El cuerpo nunca pasa de 20 páginas; los anexos
@@ -114,7 +120,7 @@ A.6 Anexos
 
 | Anexo | Contenido | Fuente | Responsable |
 |---|---|---|---|
-| 0 | Plantilla del documento (márgenes, tipografía, portada) | — | Alexander |
+| 0 | Plantilla del documento (márgenes, tipografía, portada) | LISTO: `plantilla-informe.docx`, `portada-y-plantilla.txt` y `plantilla/generar_plantilla.py` | Alexander |
 | A | Plan de Pruebas (9 puntos) | Por crear en `docs/pruebas/plan-de-pruebas.*` | Karina |
 | B | Matriz de trazabilidad 25+ casos (CP-U01…U12, CP-I01…I06, CP-OO01…OO05, sistema y negativas) | Por crear | Karina |
 | C | Registro de defectos (DEF-001…) | Por crear | Karina |

@@ -1,0 +1,173 @@
+name: CI/CD IncidentFlow
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  calidad:
+    name: "Etapas 1-4 y 9: calidad, pruebas unitarias y reporte"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: "1) Checkout"
+        uses: actions/checkout@v4
+
+      - name: "2) Python con caché de pip"
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+
+      - name: "2) Instalar dependencias"
+        run: python -m pip install -r backend/requirements-dev.txt
+
+      - name: "3-4) Ruff, pruebas y cobertura (scripts/test.sh, exige >= 80 %)"
+        run: |
+          chmod +x scripts/*.sh
+          ./scripts/test.sh
+
+      - name: "9) Publicar reporte de pruebas (HTML, XML y JUnit)"
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-pruebas
+          path: htmlcov/
+          if-no-files-found: warn
+          retention-days: 14
+
+  integracion:
+    name: "Etapa 4: integración con PostgreSQL"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: incidentflow_test
+          POSTGRES_USER: incidentflow_test
+          POSTGRES_PASSWORD: incidentflow_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U incidentflow_test -d incidentflow_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: "1) Checkout"
+        uses: actions/checkout@v4
+
+      - name: "2) Python con caché de pip"
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+
+      - name: "2) Instalar dependencias"
+        run: python -m pip install -r backend/requirements-dev.txt
+
+      - name: Detectar si ya existen pruebas de integración
+        id: detectar
+        run: |
+          if compgen -G "tests/integration/test_*.py" > /dev/null; then
+            echo "hay=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "hay=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::tests/integration no tiene pruebas todavía; se omite la etapa."
+          fi
+
+      - name: "4) Ejecutar pruebas de integración contra PostgreSQL"
+        if: steps.detectar.outputs.hay == 'true'
+        env:
+          APP_ENV: test
+          DATABASE_URL: postgresql://incidentflow_test:incidentflow_test@localhost:5432/incidentflow_test
+          SECRET_KEY: clave-de-integracion-en-ci-0123456789abcdef
+          TOKEN_EXPIRE_MINUTES: "15"
+        run: pytest tests/integration -q --junitxml=reporte-integracion.xml
+
+      - name: "9) Publicar reporte de integración"
+        if: always() && steps.detectar.outputs.hay == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-integracion
+          path: reporte-integracion.xml
+          if-no-files-found: warn
+          retention-days: 14
+
+  contenedores:
+    name: "Etapas 5-6: imagen Docker y compose"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: "1) Checkout"
+        uses: actions/checkout@v4
+
+      - name: "5) Construir la imagen del backend"
+        run: docker build --tag incidentflow-backend:ci backend
+
+      - name: "5) Verificar la imagen"
+        run: docker image ls incidentflow-backend
+
+      - name: "6) Validar compose.yaml con el .env de PROD"
+        run: |
+          cp .env.prod.example .env
+          docker compose config -q
+          docker compose config --services
+
+  despliegue:
+    name: "Etapas 7-8: despliegue de demostración y /health"
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: [calidad, integracion, contenedores]
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/develop')
+    steps:
+      - name: "1) Checkout"
+        uses: actions/checkout@v4
+
+      - name: "7) Levantar el stack de demostración (scripts/run.sh prod)"
+        run: |
+          chmod +x scripts/*.sh
+          ./scripts/run.sh prod
+
+      - name: "8) Verificar contenedores y /health"
+        run: |
+          docker compose ps
+          curl -fsS http://localhost:8000/health | tee health.json
+
+      - name: "9) Publicar evidencia del despliegue"
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencia-despliegue
+          path: health.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Logs del stack si algo falló
+        if: failure()
+        run: docker compose logs --tail=200 backend db || true
+
+      - name: "8) Detener el stack y borrar el volumen"
+        if: always()
+        run: docker compose down -v || true

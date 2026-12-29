@@ -59,7 +59,8 @@ Decisiones técnicas:
   - Variables DB_* de .env.example se mantienen sin cambios.
 
 Pruebas por tipo (para la matriz de Karina):
-  - Unitarias CP-U01..CP-U10 (tests/unit/test_reglas_negocio.py).
+  - Unitarias CP-U01..CP-U12, incluidos CP-U07b y CP-U07c
+    (tests/unit/test_reglas_negocio.py).
   - POO CP-OO01..CP-OO05 con mocks (tests/unit/test_poo.py).
   - API con TestClient (tests/unit/test_api.py) y configuración por ambiente
     (tests/unit/test_config.py).
@@ -136,7 +137,7 @@ Observaciones de Alexander que quedan para después (no bloquean el merge):
     publicar htmlcov/ como artifact.
 [ ] Alexander: pruebas de integración contra PostgreSQL (tests/integration).
 [ ] Andrea: consumir el contrato de backend/README.md desde /api/...
-[ ] Karina: usar CP-U01..CP-U10 y CP-OO01..CP-OO05 en la matriz; para JMeter
+[ ] Karina: usar CP-U01..CP-U12 y CP-OO01..CP-OO05 en la matriz; para JMeter
     hacer login (POST /api/auth/login) y enviar el token Bearer.
 [X] Capturas de cada ambiente funcionando y del reporte de cobertura.
 [X] Secciones 3, 6, 7 y aporte a la 10 del informe técnico.

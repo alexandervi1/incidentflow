@@ -57,7 +57,7 @@ frontend muestra al usuario.
 | RNF03 Seguridad      | Contraseñas con hash bcrypt y sal; sesiones JWT que se invalidan al cerrar sesión | CP-U10                      |
 | RNF04 Portabilidad   | Backend, frontend y PostgreSQL en contenedores con Docker Compose              | run.sh prod                    |
 | RNF05 Mantenibilidad | Módulos con una responsabilidad: dominio, servicios, repositorio, rutas, config | Estructura de backend/app     |
-| RNF06 Automatización | test.sh ejecuta análisis estático, pruebas y cobertura; el pipeline CI lo invoca | Sección 8                    |
+| RNF06 Automatización | test.sh ejecuta análisis estático, pruebas y cobertura; su código de salida lo deja listo para un pipeline de CI | Sección 7                    |
 | RNF07 Trazabilidad   | Cada prueba lleva el identificador del caso de la matriz (CP-U, CP-OO)         | Matriz de casos (sección 10)   |
 | RNF08 Monitoreo      | Log estructurado por solicitud (método, ruta, código, duración ms) y GET /metrics | docker compose logs         |
 
@@ -123,8 +123,9 @@ Figura 6.3. Ambiente PROD: run.sh prod levanta db y backend en estado healthy,
 --------------------------------------------------------------------------------
 Tres scripts Bash en la carpeta /scripts preparan el entorno, inician los
 servicios y ejecutan las pruebas con un solo comando cada uno. Funcionan igual
-en la computadora de cada integrante, en GitHub Codespaces y en el pipeline de
-GitHub Actions.
+en la computadora de cada integrante y en GitHub Codespaces; su código de salida
+deja lista la integración con GitHub Actions, que el equipo tiene como tarea
+pendiente (no hay workflow en `.github/workflows` todavía).
 
 7.1 Scripts implementados
 
@@ -145,8 +146,8 @@ GitHub Actions.
 
 Los scripts se ejecutan desde la raíz del repositorio. La primera vez se les da
 permiso con chmod +x scripts/*.sh; en el repositorio ya están guardados como
-ejecutables. El código de salida de test.sh permite que el pipeline CI marque la
-ejecución en rojo si falla una prueba o baja la cobertura.
+ejecutables. El código de salida de test.sh permite que un pipeline de CI marque
+la ejecución en rojo si falla una prueba o baja la cobertura.
 
 7.3 Evidencia de ejecución
 
@@ -179,9 +180,12 @@ entrada (parametrizado) cuenta como un solo caso de la matriz.
 | CP-U05 | RF07, Regla 3 | Recorrer los estados y bloquear la edición de una cerrada hasta reabrirla | Aprobado |
 | CP-U06 | Regla 6       | Impedir que un usuario estándar elimine incidencias                      | Aprobado  |
 | CP-U07 | RF10          | Calcular totales por estado y prioridad, % resuelto y tiempo promedio    | Aprobado  |
+| CP-U07c| RF10          | El tiempo promedio solo cuenta incidencias resueltas o cerradas          | Aprobado  |
 | CP-U08 | Regla 5       | Rechazar resolución 1 s antes del registro y aceptar la misma fecha (valor límite) | Aprobado |
 | CP-U09 | Regla 4       | Rechazar la asignación a un usuario nulo o no guardado                   | Aprobado  |
 | CP-U10 | RNF03         | Guardar la contraseña con hash bcrypt y verificarla                      | Aprobado  |
+| CP-U11 | RF03          | Rechazar una fecha de registro futura enviada por el cliente             | Aprobado  |
+| CP-U12 | RF05          | `PUT` con `fecha_resolucion: null` no borra la fecha (422)               | Aprobado  |
 
 10.2 Pruebas de software orientado a objetos
 
@@ -206,8 +210,9 @@ Verifican los códigos HTTP del contrato (201, 401, 403, 404, 409, 422 y 503), e
 flujo completo de una incidencia, de la creación a la eliminación, que los
 cuerpos con campos desconocidos se rechacen, que un fallo al confirmar la
 transacción responda 500 sin dejar datos a medias, y la configuración de los
-tres ambientes, incluida la validación estricta de PROD. Las pruebas de integración contra
-PostgreSQL y los contenedores se reportan aparte en esta misma sección.
+tres ambientes, incluida la validación estricta de PROD. Las pruebas de integración
+contra PostgreSQL y los contenedores quedan pendientes y se reportarán aparte cuando
+existan en `tests/integration`.
 
 10.4 Cobertura
 
@@ -219,9 +224,9 @@ PostgreSQL y los contenedores se reportan aparte en esta misma sección.
 
 Ocho de los once módulos llegan a 100 %, entre ellos config.py, main.py,
 repositorio.py y rutas.py. Los demás quedan entre 92 % y 98 %: models.py (98 %),
-servicios.py (97 %) y database.py (92 %). Las 9 líneas sin cubrir son la
-conexión directa a PostgreSQL, que se prueba en integración, y casos poco
-frecuentes: fechas con zona horaria, token expirado o título de más de 200
+servicios.py (97 %) y database.py (92 %). Las 9 líneas sin cubrir son la rama de
+PostgreSQL y el manejo de error de `verificar_conexion` en database.py, y casos
+poco frecuentes: fechas con zona horaria, token expirado o título de más de 200
 caracteres.
 
 ================================================================================

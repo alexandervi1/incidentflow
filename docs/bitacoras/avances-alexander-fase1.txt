@@ -175,10 +175,13 @@ quedan a validación de esa persona antes de firmarse.
     docs/informe/secciones-*.txt y docs/informe/anexos/: títulos, subtítulos,
     tablas Markdown a tablas de Word, bloques de código, pies de figura con su
     PNG y bibliografía.
-[X] Primera medición real en Word: 21 páginas, 7 620 palabras, cuerpo de 16
-    páginas y 4 figuras insertadas (2.1, 4.1, 4.2 y 5.1).
-[X] Simulación con §9 (576 palabras) y §12 (432): cuerpo de 18 páginas y 23
+[X] Medición final en Word: 23 páginas, 8 855 palabras, cuerpo de 16 páginas y
+    4 figuras insertadas (2.1, 4.1, 4.2 y 5.1).
+[X] Simulación con §9 (576 palabras) y §12 (432): cuerpo de 17 páginas y 24
     físicas, dentro del límite de 20 páginas de cuerpo.
+[X] Numeración editorial de tablas: 22 tablas del cuerpo con título "Tabla N.M"
+    y cita en el texto, más "Tabla D.1" y "Tabla F.1" en los anexos; el
+    generador aplica el estilo y el tipo de letra de los títulos de tabla.
 [X] Defectos de formato detectados al revisar el PDF y corregidos en el
     generador: columnas de tabla de 1 cm que partían palabras, celdas cortadas
     por un "|" dentro de `código`, bloques de texto justificados, figura

@@ -134,16 +134,16 @@ def configurar_estilos(doc: Document) -> None:
     normal.font.name = "Arial"
     normal.font.size = Pt(11)
     normal.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-    normal.paragraph_format.line_spacing = 1.05
-    normal.paragraph_format.space_after = Pt(3)
+    normal.paragraph_format.line_spacing = 1.0
+    normal.paragraph_format.space_after = Pt(2)
 
     h1 = doc.styles["Heading 1"]
     h1.font.name = "Arial"
     h1.font.size = Pt(14)
     h1.font.bold = True
     h1.font.color.rgb = AZUL
-    h1.paragraph_format.space_before = Pt(12)
-    h1.paragraph_format.space_after = Pt(6)
+    h1.paragraph_format.space_before = Pt(10)
+    h1.paragraph_format.space_after = Pt(4)
     h1.paragraph_format.keep_with_next = True
 
     h2 = doc.styles["Heading 2"]
@@ -151,8 +151,8 @@ def configurar_estilos(doc: Document) -> None:
     h2.font.size = Pt(12)
     h2.font.bold = True
     h2.font.color.rgb = AZUL
-    h2.paragraph_format.space_before = Pt(8)
-    h2.paragraph_format.space_after = Pt(3)
+    h2.paragraph_format.space_before = Pt(6)
+    h2.paragraph_format.space_after = Pt(2)
     h2.paragraph_format.keep_with_next = True
 
     preliminar = doc.styles.add_style("Título de preliminar", 1)
@@ -176,13 +176,14 @@ def configurar_estilos(doc: Document) -> None:
     pie.font.size = Pt(9)
     pie.font.italic = True
     pie.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    pie.paragraph_format.space_after = Pt(6)
+    pie.paragraph_format.space_after = Pt(4)
 
     titulo_tabla = doc.styles.add_style("Título de tabla", 1)
     titulo_tabla.font.name = "Arial"
     titulo_tabla.font.size = Pt(9)
     titulo_tabla.font.bold = True
-    titulo_tabla.paragraph_format.space_before = Pt(8)
+    titulo_tabla.paragraph_format.space_before = Pt(4)
+    titulo_tabla.paragraph_format.space_after = Pt(2)
     titulo_tabla.paragraph_format.keep_with_next = True
 
     for nombre in ("List Bullet", "List Number"):
@@ -192,7 +193,7 @@ def configurar_estilos(doc: Document) -> None:
             continue
         lista.font.name = "Arial"
         lista.font.size = Pt(11)
-        lista.paragraph_format.space_after = Pt(2)
+        lista.paragraph_format.space_after = Pt(1)
 
 
 def preparar_seccion(seccion, numeracion: str | None, inicio: int | None) -> None:
@@ -341,7 +342,7 @@ SUBTITULO = re.compile(r"^(?:([A-Z])\.(\d+)|(\d+)\.(\d+))\s+(\S.*)$")
 BULLET = re.compile(r"^-\s+")
 NUMERADA = re.compile(r"^\d+\.\s+")
 FIGURA = re.compile(r"^Figura\s+(\d+)\.(\d+)\.\s*(.*)$")
-PIE_TABLA = re.compile(r"^Tabla\s+\d+\.\d+\.")
+PIE_TABLA = re.compile(r"^Tabla\s+[A-Z0-9]+\.\d+\.")
 TOKENS = re.compile(r"(\*\*[^*]+\*\*|`[^`]+`)")
 RUTA_IMAGEN = re.compile(r"([\w./-]+\.(?:png|jpe?g))")
 CORTE_PIE = re.compile(
@@ -420,8 +421,8 @@ def agregar_tabla(doc: Document, cabecera: list[str], filas: list[list[str]]) ->
             p = tabla.cell(i, j).paragraphs[0]
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
             p.paragraph_format.line_spacing = 1.0
-            p.paragraph_format.space_after = Pt(1)
-            aplicar_inline(p, fila[j] if j < len(fila) else "", tamano=8.5, negrita=(i == 0))
+            p.paragraph_format.space_after = Pt(0)
+            aplicar_inline(p, fila[j] if j < len(fila) else "", tamano=8, negrita=(i == 0))
     # Ancho por columna: primero se reserva lo que necesita su palabra más larga
     # (si no, "Servicio" o "Portabilidad" se parten letra por letra) y el resto se
     # reparte en proporción al texto. Sin esto, Word reparte columnas por igual y
@@ -490,7 +491,7 @@ def agregar_figura(doc: Document, numero: int, inciso: int, pie: str) -> None:
     p.paragraph_format.space_before = Pt(6)
     p.paragraph_format.space_after = Pt(2)
     p.paragraph_format.keep_with_next = True
-    p.add_run().add_picture(str(ruta), width=Cm(14.5))
+    p.add_run().add_picture(str(ruta), width=Cm(13.5))
     parrafo(doc, limpiar_pie(pie), estilo="Pie de figura")
 
 

@@ -15,6 +15,11 @@ responsable y al menos un caso de prueba automatizado.
 
 3.1 Requerimientos funcionales
 
+Los diez requerimientos funcionales, con su endpoint y su clase responsable,
+están en la Tabla 3.1.
+
+Tabla 3.1. Requerimientos funcionales, endpoint y clase responsable.
+
 | Código | Requerimiento                  | Endpoint                                   | Clase / método                                      |
 |--------|--------------------------------|--------------------------------------------|-----------------------------------------------------|
 | RF01   | Registro de usuarios           | POST /auth/registro                        | ServicioAutenticacion.registrar                     |
@@ -37,7 +42,9 @@ reabrirla y queda registrado en el historial como "reapertura".
 Las reglas se validan dentro de las clases de dominio y no en la capa HTTP. Así
 cada regla tiene un solo lugar en el código y se prueba sin levantar la API.
 Cada violación devuelve un código HTTP específico y un mensaje en español que el
-frontend muestra al usuario.
+frontend muestra al usuario (Tabla 3.2).
+
+Tabla 3.2. Reglas de negocio, método que las valida, código HTTP y caso de prueba.
 
 | Regla                                                | Método que la valida                         | HTTP | Caso de prueba  |
 |------------------------------------------------------|----------------------------------------------|------|-----------------|
@@ -49,6 +56,11 @@ frontend muestra al usuario.
 | 6. Solo un administrador elimina incidencias         | GestorIncidencias.eliminar_incidencia        | 403  | CP-U06          |
 
 3.3 Requerimientos no funcionales
+
+La Tabla 3.3 relaciona cada requerimiento no funcional con la evidencia que
+demuestra su cumplimiento.
+
+Tabla 3.3. Requerimientos no funcionales y evidencia de cumplimiento.
 
 | Código               | Cómo se cumple                                                                 | Evidencia                      |
 |----------------------|--------------------------------------------------------------------------------|--------------------------------|
@@ -72,6 +84,11 @@ el nivel de logs y el modo de depuración.
 
 6.1 Diferencias entre ambientes
 
+La Tabla 6.1 compara los tres ambientes en propósito, arranque, base de datos,
+logs y duración del token.
+
+Tabla 6.1. Diferencias entre los ambientes DEV, TEST y PROD.
+
 | Aspecto            | DEV (Desarrollo)        | TEST (Pruebas)                    | PROD (Producción / demo)            |
 |--------------------|-------------------------|-----------------------------------|-------------------------------------|
 | Propósito          | Implementación y depuración | Ejecución de pruebas automatizadas | Ejecución de la versión final    |
@@ -93,6 +110,10 @@ DB_PASSWORD sigue siendo el valor de ejemplo o si no hay destino PostgreSQL, el
 backend se niega a arrancar.
 
 6.2 Variables de entorno y manejo de secretos
+
+La Tabla 6.2 lista las variables de entorno y qué controla cada una.
+
+Tabla 6.2. Variables de entorno y qué controla cada una.
 
 | Variable                                     | Uso                                                       |
 |----------------------------------------------|-----------------------------------------------------------|
@@ -129,6 +150,10 @@ en la computadora de cada integrante y en GitHub Codespaces, y el workflow
 
 7.1 Scripts implementados
 
+La Tabla 7.1 describe el uso y el comportamiento de cada script.
+
+Tabla 7.1. Scripts implementados: uso y comportamiento.
+
 | Script   | Uso                              | Qué hace                                                                 |
 |----------|----------------------------------|--------------------------------------------------------------------------|
 | setup.sh | ./scripts/setup.sh               | Verifica Python >= 3.10, crea .venv, instala backend/requirements-dev.txt, crea .env.dev desde la plantilla y verifica Docker y Docker Compose |
@@ -136,6 +161,11 @@ en la computadora de cada integrante y en GitHub Codespaces, y el workflow
 | test.sh  | ./scripts/test.sh                | Carga el ambiente TEST, ejecuta ruff y pytest, exige cobertura >= 80 % y genera reportes en htmlcov/ (HTML, XML y JUnit) |
 
 7.2 Requisitos que cumplen los scripts
+
+La Tabla 7.2 contrasta los requisitos del enunciado con lo que hacen los
+scripts.
+
+Tabla 7.2. Requisitos del enunciado y cómo los cumplen los scripts.
 
 | Requisito del enunciado       | Cómo se cumple                                                                 |
 |-------------------------------|--------------------------------------------------------------------------------|
@@ -187,7 +217,9 @@ contra un PostgreSQL real. Evidencia: Figuras 7.2 y 7.4.
 10.1 Pruebas unitarias (reglas de negocio)
 
 Prueban las clases de dominio sin base de datos. Un caso con varios valores de
-entrada (parametrizado) cuenta como un solo caso de la matriz.
+entrada (parametrizado) cuenta como un solo caso de la matriz (Tabla 10.1).
+
+Tabla 10.1. Casos de prueba unitarios de las reglas de negocio.
 
 | ID     | Requerimiento | Objetivo                                                                 | Resultado |
 |--------|---------------|--------------------------------------------------------------------------|-----------|
@@ -211,7 +243,9 @@ Evalúan métodos, estados de los objetos, interacción entre clases y manejo de
 excepciones. El repositorio de datos se reemplaza por un MagicMock: así se
 comprueba qué llamadas hace cada clase sin usar la base de datos. Esto es
 posible porque GestorIncidencias recibe el repositorio en su constructor
-(inyección de dependencias).
+(inyección de dependencias). Los cinco casos están en la Tabla 10.2.
+
+Tabla 10.2. Casos de prueba de programación orientada a objetos.
 
 | ID      | Aspecto evaluado                | Objetivo                                                                    | Resultado |
 |---------|---------------------------------|-----------------------------------------------------------------------------|-----------|
@@ -235,7 +269,9 @@ tres ambientes, incluida la validación estricta de PROD.
 Están en `tests/integration` y corren contra PostgreSQL 16 real: en el pipeline,
 el servicio `postgres` del runner; en local, un contenedor `postgres:16-alpine`.
 Cada prueba recrea el esquema con SQLAlchemy y usa el cliente de pruebas de
-FastAPI sobre la aplicación y la base reales.
+FastAPI sobre la aplicación y la base reales (Tabla 10.3).
+
+Tabla 10.3. Casos de prueba de integración contra PostgreSQL.
 
 | ID     | Objetivo                                                                 | Resultado |
 |--------|--------------------------------------------------------------------------|-----------|
@@ -247,6 +283,10 @@ FastAPI sobre la aplicación y la base reales.
 | CP-I06 | Fallo al escribir historial: 500 y rollback sin filas huérfanas           | Aprobado  |
 
 10.5 Cobertura
+
+La Tabla 10.4 compara la cobertura medida con la meta de 80 %.
+
+Tabla 10.4. Métricas de cobertura frente a la meta de 80 %.
 
 | Métrica                  | Resultado                | Meta          |
 |--------------------------|--------------------------|---------------|

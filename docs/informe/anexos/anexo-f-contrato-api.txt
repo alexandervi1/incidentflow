@@ -10,6 +10,11 @@ queda como `admin`; los siguientes, como `estandar`.
 
 F.2 Endpoints
 
+La Tabla F.1 lista los endpoints con su requerimiento, sus parámetros y sus
+códigos de respuesta.
+
+Tabla F.1. Endpoints de la API y sus respuestas.
+
 | Método | Ruta | RF | Cuerpo o parámetros | Respuestas |
 |---|---|---|---|---|
 | GET | `/health` | Monitoreo | — | 200 `status`/`database`; 503 `degraded` |

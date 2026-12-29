@@ -5,15 +5,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# TODO(Kevin): reemplazar por COPY requirements.txt + pip install -r requirements.txt cuando exista
-RUN pip install --no-cache-dir \
-    fastapi \
-    "uvicorn[standard]" \
-    psycopg2-binary
+COPY requirements.txt /app/requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . /app
 
 EXPOSE 8000
 
-# TODO(Kevin): confirmar entrypoint (app.main:app o main:app)
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

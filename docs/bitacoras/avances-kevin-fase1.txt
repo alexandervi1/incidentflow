@@ -1,0 +1,151 @@
+================================================================================
+BITÁCORA PERSONAL DE AVANCES — KEVIN — FASE 1 A 4 (BACKEND, AMBIENTES, SCRIPTS
+Y PRUEBAS UNITARIAS/POO)
+Proyecto Integrador IncidentFlow (Grupo 6) — DevOps + V&V
+================================================================================
+
+--------------------------------------------------------------------------------
+1. DATOS GENERALES
+--------------------------------------------------------------------------------
+Proyecto   : IncidentFlow (Grupo 6) — DevOps + V&V
+Rol        : Desarrollador Backend / POO / Scripts / Pruebas Unitarias
+Integrante : Thedondayo (Kevin Bryan Parra Burbano)
+Rama       : feat/backend-api (creada desde develop en 74c0867)
+Fecha      : 26 de diciembre de 2026
+PR         : feat/backend-api -> develop
+
+--------------------------------------------------------------------------------
+2. QUÉ SE REALIZÓ
+--------------------------------------------------------------------------------
+[X] API REST en FastAPI con los 10 requerimientos funcionales (RF01-RF10).
+[X] Clases POO con responsabilidades diferenciadas: Usuario, Incidencia,
+    GestorIncidencias, ServicioAutenticacion y RepositorioSQL.
+[X] 6 reglas de negocio validadas en las clases de dominio.
+[X] Contraseñas con hash bcrypt (RNF03) y sesión con JWT + logout real
+    (tabla tokens_revocados).
+[X] GET /health: 200 {"status":"ok"} / 503 {"status":"degraded"} según la BD.
+[X] GET /metrics y logs estructurados por solicitud (método, ruta, código,
+    duración en ms) para monitoreo (RNF08).
+[X] 3 ambientes: .env.dev.example, .env.test.example, .env.prod.example.
+[X] 3 scripts en /scripts: setup.sh, run.sh (dev | prod | stop), test.sh.
+[X] 41 pruebas automatizadas con pytest, cobertura 97 % (meta >= 80 %).
+[X] Análisis estático con ruff (backend/ruff.toml).
+[X] backend/Dockerfile instala desde requirements.txt (TODO pendiente de Fase 2).
+
+Archivos creados/editados:
+  backend/app/{__init__,config,database,errores,models,repositorio,
+               servicios,schemas,dependencias,rutas,main}.py
+  backend/requirements.txt, backend/requirements-dev.txt, backend/ruff.toml,
+  backend/.dockerignore, backend/README.md, backend/Dockerfile
+  scripts/setup.sh, scripts/run.sh, scripts/test.sh
+  tests/unit/{conftest,test_reglas_negocio,test_poo,test_api,test_config}.py
+  .env.dev.example, .env.test.example, .env.prod.example
+
+--------------------------------------------------------------------------------
+3. CÓMO SE HIZO
+--------------------------------------------------------------------------------
+Decisiones técnicas:
+  - Entrypoint: app.main:app (coincide con el Dockerfile de Alexander).
+  - Rutas sin prefijo /api: Nginx recorta /api/ con proxy_pass .../;
+  - Las reglas de negocio viven en las clases de dominio y no en Pydantic, para
+    que cada regla tenga una sola fuente de verdad y se pruebe unitariamente.
+  - GestorIncidencias recibe el repositorio por constructor (inyección de
+    dependencias), lo que permite reemplazarlo por MagicMock en pruebas POO.
+  - El primer usuario registrado queda como admin; los demás como estandar.
+  - SQLAlchemy 2.1 usa por defecto el driver psycopg (v3) con postgresql://;
+    se normaliza a postgresql+psycopg2:// para usar psycopg2-binary.
+  - (Actualizado en la sección 5) DEV usa PostgreSQL 16 en contenedor propio; TEST usa SQLite en
+    memoria; PROD usa PostgreSQL 16 en Docker Compose.
+  - Variables DB_* de .env.example se mantienen sin cambios.
+
+Pruebas por tipo (para la matriz de Karina):
+  - Unitarias CP-U01..CP-U12, incluidos CP-U07b y CP-U07c
+    (tests/unit/test_reglas_negocio.py).
+  - POO CP-OO01..CP-OO05 con mocks (tests/unit/test_poo.py).
+  - API con TestClient (tests/unit/test_api.py) y configuración por ambiente
+    (tests/unit/test_config.py).
+
+Verificación (26/12/2026, GitHub Codespaces, Python 3.14.2, Docker 29.9.2):
+  ./scripts/setup.sh      -> pasos 1/5 a 5/5 OK, "Ambiente listo"
+  ./scripts/test.sh       -> APP_ENV=test, ruff "All checks passed",
+                             41 pruebas OK, cobertura 97,59 %
+  ./scripts/run.sh dev    -> Swagger en /docs con 17 endpoints;
+                             /health 200 con environment=dev
+  ./scripts/run.sh prod   -> db y backend healthy, frontend started;
+                             /health 200 con environment=prod
+  docker compose logs backend -> líneas event=request ... status=200
+  ./scripts/run.sh stop   -> servicios detenidos, datos en volumen pgdata
+  Además, en una prueba previa contra PostgreSQL 16: con la BD detenida
+  /health responde 503 "degraded" y el log registra event=health_degraded;
+  al reiniciar la BD vuelve a 200.
+
+Evidencias (capturas guardadas para el informe):
+  01 setup.sh | 02 test.sh con APP_ENV=test y ruff | 03 test.sh 41 passed y
+  cobertura | 04 Swagger | 05 /health DEV | 06 run.sh prod | 07 logs backend
+  | 08 run.sh stop | 09 Pull Request feat/backend-api -> develop
+
+Informe técnico:
+  Secciones 3 (Requerimientos), 6 (Infraestructura y ambientes),
+  7 (Automatización) y aporte a la 10 (pruebas unitarias, POO y cobertura)
+  redactadas en docs/informe/secciones-kevin-3-6-7-10.txt.
+
+--------------------------------------------------------------------------------
+4. USO DE IA / AGENTE
+--------------------------------------------------------------------------------
+Se utilizó un asistente de IA (Claude) para generar la base del código del
+backend, las pruebas, los scripts y esta bitácora siguiendo los planes de
+trabajo y la guía del equipo. Kevin revisó el código, ejecutó test.sh y los
+scripts en GitHub Codespaces y verificó git status y git diff antes del
+commit; la aprobación de git add, git commit y git push es humana.
+
+--------------------------------------------------------------------------------
+5. REVISIÓN DEL PR #14 Y CORRECCIONES (26-27/12/2026)
+--------------------------------------------------------------------------------
+Alexander revisó el PR (ruff, pytest, TestClient: 41/41, 97 %) y dejó el commit
+0add5d8 "fix(backend): validación estricta de PROD, fechas y transacción por
+solicitud": PROD no arranca con valores de ejemplo, .env.prod.example compone
+la URL desde DB_*, se rechaza fecha_registro futura, los cuerpos rechazan
+campos desconocidos (extra="forbid") y hay un commit por solicitud.
+
+Correcciones de Kevin sobre ese commit:
+[X] DEV en PostgreSQL 16, como dice el plan de trabajo: run.sh dev levanta un
+    contenedor propio (incidentflow-db-dev, localhost:5433, volumen
+    incidentflow_pgdata_dev), espera pg_isready por TCP e inicia uvicorn. No
+    requiere cambios en compose.yaml. Sin Docker: DATABASE_URL de SQLite.
+[X] run.sh prod crea .env con DB_PASSWORD y SECRET_KEY aleatorias. Con la
+    validación estricta, el .env copiado de la plantilla ya no arrancaba; si
+    encuentra uno con valores de ejemplo se detiene y explica cómo regenerarlo.
+[X] config.py rechaza también la SECRET_KEY de la plantilla en PROD.
+[X] get_db con scope="function": el commit termina antes de enviar la
+    respuesta. Antes se ejecutaba después y, si fallaba, el cliente ya había
+    recibido 201. Prueba nueva: un commit fallido responde 500 y no guarda nada
+    (la prueba falla sin la corrección).
+[X] /indicadores: el tiempo promedio solo cuenta incidencias resueltas o
+    cerradas (antes podía dar promedio con 0 % resueltas).
+[X] Documentación (backend/README.md, informe y esta bitácora) alineada con el
+    código: 51 pruebas, cobertura 98,53 %.
+
+Observaciones de Alexander que quedan para después (no bloquean el merge):
+[ ] /usuarios devuelve el email de todos a cualquier usuario autenticado.
+[ ] /metrics es público (útil para monitoreo; se puede proteger después).
+[ ] tokens_revocados crece sin purga; create_all no es una migración.
+
+--------------------------------------------------------------------------------
+6. PENDIENTES Y BLOQUEOS
+--------------------------------------------------------------------------------
+[ ] Alexander: usar ./scripts/test.sh en el workflow CI (etapas 2-4) y
+    publicar htmlcov/ como artifact.
+[ ] Alexander: pruebas de integración contra PostgreSQL (tests/integration).
+[ ] Andrea: consumir el contrato de backend/README.md desde /api/...
+[ ] Karina: usar CP-U01..CP-U12 y CP-OO01..CP-OO05 en la matriz; para JMeter
+    hacer login (POST /api/auth/login) y enviar el token Bearer.
+[X] Capturas de cada ambiente funcionando y del reporte de cobertura.
+[X] Secciones 3, 6, 7 y aporte a la 10 del informe técnico.
+[X] Revisión del PR por Alexander.
+[ ] Merge del PR #14 a develop.
+[ ] Recapturar run.sh dev (PostgreSQL de DEV) y test.sh (51 pruebas).
+[ ] Preparar demostración de scripts, ambientes y pruebas para la defensa.
+
+================================================================================
+FIN DE LA BITÁCORA
+================================================================================

@@ -1,0 +1,19 @@
+Evidencia 8.1 — Pipeline de GitHub Actions en develop
+=====================================================
+Run 52429318203, disparado por el merge del PR #15 (commit cbf3ead).
+Consultado con GitHub CLI: gh run view 52429318203.
+
+Jobs:
+  success  Etapas 1-4 y 9: calidad, pruebas unitarias y reporte
+  success  Etapa 4: integración con PostgreSQL
+  success  Etapas 5-6: imagen Docker y compose
+  success  Etapas 7-8: despliegue de demostración y /health
+  conclusion: success
+
+Artifacts:
+  reporte-pruebas       77918 bytes (htmlcov: HTML, XML y JUnit)
+  reporte-integracion     542 bytes (JUnit de tests/integration)
+  evidencia-despliegue    231 bytes (health.json del stack levantado en el runner)
+
+Enlace:
+https://github.com/alexandervi1/incidentflow/actions/runs/52429318203

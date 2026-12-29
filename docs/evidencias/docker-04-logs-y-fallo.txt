@@ -1,0 +1,32 @@
+Evidencia 4.4 / 11.1 — Logs del backend y simulacro de caída
+============================================================
+$ docker compose logs --tail=25 backend
+incidentflow-backend  | INFO:     Started server process [1]
+incidentflow-backend  | INFO:     Waiting for application startup.
+incidentflow-backend  | 2026-12-29 01:59:23,807 level=INFO logger=incidentflow event=startup env=prod debug=False
+incidentflow-backend  | 2026-12-29 01:59:23,857 level=INFO logger=incidentflow event=db_ready intento=1
+incidentflow-backend  | INFO:     Application startup complete.
+incidentflow-backend  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+incidentflow-backend  | 2026-12-29 01:59:28,343 level=INFO logger=incidentflow event=request method=GET path=/health status=200 duration_ms=2.4
+incidentflow-backend  | 2026-12-29 01:59:32,915 level=INFO logger=incidentflow event=request method=GET path=/health status=200 duration_ms=2.1
+incidentflow-backend  | 2026-12-29 01:59:37,942 level=INFO logger=incidentflow event=request method=GET path=/health status=200 duration_ms=2.3
+
+$ docker compose stop db
+ Container incidentflow-db Stopping
+ Container incidentflow-db Stopped
+
+$ curl -sS -w "\nHTTP %{http_code}\n" http://localhost:8001/health
+{"status":"degraded","database":"error","environment":"prod","version":"1.0.0","timestamp":"2026-12-29T01:59:55+00:00"}
+HTTP 503
+
+$ docker compose logs --tail=12 backend
+incidentflow-backend  | 2026-12-29 01:59:55,379 level=ERROR logger=incidentflow event=health_degraded database=error
+incidentflow-backend  | 2026-12-29 01:59:55,379 level=WARNING logger=incidentflow event=request method=GET path=/health status=503 duration_ms=3828.2
+
+$ docker compose start db
+ Container incidentflow-db Starting
+ Container incidentflow-db Started
+
+$ curl -sS http://localhost:8001/health
+{"status":"ok","database":"ok","environment":"prod","version":"1.0.0","timestamp":"2026-12-29T02:00:00+00:00"}
+(API recuperada 2 s después de iniciar la BD, sin reiniciar el backend)

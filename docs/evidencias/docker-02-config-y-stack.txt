@@ -1,0 +1,35 @@
+Evidencia 4.2 — Validación de compose y arranque del stack
+=========================================================
+$ docker compose config -q
+(compose válido, sin salida)
+
+$ docker compose config --services
+db
+backend
+frontend
+
+Intento 1 con los puertos por defecto (8000/8080) — ocupados por otro proyecto
+en esta máquina:
+Error response from daemon: failed to set up container networking: driver failed
+programming external connectivity on endpoint incidentflow-backend (b72d63bb893a…):
+Bind for 0.0.0.0:8000 failed: port is already allocated
+(ID del contenedor recortado)
+
+$ BACKEND_PORT=8001 FRONTEND_PORT=8081 docker compose up -d --build
+ Network incidentflow_incidentflow-net Created
+ Container incidentflow-db Creating
+ Container incidentflow-db Created
+ Container incidentflow-backend Creating
+ Container incidentflow-backend Created
+ Container incidentflow-frontend Creating
+ Container incidentflow-frontend Created
+ Container incidentflow-db Starting
+ Container incidentflow-db Started
+ Container incidentflow-db Waiting
+ Container incidentflow-db Healthy
+ Container incidentflow-backend Starting
+ Container incidentflow-backend Started
+ Container incidentflow-backend Waiting
+ Container incidentflow-backend Healthy
+ Container incidentflow-frontend Starting
+ Container incidentflow-frontend Started

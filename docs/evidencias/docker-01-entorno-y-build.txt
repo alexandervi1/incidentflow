@@ -1,4 +1,4 @@
-Evidencia 4.1 — Versiones, build e imágenes
+Evidencia 11.1 — Versiones, build e imágenes
 ===========================================
 Equipo: Windows 11, Git Bash. Fecha: 2026-12-28.
 

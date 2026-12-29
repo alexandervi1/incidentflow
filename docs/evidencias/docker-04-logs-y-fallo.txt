@@ -1,4 +1,4 @@
-Evidencia 4.4 / 11.1 — Logs del backend y simulacro de caída
+Evidencia 11.4 — Logs del backend y simulacro de caída
 ============================================================
 $ docker compose logs --tail=25 backend
 incidentflow-backend  | INFO:     Started server process [1]

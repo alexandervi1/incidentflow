@@ -1,4 +1,4 @@
-Evidencia 4.2 — Validación de compose y arranque del stack
+Evidencia 11.2 — Validación de compose y arranque del stack
 =========================================================
 $ docker compose config -q
 (compose válido, sin salida)

@@ -1,4 +1,4 @@
-# Evidencias — Docker y Docker Compose (secciones 4, 8 y 11)
+# Evidencias — Docker y Docker Compose (secciones 8 y 11)
 
 Salidas reales de terminal, ejecutadas en el equipo de Alexander (Windows 11,
 Git Bash) el 2026-12-28. Los `.txt` son la fuente verificable de las figuras del
@@ -15,11 +15,11 @@ entorno sin tocar el código.
 
 | Figura | Archivo | Contenido |
 |---|---|---|
-| 4.1 | `docker-01-entorno-y-build.txt` | `docker --version`, `docker compose version`, `docker build`, `docker images` |
-| 4.2 | `docker-02-config-y-stack.txt` | `docker compose config -q`, servicios, `docker compose up -d --build` |
-| 4.3 | `docker-03-health-y-proxy.txt` | `docker compose ps`, `/health`, proxy `/api/health`, raíz del frontend |
-| 4.4 / 11.1 | `docker-04-logs-y-fallo.txt` | logs del backend y simulacro de caída/recuperación de la BD |
-| 4.5 | `docker-05-down.txt` | `docker compose down`, volumen `incidentflow_pgdata` |
+| 11.1 | `docker-01-entorno-y-build.txt` | `docker --version`, `docker compose version`, `docker build`, `docker images` |
+| 11.2 | `docker-02-config-y-stack.txt` | `docker compose config -q`, servicios, `docker compose up -d --build` |
+| 11.3 | `docker-03-health-y-proxy.txt` | `docker compose ps`, `/health`, proxy `/api/health`, raíz del frontend |
+| 11.4 | `docker-04-logs-y-fallo.txt` | logs del backend y simulacro de caída/recuperación de la BD |
+| 11.5 | `docker-05-down.txt` | `docker compose down`, volumen `incidentflow_pgdata` |
 | 8.1 | GitHub Actions | run `52429318203` en `develop`: 4 jobs verdes y 3 artifacts |
 
 ## Hallazgos que deben constar en el informe

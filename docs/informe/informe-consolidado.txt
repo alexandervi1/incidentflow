@@ -49,24 +49,26 @@ A.2 Estado por sección
 | 12 | Problemas encontrados | Karina | PENDIENTE | 0 | 0,9 |
 | 13 | Conclusiones | Andrea | LISTO — `secciones-andrea-1-2-5-13-14.txt` | 347 | 0,7 |
 | 14 | Recomendaciones | Andrea | LISTO — `secciones-andrea-1-2-5-13-14.txt` | 211 | 0,4 |
-| — | Bibliografía y anexos | Alexander | PENDIENTE | 0 | aparte |
+| — | Bibliografía y anexos | Alexander | Bibliografía y Anexo G LISTOS; anexos A–F pendientes de Karina | — | aparte |
 
-Totales: 12 secciones escritas con 7 215 palabras (~15,0 págs. a 480
-palabras/página). La portada, el resumen y el índice ya están maquetados en 2
-páginas preliminares (i–ii) y no se cuentan como palabras del cuerpo. Faltan §9
-(576 palabras) y §12 (432): cuerpo de 17,1 páginas + 2 preliminares ≈ 19,1
-páginas físicas, dentro del límite de 20. La columna "Págs. objetivo" es
-orientativa: el control real es el total y el máximo de 20.
+Totales: 12 secciones escritas con 7 215 palabras. Medido en Word con el
+generador (`plantilla-informe.docx`): el cuerpo ocupa 16 páginas. Con §9 (576
+palabras) y §12 (432) el cuerpo queda en 18 páginas, y el documento completo en
+23 físicas (portada, preliminares, bibliografía y anexos incluidos). La columna
+"Págs. objetivo" es orientativa: el control real es la medición en Word y el
+máximo de 20 páginas de cuerpo.
 
 A.3 Presupuesto de extensión
 
 | Bloque | Palabras | Páginas |
 |---|---|---|
+| Ya escritas (§1–§8, §10, §11, §13, §14) | 7 215 | 16 (medido) |
+| §9 Estrategia de V&V | 576 | ~1,2 |
+| §12 Problemas encontrados | 432 | ~0,9 |
+| **Cuerpo total** | **8 223** | **18** |
 | Portada + resumen + índice (i–ii) | — | 2 |
-| §9 Estrategia de V&V | 576 | 1,2 |
-| §12 Problemas encontrados | 432 | 0,9 |
-| Ya escritas (§1–§8, §10, §11, §13, §14) | 7 215 | 15,0 |
-| **Total** | **8 223** | **17,1 cuerpo + 2 = 19,1** |
+| Bibliografía y anexos | — | 3 |
+| **Documento completo** | — | **23** |
 
 Regla: si una sección supera su presupuesto en más del 20 %, recortar tablas de
 detalle hacia anexos, no prosa. El cuerpo nunca pasa de 20 páginas; los anexos
@@ -78,7 +80,7 @@ A.4 Reglas editoriales
 - Nombres técnicos exactos y estables: PostgreSQL 16, FastAPI, Python 3.12,
   Docker Compose, GitHub Actions, Nginx, JMeter 5.
 - Toda cifra debe ser rastreable a un archivo o ejecución del repositorio. Las
-  cifras de este esqueleto salen de `develop = aa9266f`.
+  cifras de este esqueleto salen de `develop = 1aec64b` (merge del PR #21).
 - Figuras: "Figura N.M" en el pie; se citan en el texto como "(Figura N.M)".
   Tablas: "Tabla N.M" en el encabezado.
 - Sin rutas absolutas de máquina ni nombres de usuario; sin capturas con datos
@@ -93,7 +95,7 @@ A.5 Mapa de figuras y tablas
 
 | Figura | Contenido | Estado de la evidencia |
 |---|---|---|
-| 2.1 | Flujo actual del registro de incidencias (diagrama) | TEXTO LISTO (Mermaid en §2); exportar a PNG |
+| 2.1 | Flujo actual del registro de incidencias (diagrama) | LISTO: `docs/diagramas/figura-2-1-flujo-actual.png` |
 | 4.1 | Diagrama de contenedores y red | LISTO: `docs/diagramas/figura-4-1-contenedores.png` |
 | 4.2 | Flujo de una petición (Nginx → API → BD) | LISTO: `docs/diagramas/figura-4-2-flujo-peticion.png` |
 | 5.1 | Tablero Kanban inicial | LISTO: `docs/imagenes/captura-1-kanban-inicial.jpeg` |
@@ -101,7 +103,7 @@ A.5 Mapa de figuras y tablas
 | 6.1–6.3 | Ambientes y variables de entorno (Codespaces) | Citadas por Kevin; confirmar capturas en `docs/evidencias/` |
 | 7.1–7.3 | Ejecución de `setup.sh`, `run.sh`, `test.sh` | PENDIENTE de capturas propias |
 | 7.4–7.5 | Pipeline en verde y artifacts | LISTO como `.txt`: `docs/evidencias/pipeline-52429318203.txt` |
-| 8.1 | Resumen del run 52429318203 (jobs y artifacts) | LISTO como `.txt`; falta captura de la pestaña Actions |
+| 8.1 | Resumen del run 52429318203 (jobs y artifacts) | Registro en `.txt` citado en §8.3; falta la captura de la pestaña Actions para insertar la figura |
 | 9.1 | Pirámide o mapa de la estrategia de pruebas | PENDIENTE (Karina) |
 | 10.1 | Reporte de cobertura HTML | PENDIENTE de captura (existe `htmlcov/` al correr `test.sh`) |
 | 10.2 | Matriz de trazabilidad | Va al Anexo B; en el cuerpo solo el resumen |
@@ -120,13 +122,14 @@ A.6 Anexos
 
 | Anexo | Contenido | Fuente | Responsable |
 |---|---|---|---|
-| 0 | Plantilla del documento (márgenes, tipografía, portada) | LISTO: `plantilla-informe.docx`, `portada-y-plantilla.txt` y `plantilla/generar_plantilla.py` | Alexander |
+| 0 | Plantilla y armado del documento (márgenes, tipografía, portada, secciones y anexos) | LISTO: `plantilla-informe.docx`, `portada-y-plantilla.txt` y `plantilla/generar_plantilla.py`, que compone todo desde los `.txt` | Alexander |
 | A | Plan de Pruebas (9 puntos) | Por crear en `docs/pruebas/plan-de-pruebas.*` | Karina |
 | B | Matriz de trazabilidad 25+ casos (CP-U01…U12, CP-I01…I06, CP-OO01…OO05, sistema y negativas) | Por crear | Karina |
 | C | Registro de defectos (DEF-001…) | Por crear | Karina |
 | D | Evidencias: `docs/evidencias/*.txt`, capturas Docker, tablero, pipeline | Existe parcialmente | Alexander / Andrea |
 | E | JMeter: `.jmx`, reportes y gráficos de carga y estrés | Por crear | Karina |
 | F | Contrato de la API | `backend/README.md` (anexar o citar) | Kevin |
+| G | Guía de despliegue reproducible | LISTO: `docs/informe/anexos/anexo-g-despliegue.txt` | Alexander |
 
 A.7 Bloqueos del armado
 
@@ -139,11 +142,10 @@ A.7 Bloqueos del armado
    de defectos en el repositorio. Bloquea §9, §12 y la consolidación de §10.
 3. **Capturas de pantalla**: las evidencias de Docker y pipeline existen como
    salida de terminal (`.txt`); faltan las imágenes para el documento.
-4. **Diagramas**: los de §4 ya están exportados (PNG y fuente `.mmd` en
-   `docs/diagramas/`); falta el de §2, que pertenece a Andrea.
-5. **PR final**: `main` está 31 commits detrás de `develop`; el PR
-   `develop → main` se abre cuando 1–4 estén resueltos o, como mínimo, cuando el
-   cuerpo del informe esté completo.
+4. **Diagramas**: resueltos. Los tres (2.1, 4.1 y 4.2) están exportados a PNG con
+   su fuente `.mmd` en `docs/diagramas/`.
+5. **PR final**: `main` está 40 commits detrás de `develop`; el PR #22
+   (`develop → main`) está abierto y verde.
 
 A.8 Calendario de armado (hito 3: 02/01, entrega 03/01)
 

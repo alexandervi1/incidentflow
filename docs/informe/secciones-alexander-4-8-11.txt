@@ -177,7 +177,7 @@ Detalles que evitan fallos silenciosos:
 
 Artifacts del run 52429318203: `reporte-pruebas` (77 918 bytes),
 `reporte-integracion` (542 bytes) y `evidencia-despliegue` (231 bytes).
-Figura 8.1 (`docs/evidencias/pipeline-52429318203.txt`) resume jobs y artifacts;
+La evidencia `docs/evidencias/pipeline-52429318203.txt` resume jobs y artifacts;
 el detalle queda en
 <https://github.com/alexandervi1/incidentflow/actions/runs/52429318203>.
 

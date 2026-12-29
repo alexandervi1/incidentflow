@@ -92,8 +92,8 @@ flowchart LR
 ```
 
 Figura 2.1. Flujo actual del registro de incidencias antes del sistema, con
-pérdida de trazabilidad y sin datos para medir tiempos. (Diagrama Mermaid del
-repositorio; exportar a PNG para el documento final.)
+pérdida de trazabilidad y sin datos para medir tiempos. Archivo:
+`docs/diagramas/figura-2-1-flujo-actual.png`.
 
 2.2 Problemas concretos
 

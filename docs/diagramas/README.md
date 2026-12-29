@@ -5,6 +5,7 @@ Mermaid para poder editarlos.
 
 | Figura | PNG | Fuente |
 |---|---|---|
+| 2.1 Flujo actual del registro (manual) | `figura-2-1-flujo-actual.png` | `figura-2-1-flujo-actual.mmd` |
 | 4.1 Contenedores, red y volumen | `figura-4-1-contenedores.png` | `figura-4-1-contenedores.mmd` |
 | 4.2 Flujo de una petición | `figura-4-2-flujo-peticion.png` | `figura-4-2-flujo-peticion.mmd` |
 
@@ -34,5 +35,5 @@ PY
 Alternativa sin scripts: pegar el `.mmd` en <https://mermaid.live>, elegir tema
 *neutral* y exportar PNG.
 
-El diagrama de la sección 2 (proceso manual) pertenece a Andrea y todavía no
-está exportado.
+Los tres diagramas del informe están exportados; si cambia el proceso o el
+stack, se edita el `.mmd` y se vuelve a correr el bloque anterior.

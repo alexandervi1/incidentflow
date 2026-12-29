@@ -1,0 +1,8 @@
+%%{init: {'theme':'neutral'}}%%
+flowchart LR
+  A[Usuario afectado] -->|"mensaje o correo"| B[Persona disponible]
+  B -->|"si no puede atenderla"| C[Se pierde entre mensajes]
+  B -->|"si puede"| D[Lo resuelve sin registro]
+  D --> E[Sin historial ni indicadores]
+  C --> F[Se repite el aviso o se duplica]
+  F --> B

@@ -66,9 +66,9 @@ ANEXOS = [
     ("Anexo A. Plan de pruebas", None, "Pendiente: Karina — docs/pruebas/plan-de-pruebas"),
     ("Anexo B. Matriz de trazabilidad de casos", None, "Pendiente: Karina — 25+ casos con 9 campos"),
     ("Anexo C. Registro de defectos", None, "Pendiente: Karina — DEF-001 en adelante"),
-    ("Anexo D. Evidencias", None, "docs/evidencias/ y docs/imagenes/"),
+    ("Anexo D. Evidencias", "docs/informe/anexos/anexo-d-evidencias.txt", None),
     ("Anexo E. Resultados de JMeter", None, "Pendiente: Karina — .jmx y gráficos"),
-    ("Anexo F. Contrato de la API", None, "backend/README.md"),
+    ("Anexo F. Contrato de la API", "docs/informe/anexos/anexo-f-contrato-api.txt", None),
     (
         "Anexo G. Guía de despliegue reproducible",
         "docs/informe/anexos/anexo-g-despliegue.txt",

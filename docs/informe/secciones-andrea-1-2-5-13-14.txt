@@ -97,6 +97,11 @@ pérdida de trazabilidad y sin datos para medir tiempos. Archivo:
 
 2.2 Problemas concretos
 
+Cada problema del proceso manual tiene un efecto inmediato y un impacto medible
+(Tabla 2.1).
+
+Tabla 2.1. Problemas del proceso manual, su efecto inmediato y su impacto.
+
 | Problema | Efecto inmediato | Impacto para la organización |
 |---|---|---|
 | Registro disperso en correo y mensajería | La incidencia no tiene un identificador único | No se puede citar ni seguir una incidencia concreta |
@@ -105,8 +110,6 @@ pérdida de trazabilidad y sin datos para medir tiempos. Archivo:
 | Priorización informal | Lo urgente compite con lo que llegó último | Las incidencias críticas esperan |
 | Sin datos agregados | No hay conteos ni promedios de resolución | Decisiones basadas en percepción, no en evidencia |
 | Sin control de acceso | Cualquiera consulta o modifica cualquier registro | Riesgo de cambios no autorizados |
-
-Tabla 2.1. Problemas del proceso manual, su efecto inmediato y su impacto.
 
 2.3 Consecuencias
 
@@ -168,6 +171,10 @@ iniciales (#6–#11 en BACKLOG, #5 en EN REVISION / PRUEBAS).
 Evidencia: `docs/imagenes/captura-1-kanban-inicial.jpeg`.
 
 5.3 Roles y responsabilidades
+
+La Tabla 5.1 reparte roles, responsabilidades y carpetas por integrante.
+
+Tabla 5.1. Roles, responsabilidades y artefactos por integrante.
 
 | Integrante | Rol | Responsabilidad principal | Carpetas o artefactos |
 |---|---|---|---|

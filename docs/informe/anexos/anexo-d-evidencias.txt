@@ -8,6 +8,11 @@ quedan aquí como respaldo. Las imágenes de `docs/imagenes/` y
 
 D.2 Tabla de evidencias
 
+La Tabla D.1 reúne las evidencias del proyecto, su archivo y la sección donde se
+citan.
+
+Tabla D.1. Evidencias del proyecto, archivo y sección donde se citan.
+
 | # | Evidencia | Archivo | Qué demuestra | Dónde se cita |
 |---|---|---|---|---|
 | D-01 | Diagrama de contenedores | `docs/diagramas/figura-4-1-contenedores.png` y `.mmd` | Tres servicios, red `incidentflow-net` y volumen `pgdata` | §4.2, figura 4.1 |
@@ -31,5 +36,4 @@ como imagen imprimible: figura 5.2 (tablero al cierre), 6.1–6.3 (ambientes y
 variables), 7.1–7.3 (ejecución de `setup.sh`, `run.sh` y `test.sh`), 8.1
 (pestaña Actions del run 52429318203), 10.1 (reporte `htmlcov`) y 10.3
 (gráficos JMeter). Al capturarlas, se guardan en `docs/imagenes/` con el nombre
-de su figura y se regenera el informe con
-`python docs/informe/plantilla/generar_plantilla.py`.
+de su figura y se regenera el informe con el generador descrito en el Anexo G.

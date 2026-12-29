@@ -52,11 +52,11 @@ A.2 Estado por sección
 | — | Bibliografía y anexos | Alexander | Bibliografía y Anexo G LISTOS; anexos A–F pendientes de Karina | — | aparte |
 
 Totales: 12 secciones escritas con 7 215 palabras. Medido en Word con el
-generador (`plantilla-informe.docx`): el cuerpo ocupa 16 páginas. Con §9 (576
-palabras) y §12 (432) el cuerpo queda en 18 páginas, y el documento completo en
-23 físicas (portada, preliminares, bibliografía y anexos incluidos). La columna
-"Págs. objetivo" es orientativa: el control real es la medición en Word y el
-máximo de 20 páginas de cuerpo.
+generador (`plantilla-informe.docx`): el cuerpo ocupa 16 páginas y el documento
+completo 23. Con §9 (576 palabras) y §12 (432) el cuerpo queda en 17 páginas y
+el documento en 24 físicas (portada, preliminares, bibliografía y anexos
+incluidos). La columna "Págs. objetivo" es orientativa: el control real es la
+medición en Word y el máximo de 20 páginas de cuerpo.
 
 A.3 Presupuesto de extensión
 
@@ -65,10 +65,10 @@ A.3 Presupuesto de extensión
 | Ya escritas (§1–§8, §10, §11, §13, §14) | 7 215 | 16 (medido) |
 | §9 Estrategia de V&V | 576 | ~1,2 |
 | §12 Problemas encontrados | 432 | ~0,9 |
-| **Cuerpo total** | **8 223** | **18** |
+| **Cuerpo total** | **8 223** | **17** |
 | Portada + resumen + índice (i–ii) | — | 2 |
-| Bibliografía y anexos | — | 3 |
-| **Documento completo** | — | **23** |
+| Bibliografía y anexos | — | 4 |
+| **Documento completo** | — | **24** |
 
 Regla: si una sección supera su presupuesto en más del 20 %, recortar tablas de
 detalle hacia anexos, no prosa. El cuerpo nunca pasa de 20 páginas; los anexos
@@ -82,7 +82,9 @@ A.4 Reglas editoriales
 - Toda cifra debe ser rastreable a un archivo o ejecución del repositorio. Las
   cifras de este esqueleto salen de `develop = 1aec64b` (merge del PR #21).
 - Figuras: "Figura N.M" en el pie; se citan en el texto como "(Figura N.M)".
-  Tablas: "Tabla N.M" en el encabezado.
+  Tablas: "Tabla N.M" en el encabezado, numeradas por sección en orden de
+  aparición y citadas en el texto; en los anexos usan la letra (Tabla D.1,
+  Tabla F.1). Verificado en el `.docx`: 24 tablas, todas con título y con cita.
 - Sin rutas absolutas de máquina ni nombres de usuario; sin capturas con datos
   personales, correos reales o tokens.
 - Reparto de fronteras (evita duplicar contenido):

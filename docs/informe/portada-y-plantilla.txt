@@ -14,12 +14,12 @@ Archivos:
 |---|---|
 | Tamaño de página | A4 (21 × 29,7 cm) |
 | Márgenes | 2,5 cm en los cuatro lados |
-| Texto normal | Arial 11 pt, justificado, interlineado 1,05, 3 pt después |
-| Título 1 (secciones) | Arial 14 pt negrita, azul `#1F3864`, 12 pt antes / 6 pt después |
-| Título 2 (subsecciones) | Arial 12 pt negrita, azul `#1F3864`, 8 pt antes / 3 pt después |
-| Celdas de tabla | Arial 8,5 pt, encabezado en negrita y repetido al cortar página |
+| Texto normal | Arial 11 pt, justificado, interlineado 1,0, 2 pt después |
+| Título 1 (secciones) | Arial 14 pt negrita, azul `#1F3864`, 10 pt antes / 4 pt después |
+| Título 2 (subsecciones) | Arial 12 pt negrita, azul `#1F3864`, 6 pt antes / 2 pt después |
+| Celdas de tabla | Arial 8 pt, encabezado en negrita y repetido al cortar página |
 | Pie de figura | Arial 9 pt cursiva, centrado |
-| Título de tabla | Arial 9 pt negrita, sobre la tabla |
+| Título de tabla | Arial 9 pt negrita, 4 pt antes, sobre la tabla |
 | Notas de armado | Arial 8,5 pt cursiva gris: marcan lo que falta; se borran al final |
 
 ## Numeración
@@ -58,9 +58,9 @@ Archivos:
 ## Extensión
 
 - Cuerpo (secciones 1–14): entre 15 y 20 páginas. Medido en Word: 16 páginas con
-  las 12 secciones disponibles; 18 con §9 y §12 previstas (1 008 palabras).
+  las 12 secciones disponibles; 17 con §9 y §12 previstas (1 008 palabras).
 - Preliminares: 2 páginas (resumen en i, índice en ii).
-- Bibliografía y anexos: 2–3 páginas; no cuentan para el límite.
+- Bibliografía y anexos: 4 páginas; no cuentan para el límite.
 
 ## Cómo regenerar
 
@@ -85,11 +85,13 @@ El PDF se genera en `docs/informe/plantilla-informe.pdf`; no se versiona.
 
 ## Comprobación hecha
 
-- Word abre y exporta el documento sin reparaciones: 21 páginas y 7 621
+- Word abre y exporta el documento sin reparaciones: 23 páginas y 8 855
   palabras; el cuerpo ocupa 16 páginas.
-- Simulación con §9 y §12 (1 008 palabras de relleno): 23 páginas físicas y 18
+- Simulación con §9 y §12 (1 008 palabras de relleno): 24 páginas físicas y 17
   de cuerpo, dentro del límite de 20.
 - Índice en una sola página, solo con Título 1; incluye bibliografía y anexos.
 - Pie de preliminares `Página i`; pie del cuerpo `Página X de N`.
 - Figuras 2.1, 4.1, 4.2 y 5.1 insertadas con su pie; 5.2 y 6.1–8.1 conservan el
   pie y una nota de captura pendiente.
+- Las 24 tablas llevan título `Tabla N.M` (o `Tabla D.1`/`F.1` en anexos) y se
+  citan en el texto: 22 del cuerpo y 2 de anexos.

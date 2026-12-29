@@ -31,8 +31,9 @@ Archivos:
 ## Cómo se arma
 
 1. Generar el documento con `python docs/informe/plantilla/generar_plantilla.py`.
-2. Completar la portada: reemplazar `[NOMBRE DEL DOCENTE]`, `[UNIVERSIDAD]` y
-   `[FACULTAD / CARRERA]`.
+2. La portada ya trae docente, universidad, facultad y fecha de entrega. Si
+   cambian, se editan en la constante de `portada()` del generador y se
+   regenera el `.docx`.
 3. El generador inserta cada sección desde su `.txt`, con Título 2, tablas y
    figuras ya aplicados; solo quedan notas grises en §9 y §12 mientras Karina no
    entregue. Al entregarlas, se añade el archivo a `FUENTES` y se regenera.
@@ -85,6 +86,8 @@ El PDF se genera en `docs/informe/plantilla-informe.pdf`; no se versiona.
 
 ## Comprobación hecha
 
+- Portada completa: docente, ESPOCH, Facultad de Informática y Electrónica,
+  carrera de Software y fecha de entrega, sin marcadores.
 - Word abre y exporta el documento sin reparaciones: 23 páginas y 8 855
   palabras; el cuerpo ocupa 16 páginas.
 - Simulación con §9 y §12 (1 008 palabras de relleno): 24 páginas físicas y 17

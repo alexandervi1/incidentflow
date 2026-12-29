@@ -1,0 +1,43 @@
+================================================================================
+BITACORA DE TRABAJO - PROYECTO INTEGRADOR INCIDENTFLOW (GRUPO 6)
+================================================================================
+Integrante: Andrea Monserrath Vinueza Valdiviezo (7508)
+Rol:        DevOps + V&V (Facilitadora Kanban / Frontend)
+Fecha:      26/12/2026
+Rama/PR:    docs/bitacora-andrea-kanban -> develop
+Herramientas de apoyo / IA: Gemini (guia paso a paso para GitHub Projects,
+                            estructura de tarjetas y redaccion de minuta inicial)
+================================================================================
+
+1. ACTIVIDADES REALIZADAS
+- Acceso confirmado al repositorio alexandervi1/incidentflow en la rama develop.
+- Organizacion del tablero IncidentFlow Kanban (GitHub Projects) con las 5
+  columnas definidas en la guia: BACKLOG, EN PROGRESO, EN REVISION / PRUEBAS,
+  BLOQUEADO y HECHO.
+- Movimiento de la tarjeta incidentflow #5 ("docs(bitacora): registrar base de
+  Fase 2 con Docker y Compose") hacia la columna EN REVISION / PRUEBAS.
+- Creacion de las 6 tarjetas iniciales en BACKLOG:
+  * #6 [devops] Confirmar entrypoint Uvicorn, /health y rutas /api/
+  * #7 [backend] Construir API REST y conexion a BD
+  * #8 [frontend] Crear login, listado y formulario de incidencias
+  * #9 [qa-vyv] Redactar Plan de Pruebas y matriz de casos
+  * #10 [docs] Registrar minutas en docs/minutas_kanban.md
+  * #11 [docs] Redactar secciones 1, 2, 5, 13 y 14 del informe
+- Asignacion de responsables en las tarjetas disponibles (nota: la tarjeta #9
+  de Karina quedo pendiente de asignacion hasta que acepte la invitacion).
+- Captura 1 del tablero inicial adjunta en
+  docs/imagenes/captura-1-kanban-inicial.jpeg: BACKLOG con 6 tarjetas y
+  EN REVISION / PRUEBAS con la #5; la columna HECHO queda fuera del encuadre.
+  El tablero vive en GitHub Projects.
+- Actualizacion de docs/minutas_kanban.md con la Minuta #1 del proyecto.
+- Apertura de los Pull Requests #12 (minuta) y #13 (esta bitacora) hacia la rama
+  develop, sin push directo:
+  https://github.com/alexandervi1/incidentflow/pull/12
+  https://github.com/alexandervi1/incidentflow/pull/13
+
+2. PENDIENTES / SIGUIENTES PASOS
+- Esperar revision y merge de los PR #12 y #13 en develop.
+- Continuar con el desarrollo del Frontend (login, listado, filtros y
+  formularios) conectado a la API REST.
+- Redactar las secciones 1, 2, 5, 13 y 14 del informe tecnico.
+================================================================================

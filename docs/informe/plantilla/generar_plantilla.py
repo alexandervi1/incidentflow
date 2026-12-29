@@ -1,12 +1,14 @@
-"""Genera la plantilla del informe IncidentFlow (portada, resumen, índice y cuerpo vacío).
+"""Arma el informe IncidentFlow a partir de las secciones y los anexos del repositorio.
 
 Uso:
     pip install python-docx
     python docs/informe/plantilla/generar_plantilla.py
 
+Entrada: docs/informe/secciones-*.txt (texto de cada responsable) y los anexos
+de docs/informe/anexos/.
 Salida: docs/informe/plantilla-informe.docx
-El documento generado se versiona; este script existe para poder regenerarlo
-cuando cambien los títulos de las secciones o el formato.
+El documento generado se versiona; este script existe para reconstruirlo cuando
+cambie el texto de una sección, un diagrama o el formato.
 """
 
 from __future__ import annotations
@@ -61,12 +63,17 @@ SECCIONES = [
 ]
 
 ANEXOS = [
-    ("Anexo A. Plan de pruebas", "Pendiente: Karina — docs/pruebas/plan-de-pruebas"),
-    ("Anexo B. Matriz de trazabilidad de casos", "Pendiente: Karina — 25+ casos con 9 campos"),
-    ("Anexo C. Registro de defectos", "Pendiente: Karina — DEF-001 en adelante"),
-    ("Anexo D. Evidencias", "docs/evidencias/ y docs/imagenes/"),
-    ("Anexo E. Resultados de JMeter", "Pendiente: Karina — .jmx y gráficos"),
-    ("Anexo F. Contrato de la API", "backend/README.md"),
+    ("Anexo A. Plan de pruebas", None, "Pendiente: Karina — docs/pruebas/plan-de-pruebas"),
+    ("Anexo B. Matriz de trazabilidad de casos", None, "Pendiente: Karina — 25+ casos con 9 campos"),
+    ("Anexo C. Registro de defectos", None, "Pendiente: Karina — DEF-001 en adelante"),
+    ("Anexo D. Evidencias", None, "docs/evidencias/ y docs/imagenes/"),
+    ("Anexo E. Resultados de JMeter", None, "Pendiente: Karina — .jmx y gráficos"),
+    ("Anexo F. Contrato de la API", None, "backend/README.md"),
+    (
+        "Anexo G. Guía de despliegue reproducible",
+        "docs/informe/anexos/anexo-g-despliegue.txt",
+        None,
+    ),
 ]
 
 SUBSECCIONES_PENDIENTES = {
@@ -127,16 +134,16 @@ def configurar_estilos(doc: Document) -> None:
     normal.font.name = "Arial"
     normal.font.size = Pt(11)
     normal.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-    normal.paragraph_format.line_spacing = 1.15
-    normal.paragraph_format.space_after = Pt(6)
+    normal.paragraph_format.line_spacing = 1.05
+    normal.paragraph_format.space_after = Pt(3)
 
     h1 = doc.styles["Heading 1"]
     h1.font.name = "Arial"
     h1.font.size = Pt(14)
     h1.font.bold = True
     h1.font.color.rgb = AZUL
-    h1.paragraph_format.space_before = Pt(18)
-    h1.paragraph_format.space_after = Pt(8)
+    h1.paragraph_format.space_before = Pt(12)
+    h1.paragraph_format.space_after = Pt(6)
     h1.paragraph_format.keep_with_next = True
 
     h2 = doc.styles["Heading 2"]
@@ -144,8 +151,8 @@ def configurar_estilos(doc: Document) -> None:
     h2.font.size = Pt(12)
     h2.font.bold = True
     h2.font.color.rgb = AZUL
-    h2.paragraph_format.space_before = Pt(12)
-    h2.paragraph_format.space_after = Pt(4)
+    h2.paragraph_format.space_before = Pt(8)
+    h2.paragraph_format.space_after = Pt(3)
     h2.paragraph_format.keep_with_next = True
 
     preliminar = doc.styles.add_style("Título de preliminar", 1)
@@ -169,7 +176,7 @@ def configurar_estilos(doc: Document) -> None:
     pie.font.size = Pt(9)
     pie.font.italic = True
     pie.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    pie.paragraph_format.space_after = Pt(10)
+    pie.paragraph_format.space_after = Pt(6)
 
     titulo_tabla = doc.styles.add_style("Título de tabla", 1)
     titulo_tabla.font.name = "Arial"
@@ -178,11 +185,20 @@ def configurar_estilos(doc: Document) -> None:
     titulo_tabla.paragraph_format.space_before = Pt(8)
     titulo_tabla.paragraph_format.keep_with_next = True
 
+    for nombre in ("List Bullet", "List Number"):
+        try:
+            lista = doc.styles[nombre]
+        except KeyError:
+            continue
+        lista.font.name = "Arial"
+        lista.font.size = Pt(11)
+        lista.paragraph_format.space_after = Pt(2)
+
 
 def preparar_seccion(seccion, numeracion: str | None, inicio: int | None) -> None:
     seccion.page_width = Cm(21)
     seccion.page_height = Cm(29.7)
-    seccion.left_margin = Cm(3)
+    seccion.left_margin = Cm(2.5)
     seccion.right_margin = Cm(2.5)
     seccion.top_margin = Cm(2.5)
     seccion.bottom_margin = Cm(2.5)
@@ -226,7 +242,7 @@ def configurar_pie(doc: Document, seccion, con_total: bool = True) -> None:
     p.text = "IncidentFlow · Grupo 6\t"
     # Sin el estilo Footer (que trae tabuladores central y derecho) el único
     # tabulador es el del margen derecho.
-    p.paragraph_format.tab_stops.add_tab_stop(Cm(15.5), WD_TAB_ALIGNMENT.RIGHT)
+    p.paragraph_format.tab_stops.add_tab_stop(Cm(16), WD_TAB_ALIGNMENT.RIGHT)
     p.add_run("Página ")
     agregar_campo(p, " PAGE ")
     if con_total:
@@ -310,58 +326,324 @@ def resumen_e_indice(doc: Document) -> None:
         "Índice automático: en Word, clic derecho > Actualizar campo (o Ctrl+A y F9).",
     )
     nota = doc.add_paragraph(
-        "El índice se llena con los títulos del documento. Al pegar cada sección, "
-        "actualiza el campo para que la numeración de páginas coincida con el contenido.",
+        "El índice se llena con los títulos de nivel 1 del documento. Se actualiza al exportar "
+        "con plantilla/exportar_pdf.ps1 o, en Word, con Ctrl+A y F9.",
         style="Nota de armado",
     )
     nota.paragraph_format.space_before = Pt(6)
 
 
-def subsecciones_de(numero: int) -> list[str]:
-    if numero in SUBSECCIONES_PENDIENTES:
-        return SUBSECCIONES_PENDIENTES[numero]
+REGLETA = re.compile(r"^[=-]{10,}$")
+# Solo los títulos de sección van en mayúsculas: "4. ARQUITECTURA" sí, "1. El
+# navegador..." de una lista numerada no.
+SECCION = re.compile(r"^(\d+)\.\s+[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ0-9\s,()/&+:—–.-]+$")
+SUBTITULO = re.compile(r"^(?:([A-Z])\.(\d+)|(\d+)\.(\d+))\s+(\S.*)$")
+BULLET = re.compile(r"^-\s+")
+NUMERADA = re.compile(r"^\d+\.\s+")
+FIGURA = re.compile(r"^Figura\s+(\d+)\.(\d+)\.\s*(.*)$")
+PIE_TABLA = re.compile(r"^Tabla\s+\d+\.\d+\.")
+TOKENS = re.compile(r"(\*\*[^*]+\*\*|`[^`]+`)")
+RUTA_IMAGEN = re.compile(r"([\w./-]+\.(?:png|jpe?g))")
+CORTE_PIE = re.compile(
+    r"\s+(?:Archivo:|Evidencia:|\(Pendiente:|\(Diagrama Mermaid|\(fuente Mermaid)"
+)
+
+
+def aplicar_inline(parrafo, texto: str, tamano: float | None = None, negrita: bool = False) -> None:
+    for trozo in TOKENS.split(texto):
+        if not trozo:
+            continue
+        if trozo.startswith("**") and trozo.endswith("**"):
+            run = parrafo.add_run(trozo[2:-2])
+            run.bold = True
+        elif trozo.startswith("`") and trozo.endswith("`"):
+            run = parrafo.add_run(trozo[1:-1])
+            run.font.name = "Consolas"
+            run.font.size = Pt((tamano or 11) - 1.5)
+            continue
+        else:
+            run = parrafo.add_run(trozo)
+        if negrita:
+            run.bold = True
+        if tamano:
+            run.font.size = Pt(tamano)
+
+
+def parrafo(doc: Document, texto: str, estilo: str = "Normal", tamano: float | None = None):
+    p = doc.add_paragraph(style=estilo)
+    aplicar_inline(p, texto, tamano)
+    return p
+
+
+def celdas(linea: str) -> list[str]:
+    """Parte una fila de tabla por | sin cortar los que están dentro de `código`.
+
+    Kevin escribe `./scripts/run.sh dev|prod|stop` en una celda; sin este
+    control, esos dos pipes se cuentan como columnas nuevas y la tabla queda
+    desalineada.
+    """
+    texto = linea.strip()
+    if texto.startswith("|"):
+        texto = texto[1:]
+    if texto.endswith("|"):
+        texto = texto[:-1]
+    partes: list[str] = []
+    actual: list[str] = []
+    en_codigo = False
+    for caracter in texto:
+        if caracter == "`":
+            en_codigo = not en_codigo
+            actual.append(caracter)
+        elif caracter == "|" and not en_codigo:
+            partes.append("".join(actual).strip())
+            actual = []
+        else:
+            actual.append(caracter)
+    partes.append("".join(actual).strip())
+    return partes
+
+
+def es_separador(fila: list[str]) -> bool:
+    return bool(fila) and all(re.fullmatch(r":?-{2,}:?", c) for c in fila)
+
+
+ANCHO_TEXTO_CM = 16.0
+
+
+def agregar_tabla(doc: Document, cabecera: list[str], filas: list[list[str]]) -> None:
+    columnas = max([len(cabecera)] + [len(f) for f in filas]) if filas else len(cabecera)
+    tabla = doc.add_table(rows=1 + len(filas), cols=columnas)
+    tabla.style = "Table Grid"
+    tabla.autofit = False
+    for i, fila in enumerate([cabecera] + filas):
+        for j in range(columnas):
+            p = tabla.cell(i, j).paragraphs[0]
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            p.paragraph_format.line_spacing = 1.0
+            p.paragraph_format.space_after = Pt(1)
+            aplicar_inline(p, fila[j] if j < len(fila) else "", tamano=8.5, negrita=(i == 0))
+    # Ancho por columna: primero se reserva lo que necesita su palabra más larga
+    # (si no, "Servicio" o "Portabilidad" se parten letra por letra) y el resto se
+    # reparte en proporción al texto. Sin esto, Word reparte columnas por igual y
+    # las celdas largas duplican la altura de la tabla.
+    todos = [cabecera] + filas
+    minimos: list[float] = []
+    for j in range(columnas):
+        palabra = max(
+            (len(w) for f in todos if j < len(f) for w in f[j].split()), default=1
+        )
+        minimos.append(min(palabra * 0.19 + 0.45, 5.0))
+    restante = max(ANCHO_TEXTO_CM - sum(minimos), 0.0)
+    largos = [
+        max((len(f[j]) if j < len(f) else 0) for f in todos) for j in range(columnas)
+    ]
+    pesos = [max(largo - int(ancho / 0.19), 1) for largo, ancho in zip(largos, minimos)]
+    total = sum(pesos)
+    for j in range(columnas):
+        ancho_cm = minimos[j] + restante * pesos[j] / total
+        for fila in tabla.rows:
+            fila.cells[j].width = Cm(ancho_cm)
+    propiedades = tabla._tbl.tblPr
+    layout = OxmlElement("w:tblLayout")
+    layout.set(qn("w:type"), "fixed")
+    propiedades.append(layout)
+    for fila in tabla.rows:
+        tr_pr = fila._tr.get_or_add_trPr()
+        tr_pr.append(OxmlElement("w:cantSplit"))
+    encabezado = tabla.rows[0]._tr.get_or_add_trPr()
+    repeticion = OxmlElement("w:tblHeader")
+    repeticion.set(qn("w:val"), "true")
+    encabezado.append(repeticion)
+    hueco = doc.add_paragraph()
+    hueco.paragraph_format.space_before = Pt(2)
+    hueco.paragraph_format.space_after = Pt(0)
+    hueco.paragraph_format.line_spacing = 1.0
+
+
+def imagen_para(numero: int, inciso: int, pie: str) -> Path | None:
+    encontrada = RUTA_IMAGEN.search(pie)
+    if encontrada:
+        ruta = RAIZ / encontrada.group(1)
+        if ruta.exists():
+            return ruta
+    candidatos = sorted((RAIZ / "docs" / "diagramas").glob(f"figura-{numero}-{inciso}-*.png"))
+    return candidatos[0] if candidatos else None
+
+
+def limpiar_pie(texto: str) -> str:
+    corte = CORTE_PIE.search(texto)
+    if corte:
+        texto = texto[: corte.start()]
+    return texto.replace("`", "").rstrip()
+
+
+def agregar_figura(doc: Document, numero: int, inciso: int, pie: str) -> None:
+    ruta = imagen_para(numero, inciso, pie)
+    if ruta is None:
+        parrafo(doc, limpiar_pie(pie), estilo="Pie de figura")
+        doc.add_paragraph(
+            "Captura pendiente: el pie está listo para pegar la imagen.", style="Nota de armado"
+        )
+        return
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(6)
+    p.paragraph_format.space_after = Pt(2)
+    p.paragraph_format.keep_with_next = True
+    p.add_run().add_picture(str(ruta), width=Cm(14.5))
+    parrafo(doc, limpiar_pie(pie), estilo="Pie de figura")
+
+
+def es_marca(linea: str) -> bool:
+    desnuda = linea.strip()
+    if not desnuda:
+        return True
+    return bool(
+        REGLETA.match(desnuda)
+        or desnuda.startswith(("|", "```"))
+        or SUBTITULO.match(desnuda)
+        or FIGURA.match(desnuda)
+        or BULLET.match(desnuda)
+        or NUMERADA.match(desnuda)
+    )
+
+
+def insertar_bloques(doc: Document, lineas: list[str]) -> None:
+    pendiente: list[str] = []
+
+    def volcar() -> None:
+        if not pendiente:
+            return
+        texto = " ".join(p.strip() for p in pendiente)
+        pendiente.clear()
+        estilo = "Título de tabla" if PIE_TABLA.match(texto) else "Normal"
+        parrafo(doc, texto, estilo=estilo)
+
+    i = 0
+    while i < len(lineas):
+        desnuda = lineas[i].strip()
+        if not desnuda or REGLETA.match(desnuda):
+            volcar()
+            i += 1
+            continue
+        if desnuda.startswith("```"):
+            volcar()
+            lenguaje = desnuda[3:].strip()
+            i += 1
+            bloque: list[str] = []
+            while i < len(lineas) and not lineas[i].strip().startswith("```"):
+                bloque.append(lineas[i])
+                i += 1
+            i += 1
+            if lenguaje != "mermaid" and bloque:
+                p = doc.add_paragraph()
+                p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+                p.paragraph_format.space_after = Pt(8)
+                p.paragraph_format.line_spacing = 1.0
+                for k, fila in enumerate(bloque):
+                    if k:
+                        p.add_run().add_break()
+                    run = p.add_run(fila.rstrip())
+                    run.font.name = "Consolas"
+                    run.font.size = Pt(8.5)
+            continue
+        if SUBTITULO.match(desnuda) and len(desnuda) < 120:
+            volcar()
+            doc.add_heading(desnuda, level=2)
+            i += 1
+            continue
+        figura = FIGURA.match(desnuda)
+        if figura:
+            volcar()
+            pie = [desnuda]
+            i += 1
+            while i < len(lineas) and not es_marca(lineas[i]):
+                pie.append(lineas[i].strip())
+                i += 1
+            agregar_figura(doc, int(figura.group(1)), int(figura.group(2)), " ".join(pie))
+            continue
+        if desnuda.startswith("|"):
+            volcar()
+            filas: list[list[str]] = []
+            while i < len(lineas) and lineas[i].strip().startswith("|"):
+                filas.append(celdas(lineas[i]))
+                i += 1
+            if len(filas) > 1 and es_separador(filas[1]):
+                filas = [filas[0]] + filas[2:]
+            if filas:
+                agregar_tabla(doc, filas[0], filas[1:])
+            continue
+        if BULLET.match(desnuda):
+            volcar()
+            texto = [BULLET.sub("", desnuda)]
+            i += 1
+            while i < len(lineas) and not es_marca(lineas[i]):
+                texto.append(lineas[i].strip())
+                i += 1
+            parrafo(doc, " ".join(texto), estilo="List Bullet")
+            continue
+        if NUMERADA.match(desnuda):
+            volcar()
+            texto = [NUMERADA.sub("", desnuda, count=1)]
+            i += 1
+            while i < len(lineas) and not es_marca(lineas[i]):
+                texto.append(lineas[i].strip())
+                i += 1
+            parrafo(doc, " ".join(texto), estilo="List Number")
+            continue
+        pendiente.append(desnuda)
+        i += 1
+
+    volcar()
+
+
+def lineas_seccion(numero: int) -> list[str]:
     archivo = INFORME / FUENTES[numero]
-    texto = archivo.read_text(encoding="utf-8")
-    patron = re.compile(rf"^({numero}\.\d+)\s+(.+)$")
-    encontrados = []
-    for linea in texto.splitlines():
-        m = patron.match(linea)
-        if m:
-            encontrados.append(f"{m.group(1)} {m.group(2).strip()}")
-    return encontrados
+    recogidas: list[str] = []
+    dentro = False
+    for linea in archivo.read_text(encoding="utf-8").splitlines():
+        titulo = SECCION.match(linea)
+        if titulo:
+            actual = int(titulo.group(1))
+            if dentro and actual != numero:
+                break
+            dentro = actual == numero
+            continue
+        if dentro:
+            recogidas.append(linea)
+    return recogidas
 
 
 def cuerpo(doc: Document) -> None:
     for numero, titulo in SECCIONES:
         doc.add_heading(f"{numero}. {titulo}", level=1)
         if numero in FUENTES:
-            nota = (
-                f"Pegar aquí el contenido de §{numero} desde "
-                f"docs/informe/{FUENTES[numero]} y borrar esta nota."
-            )
+            insertar_bloques(doc, lineas_seccion(numero))
         else:
-            nota = (
+            doc.add_paragraph(
                 f"Pendiente: {titulo} — ver docs/informe/informe-consolidado.txt "
-                "para el esqueleto y el presupuesto de extensión."
+                "para el esqueleto y el presupuesto de extensión.",
+                style="Nota de armado",
             )
-        doc.add_paragraph(nota, style="Nota de armado")
-        for sub in subsecciones_de(numero):
-            doc.add_heading(sub, level=2)
-        doc.add_paragraph(
-            "[Texto de la sección]", style="Nota de armado"
-        )
+            for sub in SUBSECCIONES_PENDIENTES[numero]:
+                doc.add_heading(sub, level=2)
+            doc.add_paragraph("[Texto de la sección]", style="Nota de armado")
 
     doc.add_page_break()
     doc.add_heading("Bibliografía", level=1)
     doc.add_paragraph(
         "Documentación oficial consultada: FastAPI, SQLAlchemy, PostgreSQL 16, "
         "Docker Compose, GitHub Actions, pytest, ruff y Apache JMeter. Repositorio "
-        "del proyecto y ejecuciones del pipeline citadas en las secciones 8 y 11.",
+        "del proyecto y ejecuciones del pipeline citadas en las secciones 8 y 11."
     )
 
-    for titulo, fuente in ANEXOS:
+    for titulo, archivo, nota in ANEXOS:
         doc.add_heading(titulo, level=1)
-        doc.add_paragraph(f"Fuente: {fuente}.", style="Nota de armado")
+        if archivo:
+            ruta = RAIZ / archivo
+            insertar_bloques(doc, ruta.read_text(encoding="utf-8").splitlines())
+        if nota:
+            doc.add_paragraph(f"Fuente: {nota}.", style="Nota de armado")
 
 
 def main() -> None:

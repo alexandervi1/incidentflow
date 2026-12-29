@@ -4,22 +4,23 @@ Archivos:
 
 | Archivo | Qué es |
 |---|---|
-| `plantilla-informe.docx` | Plantilla lista para escribir: portada, resumen ejecutivo, índice automático y las 14 secciones con sus subtítulos ya maquetados |
-| `plantilla/generar_plantilla.py` | Generador del `.docx` (python-docx). Reejecutable si cambian títulos o formato |
-| `plantilla/exportar_pdf.ps1` | Exporta la plantilla a PDF con Word, actualizando primero los campos |
+| `plantilla-informe.docx` | Informe armado: portada, resumen ejecutivo, índice automático, las 12 secciones con contenido, bibliografía y anexos |
+| `plantilla/generar_plantilla.py` | Compone el `.docx` a partir de `docs/informe/secciones-*.txt` y de los anexos en `docs/informe/anexos/` |
+| `plantilla/exportar_pdf.ps1` | Exporta el `.docx` a PDF con Word, actualizando antes los campos |
 
 ## Formato aplicado
 
 | Elemento | Valor |
 |---|---|
 | Tamaño de página | A4 (21 × 29,7 cm) |
-| Márgenes | Izquierdo 3 cm; derecho, superior e inferior 2,5 cm |
-| Texto normal | Arial 11 pt, justificado, interlineado 1,15, 6 pt después |
-| Título 1 (secciones) | Arial 14 pt negrita, azul `#1F3864`, 18 pt antes / 8 pt después |
-| Título 2 (subsecciones) | Arial 12 pt negrita, azul `#1F3864`, 12 pt antes / 4 pt después |
+| Márgenes | 2,5 cm en los cuatro lados |
+| Texto normal | Arial 11 pt, justificado, interlineado 1,05, 3 pt después |
+| Título 1 (secciones) | Arial 14 pt negrita, azul `#1F3864`, 12 pt antes / 6 pt después |
+| Título 2 (subsecciones) | Arial 12 pt negrita, azul `#1F3864`, 8 pt antes / 3 pt después |
+| Celdas de tabla | Arial 8,5 pt, encabezado en negrita y repetido al cortar página |
 | Pie de figura | Arial 9 pt cursiva, centrado |
 | Título de tabla | Arial 9 pt negrita, sobre la tabla |
-| Notas de armado | Arial 8,5 pt cursiva gris: indican de qué archivo pegar y se borran al final |
+| Notas de armado | Arial 8,5 pt cursiva gris: marcan lo que falta; se borran al final |
 
 ## Numeración
 
@@ -29,40 +30,49 @@ Archivos:
 
 ## Cómo se arma
 
-1. Abrir `plantilla-informe.docx` en Word o subirlo a Google Docs.
-2. Completar la portada: reemplazar `[NOMBRE DEL DOCENTE]`, `[UNIVERSIDAD]` y `[FACULTAD / CARRERA]`.
-3. Pegar cada sección debajo de su Título 1, en el orden de la tabla del
-   `informe-consolidado.txt`; borrar la nota gris de cada sección al terminar.
-4. Aplicar Título 2 a los subtítulos numerados (`x.y`) que vengan del texto pegado.
-5. Insertar figuras y tablas respetando la numeración del mapa de figuras.
-6. Actualizar el índice: `Ctrl+A` y `F9` (o clic derecho sobre el índice → Actualizar campo).
-7. Borrar todas las notas de armado que queden y revisar el control final del esqueleto.
+1. Generar el documento con `python docs/informe/plantilla/generar_plantilla.py`.
+2. Completar la portada: reemplazar `[NOMBRE DEL DOCENTE]`, `[UNIVERSIDAD]` y
+   `[FACULTAD / CARRERA]`.
+3. El generador inserta cada sección desde su `.txt`, con Título 2, tablas y
+   figuras ya aplicados; solo quedan notas grises en §9 y §12 mientras Karina no
+   entregue. Al entregarlas, se añade el archivo a `FUENTES` y se regenera.
+4. Si Andrea o Kevin corrigen su `.txt`, se regenera: el `.docx` se reconstruye
+   y no se edita a mano.
+5. Revisar el control del esqueleto (`informe-consolidado.txt`) y borrar las
+   notas grises que solo señalaban texto ya incorporado.
+6. Exportar a PDF con el script: actualiza índice, campos y numeración.
 
 ## Reglas de figuras y tablas
 
 - Pie de figura debajo de la imagen: `Figura N.M. Descripción.` (punto final).
 - Título de tabla arriba: `Tabla N.M. Descripción.`
 - Toda figura o tabla se cita en el texto como `(Figura N.M)` o `(Tabla N.M)`.
-- Los diagramas Mermaid del repositorio se exportan a PNG (por ejemplo con
-  <https://mermaid.live>) y se guardan en `docs/diagramas/`.
+- El generador busca la imagen que cita el pie (`Archivo:` o `Evidencia:` con un
+  `.png`/`.jpeg` existente) o, si no, `docs/diagramas/figura-N-M-*.png`. Si no
+  la encuentra, deja el pie y una nota `Captura pendiente`.
+- Las tablas en formato Markdown se convierten en tablas de Word; un `|` dentro
+  de `` `código` `` no separa celdas.
+- Los bloques ```text van en Consolas alineados a la izquierda; los ```mermaid
+  no se insertan porque en el documento va el PNG exportado.
 
 ## Extensión
 
-- Cuerpo (secciones 1–14): entre 15 y 20 páginas. Presupuesto actual en
-  `informe-consolidado.txt`: ~15 páginas escritas + 2,1 pendientes = 17,1.
+- Cuerpo (secciones 1–14): entre 15 y 20 páginas. Medido en Word: 16 páginas con
+  las 12 secciones disponibles; 18 con §9 y §12 previstas (1 008 palabras).
 - Preliminares: 2 páginas (resumen en i, índice en ii).
-- Anexos: no cuentan para el límite.
+- Bibliografía y anexos: 2–3 páginas; no cuentan para el límite.
 
-## Cómo regenerar la plantilla
+## Cómo regenerar
 
 ```bash
 pip install python-docx
 python docs/informe/plantilla/generar_plantilla.py
 ```
 
-El generador lee los títulos de `docs/informe/secciones-*.txt`, así que al
-redondear un subtítulo basta reejecutarlo. Si solo cambia el contenido, no hace
-falta regenerar: se edita el `.docx`.
+El generador parte cada `.txt` por su encabezado `N. TÍTULO` (en mayúsculas),
+reconoce subtítulos `N.M`, pies de figura, tablas y bloques de código, y arma
+también los anexos. Al redondear un subtítulo o cambiar una figura basta con
+reejecutarlo.
 
 ## Cómo exportar a PDF
 
@@ -75,10 +85,11 @@ El PDF se genera en `docs/informe/plantilla-informe.pdf`; no se versiona.
 
 ## Comprobación hecha
 
-- Word abre y exporta la plantilla sin reparaciones: 9 páginas con los
-  marcadores vacíos (portada + 2 preliminares + 6 de estructura), 1 096 palabras.
-- El índice quedó en una sola página, solo con Título 1; no incluye el resumen
-  ni el propio índice.
-- Pie de preliminares `Página i`; pie del cuerpo `Página 1 de 9`.
-- Al pegar el contenido real, el cuerpo pasa de 6 a ~17 páginas y el total a ~19,
-  dentro del límite de 20.
+- Word abre y exporta el documento sin reparaciones: 21 páginas y 7 621
+  palabras; el cuerpo ocupa 16 páginas.
+- Simulación con §9 y §12 (1 008 palabras de relleno): 23 páginas físicas y 18
+  de cuerpo, dentro del límite de 20.
+- Índice en una sola página, solo con Título 1; incluye bibliografía y anexos.
+- Pie de preliminares `Página i`; pie del cuerpo `Página X de N`.
+- Figuras 2.1, 4.1, 4.2 y 5.1 insertadas con su pie; 5.2 y 6.1–8.1 conservan el
+  pie y una nota de captura pendiente.

@@ -1,0 +1,25 @@
+Evidencia 4.3 — Contenedores, /health y proxy del frontend
+==========================================================
+$ docker compose ps
+NAME                    IMAGE                   COMMAND                  SERVICE    CREATED          STATUS                    PORTS
+incidentflow-backend    incidentflow-backend    "uvicorn app.main:ap…"   backend    15 seconds ago   Up 9 seconds (healthy)    0.0.0.0:8001->8000/tcp, [::]:8001->8000/tcp
+incidentflow-db         postgres:16-alpine      "docker-entrypoint.s…"   db         15 seconds ago   Up 15 seconds (healthy)   5432/tcp
+incidentflow-frontend   incidentflow-frontend   "/docker-entrypoint.…"   frontend   15 seconds ago   Up 4 seconds              0.0.0.0:8081->80/tcp, [::]:8081->80/tcp
+
+$ curl -sS http://localhost:8001/health
+{"status":"ok","database":"ok","environment":"prod","version":"1.0.0","timestamp":"2026-12-29T01:59:32+00:00"}
+
+$ curl -sS -w "\nHTTP %{http_code}\n" http://localhost:8081/api/health
+{"status":"ok","database":"ok","environment":"prod","version":"1.0.0","timestamp":"2026-12-29T01:59:37+00:00"}
+HTTP 200
+
+$ curl -sS http://localhost:8081/
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+...
+<h1>Welcome to nginx!</h1>
+
+(La raíz sirve la página por defecto de nginx: frontend/ todavía no tiene
+index.html; el proxy /api/ sí llega al backend.)

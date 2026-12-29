@@ -30,11 +30,11 @@ A.2 Estado por sección
 | # | Sección | Responsable | Fuente / estado | Palabras | Págs. objetivo |
 |---|---------|-------------|-----------------|----------|----------------|
 | — | Portada, resumen, índice | Alexander | POR ESCRIBIR | 0 | 1,7 |
-| 1 | Introducción | Andrea | PENDIENTE | 0 | 1,0 |
-| 2 | Descripción del problema | Andrea | PENDIENTE | 0 | 1,2 |
+| 1 | Introducción | Andrea | LISTO — `secciones-andrea-1-2-5-13-14.txt` | 521 | 1,1 |
+| 2 | Descripción del problema | Andrea | LISTO — `secciones-andrea-1-2-5-13-14.txt` | 510 | 1,1 |
 | 3 | Requerimientos | Kevin | LISTO — `secciones-kevin-3-6-7-10.txt` | 573 | 1,2 |
 | 4 | Arquitectura | Alexander | LISTO — `secciones-alexander-4-8-11.txt` | 944 | 2,0 |
-| 5 | Metodología de desarrollo | Andrea | PENDIENTE | 0 | 1,2 |
+| 5 | Metodología de desarrollo | Andrea | LISTO — `secciones-andrea-1-2-5-13-14.txt` | 686 | 1,4 |
 | 6 | Infraestructura y ambientes | Kevin | LISTO — `secciones-kevin-3-6-7-10.txt` | 525 | 1,1 |
 | 7 | Automatización | Kevin | LISTO — `secciones-kevin-3-6-7-10.txt` | 549 | 1,1 |
 | 8 | CI/CD | Alexander | LISTO — `secciones-alexander-4-8-11.txt` | 698 | 1,4 |
@@ -42,29 +42,25 @@ A.2 Estado por sección
 | 10 | Resultados de pruebas | Kevin + Karina | PARCIAL — cuerpo en `secciones-kevin…`; matriz y JMeter pendientes | 907 | 1,9 |
 | 11 | Verificación del despliegue | Alexander | LISTO — `secciones-alexander-4-8-11.txt` | 744 | 1,5 |
 | 12 | Problemas encontrados | Karina | PENDIENTE | 0 | 0,9 |
-| 13 | Conclusiones | Andrea | PENDIENTE | 0 | 0,6 |
-| 14 | Recomendaciones | Andrea | PENDIENTE | 0 | 0,5 |
+| 13 | Conclusiones | Andrea | LISTO — `secciones-andrea-1-2-5-13-14.txt` | 347 | 0,7 |
+| 14 | Recomendaciones | Andrea | LISTO — `secciones-andrea-1-2-5-13-14.txt` | 211 | 0,4 |
 | — | Bibliografía y anexos | Alexander | PENDIENTE | 0 | aparte |
 
-Totales: 7 secciones escritas con 4 940 palabras (~10,3 págs. a 480
-palabras/página). Faltan 7 secciones con 3 168 palabras + portada (~860) para
-llegar a 8 968 palabras ≈ 18,7 páginas, dentro del rango 15–20. La columna
-"Págs. objetivo" es orientativa: el control real es el total y el máximo de 20.
+Totales: 12 secciones escritas con 7 215 palabras (~15,0 págs. a 480
+palabras/página). Faltan tres bloques con 1 868 palabras (portada ~860, §9 576,
+§12 432) para llegar a 9 083 palabras ≈ 18,9 páginas, dentro del rango 15–20.
+La columna "Págs. objetivo" es orientativa: el control real es el total y el
+máximo de 20.
 
 A.3 Presupuesto de extensión
 
 | Bloque | Palabras | Páginas |
 |---|---|---|
 | Portada + resumen + índice | 860 | 1,8 |
-| §1 Introducción | 480 | 1,0 |
-| §2 Descripción del problema | 576 | 1,2 |
-| §5 Metodología | 576 | 1,2 |
 | §9 Estrategia de V&V | 576 | 1,2 |
 | §12 Problemas encontrados | 432 | 0,9 |
-| §13 Conclusiones | 288 | 0,6 |
-| §14 Recomendaciones | 240 | 0,5 |
-| Ya escritas (§3, 4, 6, 7, 8, 10, 11) | 4 940 | 10,3 |
-| **Total** | **8 968** | **18,7** |
+| Ya escritas (§1–§8, §10, §11, §13, §14) | 7 215 | 15,0 |
+| **Total** | **9 083** | **18,9** |
 
 Regla: si una sección supera su presupuesto en más del 20 %, recortar tablas de
 detalle hacia anexos, no prosa. El cuerpo nunca pasa de 20 páginas; los anexos
@@ -91,7 +87,7 @@ A.5 Mapa de figuras y tablas
 
 | Figura | Contenido | Estado de la evidencia |
 |---|---|---|
-| 2.1 | Flujo actual del registro de incidencias (diagrama) | PENDIENTE (Andrea, Mermaid) |
+| 2.1 | Flujo actual del registro de incidencias (diagrama) | TEXTO LISTO (Mermaid en §2); exportar a PNG |
 | 4.1 | Diagrama de contenedores y red | PENDIENTE (exportar Mermaid a PNG en `docs/diagramas/`) |
 | 4.2 | Flujo de una petición (Nginx → API → BD) | PENDIENTE (Mermaid de §4.3) |
 | 5.1 | Tablero Kanban inicial | LISTO: `docs/imagenes/captura-1-kanban-inicial.jpeg` |
@@ -129,9 +125,10 @@ A.6 Anexos
 A.7 Bloqueos del armado
 
 1. **Frontend sin interfaz**: `frontend/` solo tiene Dockerfile y nginx.conf; la
-   raíz sirve la página por defecto de Nginx. Bloquea §1/§2/§5/§13/§14 en su
-   parte de producto, las capturas 5.2 y 10.1 de pantallas, las 5 pruebas de
-   sistema, las 4 negativas/límite y la demo. Dueña: Andrea.
+   raíz sirve la página por defecto de Nginx. Las secciones ya están redactadas,
+   pero el frontend bloquea la captura 5.2, las capturas de pantalla de §10, las
+   5 pruebas de sistema, las 4 negativas/límite, la demo y la última frase del
+   estado final en §13.3. Dueña: Andrea.
 2. **Material de Karina**: no existe Plan de Pruebas, matriz, JMeter ni registro
    de defectos en el repositorio. Bloquea §9, §12 y la consolidación de §10.
 3. **Capturas de pantalla**: las evidencias de Docker y pipeline existen como
@@ -146,7 +143,7 @@ A.8 Calendario de armado (hito 3: 02/01, entrega 03/01)
 
 | Fecha | Acción |
 |---|---|
-| 29/12 | Andrea entrega §1, §2, §5, §13, §14 en borrador; Karina entrega §9 y §12 |
+| 29/12 | Andrea revisa el borrador ya redactado de §1, §2, §5, §13 y §14 y entrega la captura 5.2; Karina entrega §9 y §12 |
 | 30/12 | Consolidar §9, §10 y §12; anexos A–C; exportar diagramas |
 | 31/12 | Pegar todo en la plantilla, insertar figuras, control de A.5 |
 | 01/01 | Revisión cruzada: cifras contra `develop`, ortografía, numeración |

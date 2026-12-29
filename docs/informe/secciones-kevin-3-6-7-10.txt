@@ -57,7 +57,7 @@ frontend muestra al usuario.
 | RNF03 Seguridad      | Contraseñas con hash bcrypt y sal; sesiones JWT que se invalidan al cerrar sesión | CP-U10                      |
 | RNF04 Portabilidad   | Backend, frontend y PostgreSQL en contenedores con Docker Compose              | run.sh prod                    |
 | RNF05 Mantenibilidad | Módulos con una responsabilidad: dominio, servicios, repositorio, rutas, config | Estructura de backend/app     |
-| RNF06 Automatización | test.sh ejecuta análisis estático, pruebas y cobertura; su código de salida lo deja listo para un pipeline de CI | Sección 7                    |
+| RNF06 Automatización | test.sh ejecuta análisis estático, pruebas y cobertura, y `.github/workflows/ci-cd.yml` lo corre en las 9 etapas del pipeline | Sección 7                    |
 | RNF07 Trazabilidad   | Cada prueba lleva el identificador del caso de la matriz (CP-U, CP-OO)         | Matriz de casos (sección 10)   |
 | RNF08 Monitoreo      | Log estructurado por solicitud (método, ruta, código, duración ms) y GET /metrics | docker compose logs         |
 
@@ -123,9 +123,9 @@ Figura 6.3. Ambiente PROD: run.sh prod levanta db y backend en estado healthy,
 --------------------------------------------------------------------------------
 Tres scripts Bash en la carpeta /scripts preparan el entorno, inician los
 servicios y ejecutan las pruebas con un solo comando cada uno. Funcionan igual
-en la computadora de cada integrante y en GitHub Codespaces; su código de salida
-deja lista la integración con GitHub Actions, que el equipo tiene como tarea
-pendiente (no hay workflow en `.github/workflows` todavía).
+en la computadora de cada integrante y en GitHub Codespaces, y el workflow
+`.github/workflows/ci-cd.yml` los ejecuta en cada pull request y push a
+`develop`/`main`.
 
 7.1 Scripts implementados
 
@@ -157,14 +157,32 @@ Figura 7.2. Ejecución de test.sh: 51 pruebas aprobadas y cobertura de 98,53 %,
             por encima del mínimo de 80 %.
 Figura 7.3. Ejecución de run.sh stop: los servicios se detienen y los datos se
             conservan en el volumen pgdata.
+Figura 7.4. Pipeline de GitHub Actions en verde: jobs de calidad (ruff +
+            pytest + cobertura), integración con PostgreSQL, imagen Docker y
+            compose, y despliegue de demostración con /health 200.
+Figura 7.5. Artifacts del pipeline: reporte htmlcov, reporte JUnit y
+            evidencia-despliegue (health.json).
+
+7.4 Etapas del pipeline
+
+El workflow tiene cuatro jobs y cubre las nueve etapas exigidas: checkout (1),
+instalación de dependencias (2), análisis estático con ruff (3), pruebas
+unitarias y de integración (4), build de la imagen del backend (5), validación
+de `docker compose config` (6), despliegue del stack de demostración con
+`run.sh prod` (7), verificación de `/health` (8) y publicación de artifacts con
+los reportes (9). El job de integración levanta PostgreSQL 16 como servicio del
+runner y ejecuta `tests/integration`; el de despliegue corre en push a
+`develop` y en ejecución manual.
 
 
 10. RESULTADOS DE PRUEBAS — APORTE: UNITARIAS, POO Y COBERTURA
 --------------------------------------------------------------------------------
-Las 51 pruebas automatizadas del backend pasaron, con una cobertura de líneas de
-98,53 % (meta: 80 % o más). Las pruebas están en tests/unit, se ejecutan con
-./scripts/test.sh en el ambiente TEST (SQLite en memoria) y usan pytest 9.1 con
-pytest-cov. Evidencia: Figura 7.2.
+Las 51 pruebas unitarias, POO y de API pasaron con una cobertura de líneas de
+98,53 % (meta: 80 % o más); además pasan 6 pruebas de integración contra
+PostgreSQL 16. Las unitarias están en `tests/unit`, se ejecutan con
+`./scripts/test.sh` en el ambiente TEST (SQLite en memoria) y usan pytest con
+pytest-cov; las de integración están en `tests/integration` y usan la misma app
+contra un PostgreSQL real. Evidencia: Figuras 7.2 y 7.4.
 
 10.1 Pruebas unitarias (reglas de negocio)
 
@@ -210,15 +228,29 @@ Verifican los códigos HTTP del contrato (201, 401, 403, 404, 409, 422 y 503), e
 flujo completo de una incidencia, de la creación a la eliminación, que los
 cuerpos con campos desconocidos se rechacen, que un fallo al confirmar la
 transacción responda 500 sin dejar datos a medias, y la configuración de los
-tres ambientes, incluida la validación estricta de PROD. Las pruebas de integración
-contra PostgreSQL y los contenedores quedan pendientes y se reportarán aparte cuando
-existan en `tests/integration`.
+tres ambientes, incluida la validación estricta de PROD.
 
-10.4 Cobertura
+10.4 Pruebas de integración (CP-I)
+
+Están en `tests/integration` y corren contra PostgreSQL 16 real: en el pipeline,
+el servicio `postgres` del runner; en local, un contenedor `postgres:16-alpine`.
+Cada prueba recrea el esquema con SQLAlchemy y usa el cliente de pruebas de
+FastAPI sobre la aplicación y la base reales.
+
+| ID     | Objetivo                                                                 | Resultado |
+|--------|--------------------------------------------------------------------------|-----------|
+| CP-I01 | Conexión a PostgreSQL, esquema creado y `/health` con `database: ok`      | Aprobado  |
+| CP-I02 | La API persiste la incidencia y su historial en PostgreSQL                | Aprobado  |
+| CP-I03 | Autenticación, 403 por rol, logout y fila en `tokens_revocados`           | Aprobado  |
+| CP-I04 | Máquina de estados, 409 en cerrada, historial persistido e indicadores    | Aprobado  |
+| CP-I05 | Asignación con clave foránea, filtros SQL y borrado en cascada            | Aprobado  |
+| CP-I06 | Fallo al escribir historial: 500 y rollback sin filas huérfanas           | Aprobado  |
+
+10.5 Cobertura
 
 | Métrica                  | Resultado                | Meta          |
 |--------------------------|--------------------------|---------------|
-| Pruebas ejecutadas       | 51 aprobadas, 0 fallidas | 100 % aprobadas |
+| Pruebas ejecutadas       | 51 unitarias/API + 6 de integración, 0 fallidas | 100 % aprobadas |
 | Cobertura de líneas      | 98,53 %                  | >= 80 %       |
 | Análisis estático (ruff) | Sin problemas            | Sin errores   |
 

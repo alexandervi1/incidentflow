@@ -148,7 +148,15 @@ Requisitos: Python >= 3.10, Docker y Docker Compose.
 ./scripts/test.sh       # ruff + pytest + cobertura (mínimo 80 %)
 ./scripts/run.sh prod   # stack completo en Docker Compose (db, backend, frontend)
 ./scripts/run.sh stop   # detiene el stack y la base de DEV
+
+# pruebas de integración contra PostgreSQL (usa la BD de `run.sh dev`)
+DATABASE_URL=postgresql://incidentflow_dev:cambiar_en_entorno_local@localhost:5433/incidentflow_dev \
+  pytest tests/integration
 ```
+
+El workflow `.github/workflows/ci-cd.yml` ejecuta ruff, las pruebas unitarias y de
+integración, el build de la imagen y `docker compose config` en cada PR, y el
+despliegue de demostración con `/health` en cada push a `develop`.
 
 Servicios con `run.sh prod`:
 

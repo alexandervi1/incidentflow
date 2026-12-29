@@ -16,23 +16,46 @@ info()  { echo "[setup] $*"; }
 error() { echo "[setup][ERROR] $*" >&2; exit 1; }
 
 info "1/5 Verificando Python..."
-command -v python3 >/dev/null 2>&1 || error "python3 no está instalado."
-python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' \
-  || error "Se requiere Python 3.10 o superior (actual: $(python3 --version))."
-info "    $(python3 --version) OK"
+# En Linux/macOS el binario es python3; en Windows/Git Bash suele ser python o py.
+PYTHON=""
+for candidato in python3 python py; do
+  if command -v "$candidato" >/dev/null 2>&1 \
+     && "$candidato" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' 2>/dev/null; then
+    PYTHON="$candidato"
+    break
+  fi
+done
+[ -n "$PYTHON" ] || error "No se encontró Python 3.10 o superior (probado: python3, python, py)."
+info "    $("$PYTHON" --version) OK"
 
 info "2/5 Creando entorno virtual .venv..."
 if [ ! -d ".venv" ]; then
-  python3 -m venv .venv || error "No se pudo crear .venv (instale python3-venv)."
+  "$PYTHON" -m venv .venv || error "No se pudo crear .venv (instale python3-venv)."
 else
   info "    .venv ya existe, se reutiliza."
 fi
-# shellcheck disable=SC1091
-source .venv/bin/activate
+# activate de Windows deja en PATH una ruta "C:\..."; bash separa por ":" y la
+# parte en dos, así que se antepone la ruta POSIX del entorno virtual.
+convertir_ruta() {
+  if command -v cygpath >/dev/null 2>&1; then
+    cygpath -u "$1"
+  else
+    printf '%s' "$1" | sed -E 's#^([A-Za-z]):#/\L\1#; s#\\#/#g'
+  fi
+}
+if [ -d ".venv/bin" ]; then
+  VENV_BIN="$(cd .venv/bin && pwd)"
+else
+  VENV_BIN="$(cd .venv/Scripts && pwd)"
+fi
+VENV_BIN="$(convertir_ruta "$VENV_BIN")"
+VENV_PY="$VENV_BIN/python"
+export VIRTUAL_ENV="$(convertir_ruta "$RAIZ/.venv")"
+export PATH="$VENV_BIN:$PATH"
 
 info "3/5 Instalando dependencias (backend/requirements-dev.txt)..."
-python -m pip install --quiet --upgrade pip
-python -m pip install --quiet -r backend/requirements-dev.txt \
+"$VENV_PY" -m pip install --quiet --upgrade pip
+"$VENV_PY" -m pip install --quiet -r backend/requirements-dev.txt \
   || error "Falló la instalación de dependencias."
 
 info "4/5 Preparando archivos de ambiente..."

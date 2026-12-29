@@ -299,8 +299,9 @@ def portada(doc: Document) -> None:
     doc.add_paragraph()
     for texto in (
         "Asignaturas: DevOps · Verificación y Validación de Software",
-        "Docente: [NOMBRE DEL DOCENTE]",
-        "[UNIVERSIDAD] · [FACULTAD / CARRERA]",
+        "Docente: Ing. Natalia Patricia Layedra Larrea",
+        "Escuela Superior Politécnica de Chimborazo (ESPOCH)",
+        "Facultad de Informática y Electrónica · Software",
         "Entrega: domingo 3 de enero de 2027",
     ):
         p = doc.add_paragraph()

@@ -182,6 +182,14 @@ quedan a validación de esa persona antes de firmarse.
 [X] Numeración editorial de tablas: 22 tablas del cuerpo con título "Tabla N.M"
     y cita en el texto, más "Tabla D.1" y "Tabla F.1" en los anexos; el
     generador aplica el estilo y el tipo de letra de los títulos de tabla.
+[X] Ensayo de la demo en Windows 11 + Git Bash: setup 5 s, test.sh 6 s (51
+    pruebas, 98,53 %), stack prod en 18 s, 503 tras 3,8 s y recuperación en
+    menos de 1 s. Tiempos anotados en la guía de demostración.
+[X] Portabilidad de scripts: setup.sh detecta python3/python/py y los tres
+    scripts usan el intérprete de .venv por ruta POSIX (en Windows, activate
+    dejaba "C:\..." en PATH y pytest no se encontraba). PR #26, merge 9221aec.
+[X] Portada completa: docente, ESPOCH, Facultad de Informática y Electrónica,
+    carrera de Software y fecha de entrega, sin marcadores pendientes.
 [X] Defectos de formato detectados al revisar el PDF y corregidos en el
     generador: columnas de tabla de 1 cm que partían palabras, celdas cortadas
     por un "|" dentro de `código`, bloques de texto justificados, figura

@@ -1,0 +1,35 @@
+D.1 Cómo leer este anexo
+
+Las evidencias del proyecto son de dos tipos. Los archivos `.txt` de
+`docs/evidencias/` guardan salidas literales de terminal, reproducibles y
+verificables byte a byte; no se imprimen en el cuerpo, donde va la figura, pero
+quedan aquí como respaldo. Las imágenes de `docs/imagenes/` y
+`docs/diagramas/` son las capturas y diagramas que sí aparecen en el documento.
+
+D.2 Tabla de evidencias
+
+| # | Evidencia | Archivo | Qué demuestra | Dónde se cita |
+|---|---|---|---|---|
+| D-01 | Diagrama de contenedores | `docs/diagramas/figura-4-1-contenedores.png` y `.mmd` | Tres servicios, red `incidentflow-net` y volumen `pgdata` | §4.2, figura 4.1 |
+| D-02 | Flujo de una petición | `docs/diagramas/figura-4-2-flujo-peticion.png` y `.mmd` | Nginx recorta `/api/`, FastAPI persiste y `/health` alimenta el healthcheck | §4.3, figura 4.2 |
+| D-03 | Proceso manual anterior | `docs/diagramas/figura-2-1-flujo-actual.png` y `.mmd` | Registro disperso y pérdida de trazabilidad | §2.1, figura 2.1 |
+| D-04 | Tablero Kanban inicial | `docs/imagenes/captura-1-kanban-inicial.jpeg` | Columnas y tarjetas #5–#11 al inicio | §5.2, figura 5.1 |
+| D-05 | Entorno y build | `docs/evidencias/docker-01-entorno-y-build.txt` | Versiones de Docker/Compose y construcción de las imágenes | §11.1 |
+| D-06 | Configuración y stack | `docs/evidencias/docker-02-config-y-stack.txt` | `compose config` válido y los tres contenedores arriba | §11.2 |
+| D-07 | Salud y proxy | `docs/evidencias/docker-03-health-y-proxy.txt` | `/health` 200, estado de Compose y proxy `/api/*` | §11.3 |
+| D-08 | Fallo y recuperación | `docs/evidencias/docker-04-logs-y-fallo.txt` | 503 al detener la base y 200 tras reiniciarla, sin reiniciar el backend | §11.4 |
+| D-09 | Detención y volumen | `docs/evidencias/docker-05-down.txt` | `down` conserva los datos y los servicios quedan detenidos | §11.5 |
+| D-10 | Pipeline en verde | `docs/evidencias/pipeline-52429318203.txt` | Jobs, pasos y artifacts del run 52429318203 | §7.4–7.5, §8.3 |
+| D-11 | Ejecuciones del pipeline | GitHub Actions: runs 52415403014, 52415543082, 52417687365, 52429318203 | El pipeline corre en PR y en `push` a `develop` | §8.3 |
+| D-12 | Pruebas automatizadas | `tests/unit/` y `tests/integration/` con `./scripts/test.sh` | 51 pruebas unitarias/POO/API y 6 de integración | §10.1–10.4 |
+| D-13 | Cobertura | `htmlcov/` generado por `./scripts/test.sh` (no versionado) | 98,53 % de líneas sobre una meta de 80 % | §10.5 |
+
+D.3 Evidencias pendientes de captura
+
+Estas figuras existen como texto o como ejecución reproducible, pero todavía no
+como imagen imprimible: figura 5.2 (tablero al cierre), 6.1–6.3 (ambientes y
+variables), 7.1–7.3 (ejecución de `setup.sh`, `run.sh` y `test.sh`), 8.1
+(pestaña Actions del run 52429318203), 10.1 (reporte `htmlcov`) y 10.3
+(gráficos JMeter). Al capturarlas, se guardan en `docs/imagenes/` con el nombre
+de su figura y se regenera el informe con
+`python docs/informe/plantilla/generar_plantilla.py`.

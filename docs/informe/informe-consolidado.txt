@@ -126,9 +126,9 @@ A.6 Anexos
 | A | Plan de Pruebas (9 puntos) | Por crear en `docs/pruebas/plan-de-pruebas.*` | Karina |
 | B | Matriz de trazabilidad 25+ casos (CP-U01…U12, CP-I01…I06, CP-OO01…OO05, sistema y negativas) | Por crear | Karina |
 | C | Registro de defectos (DEF-001…) | Por crear | Karina |
-| D | Evidencias: `docs/evidencias/*.txt`, capturas Docker, tablero, pipeline | Existe parcialmente | Alexander / Andrea |
+| D | Evidencias: índice de las salidas de Docker, pipeline, pruebas y diagramas, con las capturas pendientes listadas | LISTO: `docs/informe/anexos/anexo-d-evidencias.txt` | Alexander |
 | E | JMeter: `.jmx`, reportes y gráficos de carga y estrés | Por crear | Karina |
-| F | Contrato de la API | `backend/README.md` (anexar o citar) | Kevin |
+| F | Contrato de la API: endpoints, códigos de respuesta, valores permitidos y reglas | LISTO: `docs/informe/anexos/anexo-f-contrato-api.txt` (fuente: `backend/README.md`) | Alexander, sobre Kevin |
 | G | Guía de despliegue reproducible | LISTO: `docs/informe/anexos/anexo-g-despliegue.txt` | Alexander |
 
 A.7 Bloqueos del armado

@@ -11,6 +11,20 @@ contenizado reproducible.
 
 ---
 
+## Estado del proyecto (28/12/2026)
+
+| Área | Estado | Evidencia |
+|---|---|---|
+| Backend (RF01–RF10, 6 reglas, JWT, historial, indicadores) | **Completo y verificado** | `backend/`, `backend/README.md` |
+| Pruebas automatizadas | **51 unitarias/POO/API + 6 de integración**, cobertura 98,53 % | `scripts/test.sh`, `tests/integration` |
+| Pipeline CI/CD | **Verde**, 4 jobs y 9 etapas | [run en develop](https://github.com/alexandervi1/incidentflow/actions/runs/52429318203) |
+| Despliegue con Docker Compose | **Verificado**, incluida caída y recuperación de la base | `docs/evidencias/docker-04-logs-y-fallo.txt` |
+| Frontend | **En construcción**: contenedor Nginx y proxy `/api/*` operativos; pantallas pendientes | `frontend/` |
+| Pruebas de sistema y JMeter | Pendientes (dependen del frontend y del plan de pruebas) | — |
+| Informe técnico | Secciones 3, 4, 6, 7, 8, 10 y 11 redactadas con evidencia | `docs/informe/` |
+
+---
+
 ## Stack tecnológico acordado
 
 | Capa | Tecnología | Detalle |
@@ -19,8 +33,8 @@ contenizado reproducible.
 | Backend | Python + FastAPI + Uvicorn | Puerto `8000:8000`, `GET /health` (`200 ok` / `503 degraded`), Swagger en `/docs` |
 | Base de datos | PostgreSQL 16 (`postgres:16-alpine`) | Puerto interno `5432`, volumen persistente `pgdata` |
 | Orquestación | Docker + Docker Compose | Red interna `incidentflow-net` |
-| CI/CD | GitHub Actions | Verificaciones automáticas y pruebas |
-| Pruebas | pytest + Apache JMeter | Pruebas unitarias/API y pruebas de rendimiento |
+| CI/CD | GitHub Actions | Pipeline de 9 etapas en cada PR; despliegue de demostración con `/health` en `develop` |
+| Pruebas | pytest + Apache JMeter | 51 unitarias/POO/API + 6 de integración (98,53 %); JMeter pendiente de ejecución |
 | Gestión | GitHub Projects (`IncidentFlow Kanban`) + Issues + PR | 5 columnas y etiquetas por área |
 
 ---
@@ -47,6 +61,9 @@ flowchart LR
     B -->|TCP 5432| DB
     DB --- V
 ```
+
+El mismo diagrama está exportado en
+`docs/diagramas/figura-4-1-contenedores.png`, con su fuente Mermaid al lado.
 
 ---
 
@@ -75,28 +92,42 @@ flowchart LR
 
 ```text
 incidentflow/
-├── backend/                  # API FastAPI + Uvicorn (en construcción)
-├── frontend/                 # HTML/CSS/JS servido por Nginx (en construcción)
-├── scripts/                  # Scripts de apoyo del equipo
+├── backend/                  # API FastAPI: app/ (dominio, servicios, repositorio, rutas)
+│   ├── Dockerfile
+│   └── README.md             # Contrato de la API
+├── frontend/                 # Nginx + proxy /api/* (pantallas pendientes)
+│   ├── Dockerfile
+│   └── nginx.conf
+├── scripts/                  # setup.sh, run.sh (dev | prod | stop), test.sh
 ├── tests/
-│   ├── unit/                 # Pruebas unitarias con pytest
-│   └── jmeter/               # Pruebas de rendimiento con Apache JMeter
-├── .github/workflows/        # Pipelines de GitHub Actions
+│   ├── unit/                 # Unitarias, POO y API con pytest
+│   └── integration/          # CP-I01..CP-I06 contra PostgreSQL
+├── .github/workflows/ci-cd.yml  # Pipeline de 9 etapas
+├── compose.yaml              # db + backend + frontend con healthchecks
 ├── docs/
 │   ├── bitacoras/            # Bitácoras personales de avances por fase
-│   ├── guias/                # Guía Git/PR/IA y planes de trabajo
-│   ├── diagramas/            # Diagramas del proyecto (Mermaid / Draw.io)
+│   ├── evidencias/           # Salidas reales de Docker y del pipeline
+│   ├── guias/                # Guía Git/PR/IA, planes y demostración
+│   ├── imagenes/             # Capturas del tablero Kanban
+│   ├── informe/              # Secciones del informe técnico y plantilla .docx
+│   ├── diagramas/            # Diagramas Mermaid y PNG exportados
 │   └── minutas_kanban.md     # Minutas de seguimiento Kanban
 ├── .env.example              # Plantilla de variables de entorno (sin secretos)
 ├── .gitignore
 └── README.md
 ```
 
+`tests/jmeter/` se añadirá cuando Karina entregue el plan de pruebas y los
+scripts de carga.
+
 ---
 
 ## Enlaces rápidos
 
 - [Guía de Git, Pull Requests e IA para el equipo](docs/guias/guia-git-pr-e-ia.txt)
+- [Guía de demostración para la defensa](docs/guias/demostracion-defensa.txt)
+- [Estructura y estado del informe](docs/informe/informe-consolidado.txt)
+- [Evidencias de Docker y del pipeline](docs/evidencias/)
 - [Bitácoras de avances](docs/bitacoras/)
 - [Minutas Kanban](docs/minutas_kanban.md)
 - [Tablero IncidentFlow Kanban (GitHub Projects)](https://github.com/alexandervi1/incidentflow/projects)
@@ -156,7 +187,12 @@ DATABASE_URL=postgresql://incidentflow_dev:cambiar_en_entorno_local@localhost:54
 
 El workflow `.github/workflows/ci-cd.yml` ejecuta ruff, las pruebas unitarias y de
 integración, el build de la imagen y `docker compose config` en cada PR, y el
-despliegue de demostración con `/health` en cada push a `develop`.
+despliegue de demostración con `/health` en cada push a `develop`. Estado de las
+últimas ejecuciones:
+<https://github.com/alexandervi1/incidentflow/actions>.
+
+Si los puertos 8000 u 8080 están ocupados, Compose los cambia sin editar
+archivos: `BACKEND_PORT=8001 FRONTEND_PORT=8081 ./scripts/run.sh prod`.
 
 Servicios con `run.sh prod`:
 

@@ -32,16 +32,16 @@ Tabla D.1. Evidencias del proyecto, archivo y sección donde se citan.
 | D-15 | Tablero de incidencias | `docs/imagenes/ui-02-listado.png` | KPIs, filtros, listado con estado y responsable editables, y acciones por fila | §5.2, defensa |
 | D-16 | Formulario de incidencia | `docs/imagenes/ui-03-formulario.png` | Alta y edición con los campos y la prioridad del contrato | §5.2, defensa |
 | D-17 | Frontend servido por Nginx | Capturas D-14 a D-16 sobre `http://localhost:8080` | Pantallas reales con el proxy `/api/*`, sin abrir el backend directamente | §4.3, §11.3 |
+| D-18 | Salidas de terminal | `docs/imagenes/figura-6-1` a `figura-7-3` (PNG) y `tools/capturas_terminal.py` | Ejecución real de `setup.sh`, `test.sh`, `run.sh dev`, `run.sh prod` y `run.sh stop`, compuesta desde la transcripción | §6.1–6.3, §7.1–7.3 |
+| D-19 | Run 52683014933 | `docs/imagenes/figura-7-4-pipeline.png` y `figura-7-5-artifacts.png` | Cuatro jobs en verde, 1 m 28 s y los tres artifacts del run | §7.4–7.5 |
 
 D.3 Evidencias pendientes de captura
 
-Estas figuras existen como texto o como ejecución reproducible, pero todavía no
-como imagen imprimible: figura 5.2 (tablero al cierre), 6.1–6.3 (ambientes y
-variables), 7.1–7.3 (ejecución de `setup.sh`, `run.sh` y `test.sh`), 8.1
-(pestaña Actions del run 52429318203) y 10.3 (gráficos JMeter). Al capturarlas,
-se guardan en `docs/imagenes/` con el nombre de su figura y se regenera el
-informe con el generador descrito en el Anexo G.
+Solo queda una figura sin imagen: la 5.2 (tablero al cierre), que depende del
+estado del tablero del equipo. Las figuras 6.1–6.3 y 7.1–7.5 ya están
+generadas a partir de ejecuciones reales y del run 52683014933. Los gráficos de
+JMeter (§10.3) siguen pendientes del plan de pruebas.
 
-La cobertura ya está capturada (`cobertura-10-1.png`), pero su reporte redondea
-a 99 % mientras el texto de §10.5 cita 98,53 % con dos decimales: si se inserta
+La cobertura está capturada en `cobertura-10-1.png`, pero su reporte redondea a
+99 % mientras el texto de §10.5 cita 98,53 % con dos decimales: si se inserta
 como figura, el pie debe explicar el redondeo.

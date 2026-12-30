@@ -498,7 +498,7 @@ def agregar_figura(doc: Document, numero: int, inciso: int, pie: str) -> None:
     p.paragraph_format.space_before = Pt(6)
     p.paragraph_format.space_after = Pt(2)
     p.paragraph_format.keep_with_next = True
-    p.add_run().add_picture(str(ruta), width=Cm(13.5))
+    p.add_run().add_picture(str(ruta), width=Cm(11.5))
     parrafo(doc, limpiar_pie(pie), estilo="Pie de figura")
 
 

@@ -249,7 +249,17 @@ registro futura y la escritura no atómica de incidencia e historial.
 
 13.3 Estado final y limitación declarada
 
-El alcance del backend está completo y verificado de extremo a extremo, y el despliegue con contenedores está probado, incluida la caída y recuperación de la base de datos. En el frontend se implementaron las vistas iniciales (login/registro, listado con filtros, indicadores y formulario de incidencias en frontend/index.html, frontend/app.js y frontend/styles.css, vía rama feat/frontend-views / PR #29 hacia develop), quedando pendiente para el cierre integral la ejecución completa de pruebas de sistema, casos negativos y validación de rendimiento con JMeter sobre el contenedor ya actualizado. Esa brecha entre la base entregada y la validación E2E completa se declara explícitamente.
+El alcance del backend está completo y verificado de extremo a extremo, y el
+despliegue con contenedores está probado, incluida la caída y recuperación de la
+base de datos. En el frontend quedaron implementadas las vistas iniciales
+(login y registro, listado con filtros, indicadores y formulario de incidencias
+en `frontend/index.html`, `frontend/app.js` y `frontend/styles.css`), servidas
+por Nginx y conectadas al backend a través del proxy `/api/*`.
+
+Queda pendiente para el cierre integral la ejecución completa de las pruebas de
+sistema y de los casos negativos sobre esas pantallas, y la validación de
+rendimiento con JMeter contra el contenedor actualizado. Esa brecha entre la
+base entregada y la validación de extremo a extremo se declara explícitamente.
 
 
 14. RECOMENDACIONES
@@ -267,9 +277,11 @@ El alcance del backend está completo y verificado de extremo a extremo, y el de
    purgar periódicamente la tabla de tokens revocados.
 
 14.2 De producto
-4. Consolidar y validar de extremo a extremo las vistas del frontend (login, listado, formulario,
-   asignación, historial y panel de indicadores) detrás de Nginx, además de añadir un healthcheck propio
-   al contenedor para cerrar la brecha entre la API verificada y la operación en interfaz gráfica.
+4. Consolidar y validar de extremo a extremo las vistas del frontend (login,
+   listado, formulario, asignación y panel de indicadores) detrás de Nginx,
+   completar la vista de historial que ya expone la API y añadir un healthcheck
+   propio al contenedor, para cerrar la brecha entre la API verificada y la
+   operación en interfaz gráfica.
 5. Evaluar notificaciones y adjuntos como siguientes incrementos, una vez que la
    interfaz cubra el ciclo completo de la incidencia y existan datos de uso
    suficientes para priorizarlos.

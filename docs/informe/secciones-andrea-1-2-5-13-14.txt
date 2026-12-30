@@ -249,14 +249,7 @@ registro futura y la escritura no atómica de incidencia e historial.
 
 13.3 Estado final y limitación declarada
 
-El alcance del backend está completo y verificado de extremo a extremo, y el
-despliegue con contenedores está probado, incluida la caída y recuperación de la
-base de datos. La interfaz web quedó en su fase inicial: el contenedor de Nginx
-funciona y el proxy `/api/` llega al backend, pero las pantallas de usuario
-están pendientes, y con ellas las pruebas de sistema y la validación de
-rendimiento con JMeter. Esa es la brecha entre el producto planificado y el
-entregado, y se declara aquí sin ocultarla: el sistema es funcional por API y
-verificable, todavía no por interfaz gráfica.
+El alcance del backend está completo y verificado de extremo a extremo, y el despliegue con contenedores está probado, incluida la caída y recuperación de la base de datos. En el frontend se implementaron las vistas iniciales (login/registro, listado con filtros, indicadores y formulario de incidencias en frontend/index.html, frontend/app.js y frontend/styles.css, vía rama feat/frontend-views / PR #29 hacia develop), quedando pendiente para el cierre integral la ejecución completa de pruebas de sistema, casos negativos y validación de rendimiento con JMeter sobre el contenedor ya actualizado. Esa brecha entre la base entregada y la validación E2E completa se declara explícitamente.
 
 
 14. RECOMENDACIONES
@@ -274,11 +267,9 @@ verificable, todavía no por interfaz gráfica.
    purgar periódicamente la tabla de tokens revocados.
 
 14.2 De producto
-
-4. Completar el frontend con las pantallas de login, listado, formulario,
-   asignación y panel de indicadores, y añadir un healthcheck propio al
-   contenedor de Nginx; es la brecha que separa la API verificada del producto
-   utilizable por un usuario final.
+4. Consolidar y validar de extremo a extremo las vistas del frontend (login, listado, formulario,
+   asignación, historial y panel de indicadores) detrás de Nginx, además de añadir un healthcheck propio
+   al contenedor para cerrar la brecha entre la API verificada y la operación en interfaz gráfica.
 5. Evaluar notificaciones y adjuntos como siguientes incrementos, una vez que la
    interfaz cubra el ciclo completo de la incidencia y existan datos de uso
    suficientes para priorizarlos.

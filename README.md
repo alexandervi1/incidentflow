@@ -99,6 +99,7 @@ incidentflow/
 │   ├── Dockerfile
 │   └── nginx.conf
 ├── scripts/                  # setup.sh, run.sh (dev | prod | stop), test.sh
+├── tools/                    # capturas_terminal.py: figuras de terminal del informe
 ├── tests/
 │   ├── unit/                 # Unitarias, POO y API con pytest
 │   └── integration/          # CP-I01..CP-I06 contra PostgreSQL
@@ -108,7 +109,7 @@ incidentflow/
 │   ├── bitacoras/            # Bitácoras personales de avances por fase
 │   ├── evidencias/           # Salidas reales de Docker y del pipeline
 │   ├── guias/                # Guía Git/PR/IA, planes y demostración
-│   ├── imagenes/             # Capturas del tablero Kanban
+│   ├── imagenes/             # Figuras del informe (capturas y salidas de terminal)
 │   ├── informe/              # Secciones del informe técnico y plantilla .docx
 │   ├── diagramas/            # Diagramas Mermaid y PNG exportados
 │   └── minutas_kanban.md     # Minutas de seguimiento Kanban

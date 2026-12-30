@@ -13,6 +13,14 @@ archivo con ese nombre y regenerar.
 | Figura | Archivo | Qué muestra |
 |---|---|---|
 | 5.1 | `captura-1-kanban-inicial.jpeg` | Tablero Kanban con las columnas y las tarjetas iniciales |
+| 6.1 | `figura-6-1-ambiente-dev.png` | `run.sh dev`, arranque de PostgreSQL de DEV y `curl -i /health` con 200 |
+| 6.2 | `figura-6-2-ambiente-test.png` | `test.sh` con `APP_ENV=test`, ruff limpio y las 51 pruebas recogidas |
+| 6.3 | `figura-6-3-ambiente-prod.png` | `run.sh prod`, servicios `healthy`, `compose ps` y `/health` en JSON |
+| 7.1 | `figura-7-1-setup.png` | `setup.sh` completo, con la versión de Python y de Docker |
+| 7.2 | `figura-7-2-test.png` | Las 51 pruebas, la tabla de cobertura y `98.53%` total |
+| 7.3 | `figura-7-3-stop.png` | `run.sh stop`, servicios retirados y `compose ps` sin filas |
+| 7.4 | `figura-7-4-pipeline.png` | Run 52683014933 en `develop`: cuatro jobs en verde y 1 m 28 s |
+| 7.5 | `figura-7-5-artifacts.png` | Los tres artifacts del run: evidencias, integración y pruebas |
 | — | `ui-01-login.png` | Pantalla de acceso y registro, servida por Nginx |
 | — | `ui-02-listado.png` | Tablero con KPIs, filtros, estados y responsables |
 | — | `ui-03-formulario.png` | Formulario de alta y edición de incidencia |
@@ -23,16 +31,25 @@ archivo con ese nombre y regenerar.
 | Figura | Guardar como | Qué capturar |
 |---|---|---|
 | 5.2 | `figura-5-2-tablero-cierre.png` | Tablero del equipo con las tarjetas en `HECHO` al cierre |
-| 6.1 | `figura-6-1-ambiente-dev.png` | `./scripts/run.sh dev` arriba y `curl -i http://localhost:8000/health` con 200 |
-| 6.2 | `figura-6-2-ambiente-test.png` | `./scripts/test.sh` cargando `APP_ENV=test` desde `.env.test.example` |
-| 6.3 | `figura-6-3-ambiente-prod.png` | `./scripts/run.sh prod` y `docker compose ps` con `db` y `backend` en `healthy` |
-| 7.1 | `figura-7-1-setup.png` | `./scripts/setup.sh` completo, con la versión de Python detectada |
-| 7.2 | `figura-7-2-test.png` | `./scripts/test.sh` con `51 passed` y el total de cobertura en `98.53%` |
-| 7.3 | `figura-7-3-stop.png` | `./scripts/run.sh stop` y `docker compose ps` sin servicios activos |
-| 7.4 | `figura-7-4-pipeline.png` | Pestaña Actions del run en `develop` con los cuatro jobs en verde |
-| 7.5 | `figura-7-5-artifacts.png` | Sección *Artifacts* de ese run (`htmlcov`, JUnit y evidencias) |
 
-## Cómo tomarlas
+## Cómo se generaron las de terminal
+
+`tools/capturas_terminal.py` toma las transcripciones reales de `setup.sh`,
+`test.sh`, `run.sh dev`, `run.sh prod` y `run.sh stop`, y las compone como
+figura con la fuente Consolas y el comando en la cabecera. No hay texto
+inventado: cada línea sale de la ejecución. Si cambia un script, se vuelve a
+ejecutar y se regeneran:
+
+```bash
+bash scripts/setup.sh > /tmp/cap_setup.txt 2>&1
+bash scripts/test.sh  > /tmp/cap_test.txt  2>&1
+python tools/capturas_terminal.py
+```
+
+Las figuras 7.4 y 7.5 son capturas del run público 52683014933 en GitHub
+Actions, tomadas en tema claro para imprimir.
+
+## Cómo tomarlas manualmente
 
 1. Terminal de Windows (PowerShell o Git Bash) a 120–140 columnas, fuente 11–12
    pt, para que el texto se lea al imprimir en A4.

@@ -468,8 +468,14 @@ def imagen_para(numero: int, inciso: int, pie: str) -> Path | None:
         ruta = RAIZ / encontrada.group(1)
         if ruta.exists():
             return ruta
-    candidatos = sorted((RAIZ / "docs" / "diagramas").glob(f"figura-{numero}-{inciso}-*.png"))
-    return candidatos[0] if candidatos else None
+    for carpeta in ("diagramas", "imagenes"):
+        for extension in ("png", "jpg", "jpeg"):
+            candidatos = sorted(
+                (RAIZ / "docs" / carpeta).glob(f"figura-{numero}-{inciso}-*.{extension}")
+            )
+            if candidatos:
+                return candidatos[0]
+    return None
 
 
 def limpiar_pie(texto: str) -> str:

@@ -251,12 +251,15 @@ registro futura y la escritura no atómica de incidencia e historial.
 
 El alcance del backend está completo y verificado de extremo a extremo, y el
 despliegue con contenedores está probado, incluida la caída y recuperación de la
-base de datos. La interfaz web quedó en su fase inicial: el contenedor de Nginx
-funciona y el proxy `/api/` llega al backend, pero las pantallas de usuario
-están pendientes, y con ellas las pruebas de sistema y la validación de
-rendimiento con JMeter. Esa es la brecha entre el producto planificado y el
-entregado, y se declara aquí sin ocultarla: el sistema es funcional por API y
-verificable, todavía no por interfaz gráfica.
+base de datos. En el frontend quedaron implementadas las vistas iniciales
+(login y registro, listado con filtros, indicadores y formulario de incidencias
+en `frontend/index.html`, `frontend/app.js` y `frontend/styles.css`), servidas
+por Nginx y conectadas al backend a través del proxy `/api/*`.
+
+Queda pendiente para el cierre integral la ejecución completa de las pruebas de
+sistema y de los casos negativos sobre esas pantallas, y la validación de
+rendimiento con JMeter contra el contenedor actualizado. Esa brecha entre la
+base entregada y la validación de extremo a extremo se declara explícitamente.
 
 
 14. RECOMENDACIONES
@@ -274,11 +277,11 @@ verificable, todavía no por interfaz gráfica.
    purgar periódicamente la tabla de tokens revocados.
 
 14.2 De producto
-
-4. Completar el frontend con las pantallas de login, listado, formulario,
-   asignación y panel de indicadores, y añadir un healthcheck propio al
-   contenedor de Nginx; es la brecha que separa la API verificada del producto
-   utilizable por un usuario final.
+4. Consolidar y validar de extremo a extremo las vistas del frontend (login,
+   listado, formulario, asignación y panel de indicadores) detrás de Nginx,
+   completar la vista de historial que ya expone la API y añadir un healthcheck
+   propio al contenedor, para cerrar la brecha entre la API verificada y la
+   operación en interfaz gráfica.
 5. Evaluar notificaciones y adjuntos como siguientes incrementos, una vez que la
    interfaz cubra el ciclo completo de la incidencia y existan datos de uso
    suficientes para priorizarlos.

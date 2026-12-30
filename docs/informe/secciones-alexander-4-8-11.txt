@@ -288,10 +288,11 @@ Tabla 11.3. Requerimientos no funcionales y su verificación en el despliegue.
    resolvió con `BACKEND_PORT=8001 FRONTEND_PORT=8081`; Compose toma las
    variables del entorno y no fue necesario editar archivos. Queda como
    recomendación revisar los puertos antes de la demostración.
-2. **Frontend sin interfaz:** la raíz `/` devuelve la página por defecto de
-   Nginx porque `frontend/` todavía no contiene `index.html` (tarea de Andrea).
-   El proxy `/api/` sí es funcional, así que el problema es solo de contenido y
-   no de red.
+2. **Frontend sin contenido al inicio:** mientras `frontend/` solo tenía el
+   `Dockerfile` y `nginx.conf`, la raíz `/` devolvía la página por defecto de
+   Nginx. Se resolvió al integrar las vistas (`index.html`, `app.js` y
+   `styles.css`); desde entonces `/` sirve la interfaz y el proxy `/api/` la
+   conecta con el backend. El healthcheck propio del frontend sigue pendiente.
 3. **Secretos:** con el `.env` de plantilla, PROD se niega a arrancar; el
    despliegue usó secretos aleatorios generados por `run.sh prod`. Esto valida
    la comprobación estricta de configuración.

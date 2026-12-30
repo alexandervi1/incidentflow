@@ -182,6 +182,15 @@ quedan a validación de esa persona antes de firmarse.
 [X] Numeración editorial de tablas: 22 tablas del cuerpo con título "Tabla N.M"
     y cita en el texto, más "Tabla D.1" y "Tabla F.1" en los anexos; el
     generador aplica el estilo y el tipo de letra de los títulos de tabla.
+[X] Integración del frontend: PR #29 (vistas), #31 (KPIs, escape de nombres en
+    el selector de responsable, Dockerfile y contraste) y #30 (ajustes de §13.3
+    y §14.2). Probado con el stack real: registro, login, alta, estado,
+    asignación y filtros.
+[X] Capturas 6.1–6.3 y 7.1–7.5 con tools/capturas_terminal.py desde la salida
+    real de los scripts, y capturas del run 52683014933 en GitHub Actions.
+    Figuras a 11,5 cm: cuerpo en 17 páginas y documento en 24.
+[X] Anexos D y F redactados; esqueleto consolidado con la medición real y los
+    bloqueos al día; única figura sin imagen: 5.2.
 [X] Ensayo de la demo en Windows 11 + Git Bash: setup 5 s, test.sh 6 s (51
     pruebas, 98,53 %), stack prod en 18 s, 503 tras 3,8 s y recuperación en
     menos de 1 s. Tiempos anotados en la guía de demostración.

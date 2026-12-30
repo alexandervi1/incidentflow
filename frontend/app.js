@@ -76,10 +76,12 @@ async function setLoggedIn() {
 async function loadKpis() {
   try {
     const k = await apiFetch("/indicadores");
+    const tiempo = k.tiempo_promedio_resolucion_horas;
     $("kpis-box").innerHTML = `
       <div class="kpi"><strong>Total</strong><span>${k.total ?? 0}</span></div>
       <div class="kpi"><strong>% Resueltas</strong><span>${k.porcentaje_resueltas ?? 0}%</span></div>
-      <div class="kpi"><strong>Tiempo prom.</strong><span>${k.tiempo_promedio ?? "-"}</span></div>
+      <div class="kpi"><strong>Sin asignar</strong><span>${k.sin_asignar ?? 0}</span></div>
+      <div class="kpi"><strong>Tiempo prom.</strong><span>${tiempo != null ? `${tiempo} h` : "-"}</span></div>
     `;
   } catch {
     $("kpis-box").innerHTML = "";
@@ -104,7 +106,7 @@ async function loadIncidents() {
     const userOptions = [
       `<option value="">Sin asignar</option>`,
       ...usersCache.map((u) =>
-        `<option value="${u.id}" ${u.id === inc.responsable_id ? "selected" : ""}>${u.nombre}</option>`
+        `<option value="${u.id}" ${u.id === inc.responsable_id ? "selected" : ""}>${escapeHtml(u.nombre)}</option>`
       ),
     ].join("");
 
@@ -118,14 +120,14 @@ async function loadIncidents() {
         <td><strong>${escapeHtml(inc.titulo)}</strong><div class="sub">${escapeHtml(inc.descripcion || "")}</div></td>
         <td>${escapeHtml(inc.prioridad)}</td>
         <td>
-          <select data-action="estado" data-id="${inc.id}">
+          <select data-action="estado" data-id="${inc.id}" aria-label="Estado de la incidencia ${inc.id}">
             ${["pendiente", "en_proceso", "resuelta", "cerrada"].map((st) =>
               `<option value="${st}" ${st === inc.estado ? "selected" : ""}>${st}</option>`
             ).join("")}
           </select>
         </td>
         <td>
-          <select data-action="asignar" data-id="${inc.id}">${userOptions}</select>
+          <select data-action="asignar" data-id="${inc.id}" aria-label="Responsable de la incidencia ${inc.id}">${userOptions}</select>
         </td>
         <td class="td-actions">
           <button type="button" data-action="edit" data-id="${inc.id}">Editar</button>
@@ -279,6 +281,7 @@ $("incidents-tbody").addEventListener("change", async (e) => {
         body: JSON.stringify({ responsable_id: Number(el.value) }),
       });
       showAlert("Responsable asignado.", false);
+      await Promise.all([loadKpis(), loadIncidents()]);
     }
   } catch (err) {
     showAlert(err.message);

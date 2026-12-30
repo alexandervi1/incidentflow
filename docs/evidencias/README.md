@@ -20,22 +20,27 @@ entorno sin tocar el código.
 | 11.3 | `docker-03-health-y-proxy.txt` | `docker compose ps`, `/health`, proxy `/api/health`, raíz del frontend |
 | 11.4 | `docker-04-logs-y-fallo.txt` | logs del backend y simulacro de caída/recuperación de la BD |
 | 11.5 | `docker-05-down.txt` | `docker compose down`, volumen `incidentflow_pgdata` |
-| 8.1 | GitHub Actions | run `52429318203` en `develop`: 4 jobs verdes y 3 artifacts |
+| 8.1 | GitHub Actions | run `52683014933` en `develop`: 4 jobs verdes, 1 m 28 s y 3 artifacts |
 
 ## Hallazgos que deben constar en el informe
 
-- La raíz `/` del frontend devuelve la página por defecto de nginx porque
-  `frontend/` aún no tiene `index.html` (tarea de Andrea). El proxy
-  `/api/health` sí enruta al backend y responde 200.
+- La raíz `/` servía la página por defecto de nginx mientras `frontend/` solo
+  tenía el `Dockerfile` y `nginx.conf`. Desde la integración de las vistas
+  (30/12) sirve la interfaz, y el proxy `/api/` la conecta con el backend. El
+  healthcheck propio del frontend sigue pendiente.
 - El backend en PROD arranca solo con secretos reales: `docker compose up` se
   ejecutó con un `.env` generado con `DB_PASSWORD` y `SECRET_KEY` aleatorias
   (`.env` está en `.gitignore`).
 - La recuperación tras detener la BD fue automática: `/health` pasó de 503
-  `degraded` a 200 `ok` en 2 s sin reiniciar el backend.
+  `degraded` a 200 `ok` en menos de 1 s, sin reiniciar el backend. La medición
+  del 30/12 dio 503 a los 3,8 s de detener la base.
 
 ## Cómo usarlas
 
-Para las figuras del documento: abrir una terminal en la raíz del repositorio,
-pegar los comandos de cada archivo en el mismo orden (los puertos ocupados exigen
-las variables `BACKEND_PORT`/`FRONTEND_PORT`) y capturar la pantalla. Los `.txt`
-quedan como anexo verificable.
+Para reproducirlas: abrir una terminal en la raíz del repositorio, pegar los
+comandos de cada archivo en el mismo orden (los puertos ocupados exigen las
+variables `BACKEND_PORT`/`FRONTEND_PORT`) y comparar la salida.
+
+En el informe, §11.6 cita estos `.txt` desde la Tabla 11.4 y no los inserta como
+figura. Las capturas que sí van en el documento son las de ambientes, scripts y
+pipeline (figuras 6.1–6.3 y 7.1–7.5), en `docs/imagenes/`.

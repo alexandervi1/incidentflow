@@ -11,7 +11,7 @@ contenizado reproducible.
 
 ---
 
-## Estado del proyecto (28/12/2026)
+## Estado del proyecto (30/12/2026)
 
 | Área | Estado | Evidencia |
 |---|---|---|
@@ -19,9 +19,9 @@ contenizado reproducible.
 | Pruebas automatizadas | **51 unitarias/POO/API + 6 de integración**, cobertura 98,53 % | `scripts/test.sh`, `tests/integration` |
 | Pipeline CI/CD | **Verde**, 4 jobs y 9 etapas | [run en develop](https://github.com/alexandervi1/incidentflow/actions/runs/52429318203) |
 | Despliegue con Docker Compose | **Verificado**, incluida caída y recuperación de la base | `docs/evidencias/docker-04-logs-y-fallo.txt` |
-| Frontend | **En construcción**: contenedor Nginx y proxy `/api/*` operativos; pantallas pendientes | `frontend/` |
-| Pruebas de sistema y JMeter | Pendientes (dependen del frontend y del plan de pruebas) | — |
-| Informe técnico | Secciones 3, 4, 6, 7, 8, 10 y 11 redactadas con evidencia | `docs/informe/` |
+| Frontend | **Operativo**: login/registro, tablero de incidencias con filtros, formulario de alta/edición, cambio de estado, asignación, KPIs y cierre de sesión | `frontend/`, capturas en `docs/imagenes/ui-*.png` |
+| Pruebas de sistema y JMeter | Pendientes del plan de pruebas | — |
+| Informe técnico | Secciones 1–8, 10, 11, 13 y 14, bibliografía y anexos B, D, F y G | `docs/informe/` |
 
 ---
 
@@ -95,7 +95,7 @@ incidentflow/
 ├── backend/                  # API FastAPI: app/ (dominio, servicios, repositorio, rutas)
 │   ├── Dockerfile
 │   └── README.md             # Contrato de la API
-├── frontend/                 # Nginx + proxy /api/* (pantallas pendientes)
+├── frontend/                 # index.html, app.js y styles.css + Nginx con proxy /api/*
 │   ├── Dockerfile
 │   └── nginx.conf
 ├── scripts/                  # setup.sh, run.sh (dev | prod | stop), test.sh
@@ -196,7 +196,7 @@ archivos: `BACKEND_PORT=8001 FRONTEND_PORT=8081 ./scripts/run.sh prod`.
 
 Servicios con `run.sh prod`:
 
-- Frontend: `http://localhost:8080` (contenido de la interfaz en desarrollo)
+- Frontend: `http://localhost:8080` (registro, inicio de sesión y tablero)
 - Backend / Swagger: `http://localhost:8000/docs`
 - Healthcheck: `http://localhost:8000/health`
 

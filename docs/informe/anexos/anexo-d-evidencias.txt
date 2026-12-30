@@ -27,13 +27,21 @@ Tabla D.1. Evidencias del proyecto, archivo y sección donde se citan.
 | D-10 | Pipeline en verde | `docs/evidencias/pipeline-52429318203.txt` | Jobs, pasos y artifacts del run 52429318203 | §7.4–7.5, §8.3 |
 | D-11 | Ejecuciones del pipeline | GitHub Actions: runs 52415403014, 52415543082, 52417687365, 52429318203 | El pipeline corre en PR y en `push` a `develop` | §8.3 |
 | D-12 | Pruebas automatizadas | `tests/unit/` y `tests/integration/` con `./scripts/test.sh` | 51 pruebas unitarias/POO/API y 6 de integración | §10.1–10.4 |
-| D-13 | Cobertura | `htmlcov/` generado por `./scripts/test.sh` (no versionado) | 98,53 % de líneas sobre una meta de 80 % | §10.5 |
+| D-13 | Cobertura | `htmlcov/` generado por `./scripts/test.sh` y captura en `docs/imagenes/cobertura-10-1.png` | 98,53 % de líneas sobre una meta de 80 % (el reporte redondea a 99 %) | §10.5 |
+| D-14 | Pantalla de acceso | `docs/imagenes/ui-01-login.png` | Login y registro en la misma vista, con el aviso del primer usuario admin | §5.2, defensa |
+| D-15 | Tablero de incidencias | `docs/imagenes/ui-02-listado.png` | KPIs, filtros, listado con estado y responsable editables, y acciones por fila | §5.2, defensa |
+| D-16 | Formulario de incidencia | `docs/imagenes/ui-03-formulario.png` | Alta y edición con los campos y la prioridad del contrato | §5.2, defensa |
+| D-17 | Frontend servido por Nginx | Capturas D-14 a D-16 sobre `http://localhost:8080` | Pantallas reales con el proxy `/api/*`, sin abrir el backend directamente | §4.3, §11.3 |
 
 D.3 Evidencias pendientes de captura
 
 Estas figuras existen como texto o como ejecución reproducible, pero todavía no
 como imagen imprimible: figura 5.2 (tablero al cierre), 6.1–6.3 (ambientes y
 variables), 7.1–7.3 (ejecución de `setup.sh`, `run.sh` y `test.sh`), 8.1
-(pestaña Actions del run 52429318203), 10.1 (reporte `htmlcov`) y 10.3
-(gráficos JMeter). Al capturarlas, se guardan en `docs/imagenes/` con el nombre
-de su figura y se regenera el informe con el generador descrito en el Anexo G.
+(pestaña Actions del run 52429318203) y 10.3 (gráficos JMeter). Al capturarlas,
+se guardan en `docs/imagenes/` con el nombre de su figura y se regenera el
+informe con el generador descrito en el Anexo G.
+
+La cobertura ya está capturada (`cobertura-10-1.png`), pero su reporte redondea
+a 99 % mientras el texto de §10.5 cita 98,53 % con dos decimales: si se inserta
+como figura, el pie debe explicar el redondeo.

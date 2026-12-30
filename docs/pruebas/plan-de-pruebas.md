@@ -24,7 +24,9 @@
 
 Incluye el backend FastAPI, las reglas del dominio y los modelos, la persistencia con PostgreSQL 16, el frontend servido por Nginx, autenticación y autorización, integración entre componentes, disponibilidad, rendimiento, automatización y trazabilidad. Se emplean datos ficticios y ambientes aislados, sin modificar información real.
 
-Se excluyen app móvil, notificaciones, sistemas externos y pruebas sobre infraestructura ajena. Las pruebas del frontend se ejecutarán cuando la interfaz esté integrada en develop; un caso sin su precondición se registra como bloqueado, no como aprobado ni fallido.
+Se excluyen app móvil, notificaciones, sistemas externos y pruebas sobre infraestructura ajena. Un caso sin su precondición se registra como bloqueado, no como aprobado ni fallido.
+
+Actualización del 31/12/2026: la interfaz ya está integrada en `develop` (PR #29 y #31, servida por Nginx con los indicadores corregidos). Los cinco casos de sistema y los cuatro negativos/límite quedan desbloqueados y pendientes de ejecución sobre las vistas reales.
 
 ## 3. Funcionalidades que serán evaluadas
 
@@ -118,7 +120,7 @@ Todos revisan casos y evidencia, corrigen defectos de su componente y solicitan 
 
 | Riesgo | Probabilidad / impacto (estimación) | Mitigación |
 |---|---|---|
-| Interfaz aún no disponible o incompleta | Alta / Alta | Coordinar con Andrea; avanzar API y documentar casos bloqueados. |
+| Interfaz incompleta | Media / Alta | Materializado y resuelto: se integró el 30/12 (PR #29 y #31); los casos de sistema y negativos/límite quedan por ejecutar sobre las vistas reales. |
 | Cambios en rutas, reglas o datos | Media / Alta | Validar contrato y actualizar matriz con revisión del equipo. |
 | Configuración incorrecta de BD o contenedores | Media / Alta | Usar los scripts y variables del ambiente correcto; comprobar /health. |
 | Datos previos que modifican los resultados | Media / Alta | Sembrar datos ficticios, aislar BD y limpiar entorno de prueba entre corridas. |

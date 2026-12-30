@@ -54,7 +54,7 @@ Precondición común: interfaz integrada, backend y BD saludables; datos fictici
 | CP-N01 | RF03, Regla 1 | Rechazar incidencia sin título | Sesión válida; formulario disponible o API | Título vacío o solo espacios | Intentar enviar creación | No crea registro; error de validación (API 422) | — | Pendiente |
 | CP-N02 | RF03, Regla 2 | Rechazar valor fuera de dominio | Sesión válida; API disponible | Prioridad urgente | Enviar POST /incidencias con prioridad inválida | 422; no se almacena incidencia | — | Pendiente |
 | CP-N03 | RF05, Regla 3 | Rechazar edición de una cerrada | Sesión válida; incidencia cerrada | Título diferente | Intentar modificar la incidencia cerrada | 409; sin alteración de datos | — | Pendiente |
-| CP-N04 | RF04, RF08, RNF02 | Comprobar límite de tamaño de página | Sesión válida; al menos 201 registros de prueba | limite=200 y limite=201 | Consultar listado con ambos límites | 200 aceptado; nunca devuelve más de 200 elementos; solicitud 201 rechazada o limitada según esquema OpenAPI a confirmar | — | Pendiente |
+| CP-N04 | RF04, RF08, RNF02 | Comprobar límite de tamaño de página | Sesión válida; al menos 201 registros de prueba | limite=200 y limite=201 | Consultar listado con ambos límites | limite=200 responde 200 con hasta 200 elementos; limite=201 responde 422 (`less_than_equal`, rango declarado 1–200) | Confirmado el 31/12/2026 contra la API: 200 → 200, 201 → 422 | Aprobado (límite) |
 
 ## Software orientado a objetos (5)
 
@@ -74,4 +74,4 @@ Precondición común: interfaz integrada, backend y BD saludables; datos fictici
 
 ## Fuente y control
 
-Fuentes: docs/guias/plan-de-trabajo---karina-moreno-solo-v-v.txt; docs/informe/secciones-kevin-3-6-7-10.txt (§3 y §10); docs/informe/anexos/anexo-f-contrato-api.txt; docs/informe/informe-consolidado.txt. El aporte de Kevin reporta aprobación de los casos CP-U, CP-I y CP-OO; se conserva como antecedente, pendiente de enlazar/verificar evidencia propia o consensuada. La respuesta exacta del límite superior de paginación debe confirmarse con el esquema OpenAPI antes de ejecutar CP-N04.
+Fuentes: docs/guias/plan-de-trabajo---karina-moreno-solo-v-v.txt; docs/informe/secciones-kevin-3-6-7-10.txt (§3 y §10); docs/informe/anexos/anexo-f-contrato-api.txt; docs/informe/informe-consolidado.txt. El aporte de Kevin reporta aprobación de los casos CP-U, CP-I y CP-OO; se conserva como antecedente, pendiente de enlazar/verificar evidencia propia o consensuada. El límite superior de paginación quedó confirmado el 31/12/2026: `limite=201` responde 422 y `limite=200` responde 200.

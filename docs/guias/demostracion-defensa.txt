@@ -11,7 +11,7 @@ Duración objetivo del bloque: 10–12 minutos.
       git checkout develop && git pull origin develop
 [ ] Puertos libres: 8000/8080 (si están ocupados, usar 8001/8081 con las
     variables de entorno, como se indica abajo).
-[ ] Pestañas abiertas: repositorio en GitHub → Actions (run 52429318203) y
+[ ] Pestañas abiertas: repositorio en GitHub → Actions (run 52683014933) y
     el documento del informe (plantilla con las secciones pegadas).
 [ ] Respaldos listos por si no hay red o Docker: docs/evidencias/*.txt.
 [ ] En Windows/Git Bash no hay que activar el entorno a mano: los scripts
@@ -47,7 +47,8 @@ tocar la de DEV):
   APP_ENV=test DATABASE_URL=postgresql://incidentflow_test:incidentflow_test@localhost:5432/incidentflow_test \
     SECRET_KEY=clave-de-integracion-local-0123456789abcdef \
     .venv/Scripts/python -m pytest tests/integration -q
-  Esperado: "6 passed" (CP-I01..CP-I06), incluida la prueba de atomicidad.
+  Esperado: "6 passed" en ~3 s (CP-I01..CP-I06), incluida la de atomicidad.
+  Medido el 30/12: 6 passed, 1 warning (aviso de Starlette/httpx), 3,26 s.
   docker rm -f incidentflow-it-db
   (En Linux/macOS el intérprete es .venv/bin/python.)
 
@@ -60,9 +61,11 @@ tocar la de DEV):
   docker compose build              # construye las tres imágenes
   docker images incidentflow-backend
   docker compose up -d
-  docker compose ps                 # db y backend "healthy"
+  docker compose ps                 # db y backend "healthy", frontend arriba
   curl -sS http://localhost:8000/health
   curl -sS http://localhost:8080/api/health   # proxy de Nginx
+  Abrir http://localhost:8080: login, tablero con filtros y formulario
+  (el primer usuario registrado queda como admin).
 
 Qué destacar:
   - El backend espera a la base por healthchecks (depends_on service_healthy).
@@ -90,7 +93,7 @@ Si 8000/8080 están ocupados:
 4. PIPELINE CI/CD — 2 minutos
 --------------------------------------------------------------------------------
 Mostrar la pestaña Actions del repositorio:
-  - Run 52429318203 (push a develop): 4 jobs en verde.
+  - Run 52683014933 (push a develop): 4 jobs en verde, 1 m 28 s.
   - Artifacts: reporte-pruebas (htmlcov), reporte-integracion, evidencia-despliegue.
   - Abrir el job de despliegue y señalar el paso "Verificar contenedores y /health".
 
@@ -101,8 +104,10 @@ develop y manual. Un fallo rompe el pipeline antes de integrar.
 --------------------------------------------------------------------------------
 5. EVIDENCIAS Y DOCUMENTO — 1 minuto
 --------------------------------------------------------------------------------
-  - docs/evidencias/README.md: mapa de figuras 11.1–11.5 y 8.1.
-  - docs/diagramas/: figuras 4.1 y 4.2 ya exportadas.
+  - docs/imagenes/: capturas del informe (figuras 6.1–6.3 y 7.1–7.5) y de las
+    pantallas del sistema (ui-01 a ui-03).
+  - docs/evidencias/README.md: mapa de las salidas de Docker y del pipeline.
+  - docs/diagramas/: figuras 2.1, 4.1 y 4.2 exportadas.
   - docs/informe/plantilla-informe.docx: portada, índice automático y secciones.
 
 --------------------------------------------------------------------------------
@@ -122,7 +127,8 @@ Tiempo total del ensayo, sin contar la explicación: 1m 40s (pruebas 6 s, stack
 | Docker no arranca | Mostrar docs/evidencias/docker-*.txt y el run del pipeline; explicar que la salida es real y reproducible |
 | Puertos ocupados | Usar BACKEND_PORT/FRONTEND_PORT (8001/8081) |
 | Sin red | Los .txt de evidencias y el informe local cubren la demo; el pipeline se explica con capturas |
-| Pregunta por el frontend | Declarar sin rodeos: contenedor y proxy operativos, pantallas pendientes; las pruebas de sistema y JMeter dependen de eso |
+| Pregunta por el frontend | Pantallas integradas y servidas por Nginx; quedan pendientes las pruebas de sistema, las negativas y JMeter |
+| Sin las capturas de terminal | Las figuras 6.1–6.3 y 7.1–7.5 están en docs/imagenes/ y se regeneran con tools/capturas_terminal.py |
 | Pregunta por SQLite en TEST | Las unitarias deben ser rápidas y no depender de datos; PostgreSQL se prueba en integración y en el pipeline |
 
 --------------------------------------------------------------------------------

@@ -1,0 +1,331 @@
+================================================================================
+INFORME TÉCNICO — SECCIONES DE ALEXANDER (4, 8 Y 11)
+Proyecto Integrador IncidentFlow (Grupo 6) — DevOps + V&V
+Autor: Alexander Rafael Villalva Dumancela (alexandervi1) · 28/12/2026
+Las figuras citadas están en docs/evidencias/ (salidas reales de terminal) y en
+GitHub Actions (enlaces de cada ejecución).
+================================================================================
+
+
+4. ARQUITECTURA
+--------------------------------------------------------------------------------
+IncidentFlow es una aplicación web de tres servicios que se ejecuta sobre Docker
+Compose: un frontend estático servido por Nginx, una API REST en FastAPI +
+Uvicorn y una base de datos PostgreSQL 16. Los tres se comunican por una red
+bridge privada y solo el frontend y la API publican puertos al host; la base de
+datos queda aislada en la red interna.
+
+4.1 Estilo arquitectónico y justificación
+
+Se adoptó un **monolito modular** con dos servicios de aplicación y una base de
+datos. Es la opción adecuada para un equipo de cuatro personas y diecisiete días:
+
+- Un solo despliegue del backend concentra RF01–RF10 y las seis reglas de
+  negocio, sin la sobrecarga de coordinar microservicios, colas ni descubrimiento
+  de servicios.
+- El código está separado por responsabilidades (dominio, servicios,
+  repositorio, rutas, configuración), de modo que un cambio futuro de módulo no
+  obliga a reescribir el resto.
+- Los contenedores permiten reproducir el entorno (RNF04) y aislar la base de
+  datos del host.
+- El frontend queda desacoplado del backend por HTTP: puede evolucionar sin
+  recompilar la API, y Nginx unifica el origen bajo `/api/*`, lo que evita CORS.
+
+4.2 Componentes y responsabilidades
+
+La Tabla 4.1 resume el rol de cada componente, su puerto y su healthcheck.
+
+Tabla 4.1. Componentes del stack: imagen, puerto, responsabilidad y healthcheck.
+
+| Servicio | Imagen / tecnología | Puerto | Responsabilidad | Healthcheck |
+|---|---|---|---|---|
+| frontend | `nginx:alpine` + HTML/CSS/JS | 8080:80 (host:contenedor) | Sirve los archivos estáticos y hace de proxy inverso `/api/*` → `http://backend:8000/` | No propio (depende de backend) |
+| backend | Python 3.12 + FastAPI + Uvicorn (`uvicorn app.main:app`) | 8000:8000 | API REST de RF01–RF10, reglas de negocio, JWT, `/health`, `/metrics` y logs estructurados | `python -c urlopen('/health')` cada 10 s |
+| db | `postgres:16-alpine` | 5432 (solo red interna) | Persistencia de usuarios, incidencias, historial y tokens revocados | `pg_isready` cada 5 s |
+| red | bridge `incidentflow-net` | — | Resolución por nombre de servicio (`backend`, `db`) | — |
+| volumen | `pgdata` | — | Datos de PostgreSQL fuera del ciclo de vida del contenedor | — |
+
+El `compose.yaml` declara `depends_on` con `condition: service_healthy`: el
+backend no arranca hasta que PostgreSQL acepta conexiones, y el frontend no
+arranca hasta que el backend está sano. Así se evita el error clásico de una API
+que inicia antes que su base de datos.
+
+Figura 4.1. Contenedores, red y volumen del stack: frontend detrás de Nginx,
+backend FastAPI y PostgreSQL en la red `incidentflow-net`, con `pgdata` como
+volumen persistente. Archivo: `docs/diagramas/figura-4-1-contenedores.png`
+(fuente Mermaid en el mismo directorio).
+
+4.3 Flujo de una petición
+
+```mermaid
+flowchart LR
+  U[Usuario / navegador] -->|":8080"| N[Nginx frontend]
+  N -->|"estáticos"| U
+  N -->|"/api/*  (proxy_pass recorta /api/)"| B[FastAPI backend :8000]
+  B -->|SQLAlchemy / psycopg2| D[(PostgreSQL 16 :5432)]
+  B -->|"GET /health"| H[Healthcheck de Compose]
+```
+
+Figura 4.2. Flujo de una petición: navegador → Nginx (`/api/*`) → FastAPI →
+PostgreSQL, con `GET /health` alimentando el healthcheck de Compose. Archivo:
+`docs/diagramas/figura-4-2-flujo-peticion.png` (fuente Mermaid en el mismo
+directorio).
+
+1. El navegador pide `http://localhost:8080/` y Nginx entrega el frontend.
+2. Las llamadas a `/api/...` las reenvía Nginx a `http://backend:8000/`; la barra
+   final de `proxy_pass` elimina el prefijo, por eso las rutas del backend no
+   llevan `/api` (contrato en `backend/README.md`).
+3. FastAPI valida el cuerpo (Pydantic rechaza campos desconocidos), aplica la
+   regla de negocio en el dominio y persiste con SQLAlchemy.
+4. `get_db` abre una sesión por solicitud y hace un único `commit` (o `rollback`)
+   antes de enviar la respuesta: una incidencia y su historial son atómicos.
+5. El middleware registra método, ruta, código y duración, y actualiza los
+   contadores de `/metrics`.
+
+4.4 Decisiones de diseño relevantes
+
+La Tabla 4.2 justifica cada decisión de diseño con su motivo y su consecuencia.
+
+Tabla 4.2. Decisiones de diseño: motivo y consecuencia.
+
+| Decisión | Motivo | Consecuencia |
+|---|---|---|
+| Rutas sin prefijo `/api` y proxy de Nginx | Un solo origen para el navegador; sin CORS | El contrato del backend y el proxy deben mantenerse sincronizados |
+| Configuración por variables de entorno (`APP_ENV`, `DATABASE_URL`/`DB_*`, `SECRET_KEY`) | Tres ambientes con el mismo código | PROD es estricto: no arranca con secretos de ejemplo ni sin PostgreSQL |
+| JWT firmado + tabla `tokens_revocados` | Logout real y sesión invalidable | La tabla debe purgarse periódicamente (pendiente) |
+| `GET /health` con 503 si la BD no responde | El orquestador y el pipeline detectan degradación | El healthcheck marcaría el backend `unhealthy` tras 5 intentos fallidos |
+| Volumen `pgdata` + base de datos no publicada | Persistencia y aislamiento | La administración se hace por `docker exec` o desde la red |
+| Healthchecks y `depends_on` con condición | Arranque ordenado y reproducible | El stack tarda unos segundos de más al iniciar |
+| SQLite en memoria solo en TEST | Pruebas rápidas y aisladas (RNF05) | Las pruebas de integración cubren PostgreSQL aparte |
+
+4.5 Estructura del repositorio
+
+```text
+backend/
+  app/            config.py, database.py, modelos, repositorio, servicios,
+                  rutas, schemas, dependencias, errores, main.py
+  Dockerfile      imagen python:3.12-slim, instala requirements.txt
+frontend/
+  Dockerfile      nginx:alpine + nginx.conf
+  nginx.conf      proxy /api/ y fallback SPA
+scripts/          setup.sh, run.sh (dev | prod | stop), test.sh
+tests/unit/       pruebas unitarias, POO y de API (SQLite en memoria)
+tests/integration/ pruebas CP-I01..CP-I06 contra PostgreSQL
+.github/workflows/ci-cd.yml  pipeline de 9 etapas
+docs/             guías, bitácoras, informe y evidencias
+```
+
+4.6 Limitaciones conocidas de la arquitectura
+
+- Un solo host: no hay balanceador ni réplicas; la disponibilidad depende de la
+  máquina donde corre Compose.
+- No hay migraciones de esquema: `Base.metadata.create_all` crea tablas nuevas
+  pero no altera las existentes; un cambio de modelo exige una herramienta como
+  Alembic.
+- `/metrics` guarda contadores en memoria: se reinician con el proceso y no se
+  agregarían entre varias réplicas.
+- El frontend aún no contiene la interfaz (ver §11.4); su contenedor sirve la
+  página por defecto de Nginx mientras se completa esa tarea.
+
+
+8. CI/CD
+--------------------------------------------------------------------------------
+El proyecto usa GitHub Actions como integración y entrega continua sobre un
+workflow único, `.github/workflows/ci-cd.yml`. En cada pull request se valida el
+código, las pruebas y los contenedores; en cada push a `develop` se añade el
+despliegue del ambiente de demostración y su verificación. El despliegue es
+**continuo hacia un entorno efímero del runner**, que es lo que el enunciado
+admite como "despliegue final controlado" para un proyecto sin infraestructura
+externa.
+
+8.1 Disparadores y control
+
+La Tabla 8.1 define cuándo corre el pipeline y qué controles aplica.
+
+Tabla 8.1. Disparadores del pipeline y sus controles.
+
+| Elemento | Configuración |
+|---|---|
+| Eventos | `push` a `develop`/`main`, `pull_request` hacia `develop`/`main`, `workflow_dispatch` manual |
+| Concurrencia | `ci-cd-${{ github.ref }}` con `cancel-in-progress: true` (un push nuevo cancela el anterior) |
+| Permisos | `contents: read` (mínimo necesario) |
+| Python | 3.12 con caché de `pip` sobre `backend/requirements*.txt` |
+| Retención de artifacts | 14 días |
+
+8.2 Etapas exigidas y cómo se implementan
+
+La Tabla 8.2 mapea las nueve etapas exigidas a su job y a su implementación.
+
+Tabla 8.2. Las nueve etapas del pipeline, su job y su implementación.
+
+| # | Etapa | Job | Implementación |
+|---|---|---|---|
+| 1 | Checkout | todos | `actions/checkout@v4` |
+| 2 | Instalar dependencias | `calidad`, `integracion` | `setup-python@v5` con caché + `pip install -r backend/requirements-dev.txt` |
+| 3 | Análisis estático | `calidad` | `ruff check --config backend/ruff.toml`, invocado por `scripts/test.sh` |
+| 4 | Pruebas unitarias e integración | `calidad`, `integracion` | `scripts/test.sh` (51 pruebas, cobertura ≥ 80 %) + `pytest tests/integration` contra el servicio `postgres:16-alpine` (6 pruebas) |
+| 5 | Construir la imagen | `contenedores` | `docker build --tag incidentflow-backend:ci backend` |
+| 6 | Validar Compose | `contenedores` | `docker compose config -q` con `.env.prod.example` |
+| 7 | Despliegue de demostración | `despliegue` | `./scripts/run.sh prod` (genera `.env` con secretos aleatorios, valida, construye y levanta db+backend+frontend) |
+| 8 | Verificar funcionamiento | `despliegue` | `docker compose ps` + `GET /health` con `curl -fsS`, guardado como `health.json` |
+| 9 | Reporte de ejecución | todos | `upload-artifact@v4`: `htmlcov/` (HTML, XML y JUnit), `reporte-integracion.xml` y `evidencia-despliegue` |
+
+Detalles que evitan fallos silenciosos:
+
+- El job `integracion` publica un `::notice` y se omite si `tests/integration`
+  aún no tiene pruebas; al existir, se ejecuta automáticamente.
+- El job `despliegue` solo corre en push a `develop` y en ejecución manual, para
+  no levantar el stack en cada PR.
+- En el despliegue, si algo falla se imprimen `docker compose logs --tail=200
+  backend db`; el `docker compose down -v` corre con `always()` para no dejar
+  contenedores ni volúmenes en el runner.
+- `scripts/test.sh` es el mismo que usa el equipo en local: el pipeline no tiene
+  una ruta de pruebas distinta a la del desarrollador.
+
+8.3 Evidencia de ejecuciones
+
+La Tabla 8.3 reúne las ejecuciones que respaldan esta sección.
+
+Tabla 8.3. Ejecuciones del pipeline registradas y su resultado.
+
+| Run | Disparador | Jobs | Resultado |
+|---|---|---|---|
+| 52415403014 | PR #15 (primer commit) | calidad, integración (omitida), contenedores | success |
+| 52415543082 | `workflow_dispatch` | los 4 jobs, incluido despliegue | success |
+| 52417687365 | PR #15 con pruebas de integración | integración ejecutó las 6 pruebas | success |
+| 52429318203 | push a `develop` (merge del PR #15) | los 4 jobs | success |
+
+Artifacts del run 52429318203: `reporte-pruebas` (77 918 bytes),
+`reporte-integracion` (542 bytes) y `evidencia-despliegue` (231 bytes).
+La evidencia `docs/evidencias/pipeline-52429318203.txt` resume jobs y artifacts;
+el detalle queda en
+<https://github.com/alexandervi1/incidentflow/actions/runs/52429318203>.
+
+8.4 Relación con los scripts y la calidad
+
+El pipeline reutiliza la automatización del proyecto: `scripts/test.sh` ejecuta
+ruff, pytest con `--cov-fail-under=80` y genera `htmlcov/`; `scripts/run.sh prod`
+crea el `.env`, valida el compose y espera `/health` hasta 60 s. El resultado es
+que la misma secuencia se reproduce en local y en el runner, y que un fallo de
+estilo, de pruebas o de configuración de Compose rompe el pipeline antes de
+desplegar.
+
+8.5 Limitaciones
+
+- No se publica en un servidor persistente: el "despliegue" vive lo que dura el
+  job y después se destruye; es una verificación de despliegue, no un hosting.
+- No hay gestión externa de secretos para PROD: los valores aleatorios se
+  generan en el runner y no se reutilizan entre ejecuciones.
+- Los actions usados (`checkout@v4`, `setup-python@v5`, `upload-artifact@v4`)
+  generan una anotación de deprecación de Node 20; funcionan con el runtime
+  forzado a Node 24 y conviene actualizarlos a su siguiente major.
+- Una sola versión de Python (3.12) y una sola base (PostgreSQL 16): no hay
+  matriz de compatibilidad.
+
+
+11. VERIFICACIÓN DEL DESPLIEGUE
+--------------------------------------------------------------------------------
+La verificación combina lo que hace el pipeline y una ejecución local del stack
+completo, para comprobar que el despliegue es reproducible en una máquina del
+equipo y no solo en el runner.
+
+11.1 Entorno de verificación
+
+La Tabla 11.1 describe el entorno donde se verificó el despliegue.
+
+Tabla 11.1. Entorno de verificación del despliegue.
+
+| Elemento | Valor |
+|---|---|
+| Host local | Windows 11, Git Bash |
+| Docker | 29.9.1 (build dfc520d) |
+| Docker Compose | v5.6.0 |
+| Imagen de BD | `postgres:16-alpine` (PostgreSQL 16.16) |
+| Imagen de backend | `incidentflow-backend` (Python 3.12, `uvicorn app.main:app`) |
+| Puertos usados | 8001/8081 en local (8000/8080 estaban ocupados por otro proyecto); 8000/8080 en el runner |
+| Secretos | `.env` generado con `DB_PASSWORD` y `SECRET_KEY` aleatorias, fuera del repositorio |
+
+11.2 Pruebas ejecutadas
+
+La Tabla 11.2 recoge cada prueba de despliegue, su comando y su resultado.
+
+Tabla 11.2. Pruebas de despliegue ejecutadas y su resultado.
+
+| # | Prueba | Comando / criterio | Resultado |
+|---|---|---|---|
+| 1 | Build de la imagen | `docker build -t incidentflow-backend:devops backend` | Imagen de 290 MB |
+| 2 | Validación de Compose | `docker compose config -q` | Sin errores; servicios `db`, `backend`, `frontend` |
+| 3 | Arranque del stack | `docker compose up -d --build` | Los 3 contenedores inician; `db` y `backend` quedan `healthy` |
+| 4 | Estado de contenedores | `docker compose ps` | `backend` healthy, `db` healthy, `frontend` up |
+| 5 | Salud de la API | `GET /health` | 200 `{"status":"ok","database":"ok","environment":"prod"}` |
+| 6 | Proxy frontend → backend | `GET :8081/api/health` | 200 con el mismo JSON (Nginx recorta `/api/`) |
+| 7 | Logs estructurados | `docker compose logs backend` | `event=startup env=prod debug=False`, `event=db_ready`, `event=request … status=200 duration_ms=2.4` |
+| 8 | Fallo controlado de la BD | `docker compose stop db` + `GET /health` | 503 `{"status":"degraded","database":"error"}` y log `event=health_degraded` |
+| 9 | Recuperación | `docker compose start db` + `GET /health` | 200 en menos de 1 s, sin reiniciar el backend |
+| 10 | Detención y persistencia | `docker compose down` + `docker volume ls` | Contenedores y red eliminados; volumen `incidentflow_pgdata` conservado |
+
+Tiempos observados: `up -d --build` completo en 13 s; `/health` respondió en
+1,4–2,4 ms con la BD sana. La caída se detecta cuando se agota el timeout de
+conexión: entre 4 y 9 s según la corrida (3 828 ms en la primera medición y
+8 930 ms en la segunda). La recuperación, al volver la base, fue automática e
+inmediata: menos de 1 s, sin reiniciar el backend.
+
+11.3 Relación con los requerimientos no funcionales
+
+La Tabla 11.3 relaciona los requerimientos no funcionales con la forma en que se
+verificaron.
+
+Tabla 11.3. Requerimientos no funcionales y su verificación en el despliegue.
+
+| RNF | Cómo se verificó |
+|---|---|
+| RNF01 Disponibilidad | `/health` responde 200/503 según la BD, el healthcheck de Compose está configurado para marcar el backend `unhealthy` tras 5 intentos y la recuperación fue automática al volver la base |
+| RNF04 Portabilidad | El mismo `compose.yaml` levanta el stack en el host del equipo y en el runner de GitHub Actions sin cambios de código |
+| RNF08 Monitoreo | Logs estructurados por solicitud y `/metrics` con contadores de solicitudes, errores y tiempo promedio; `docker compose logs` los expone |
+
+11.4 Hallazgos y acciones
+
+1. **Puertos ocupados en el host:** el primer `up` falló con `Bind for 0.0.0.0:8000
+   failed: port is already allocated` porque otro proyecto usaba 8000/8080. Se
+   resolvió con `BACKEND_PORT=8001 FRONTEND_PORT=8081`; Compose toma las
+   variables del entorno y no fue necesario editar archivos. Queda como
+   recomendación revisar los puertos antes de la demostración.
+2. **Frontend sin contenido al inicio:** mientras `frontend/` solo tenía el
+   `Dockerfile` y `nginx.conf`, la raíz `/` devolvía la página por defecto de
+   Nginx. Se resolvió al integrar las vistas (`index.html`, `app.js` y
+   `styles.css`); desde entonces `/` sirve la interfaz y el proxy `/api/` la
+   conecta con el backend. El healthcheck propio del frontend sigue pendiente.
+3. **Secretos:** con el `.env` de plantilla, PROD se niega a arrancar; el
+   despliegue usó secretos aleatorios generados por `run.sh prod`. Esto valida
+   la comprobación estricta de configuración.
+4. **Datos persistentes:** tras `docker compose down`, el volumen conserva la
+   base; un `down -v` deliberado sería el único que borra los datos de demo.
+
+11.5 Limitaciones de la verificación
+
+- Se probó un solo host; no hay prueba de reinicio del sistema ni de
+  recuperación ante caída de la máquina.
+- No se verifica HTTPS, dominio ni balanceo: el stack escucha en HTTP local.
+- El frontend no tiene healthcheck propio; su estado depende del backend.
+- No se probó restauración de respaldos de PostgreSQL.
+- La caída simulada fue de la base; no se simuló la caída del propio backend ni
+  del host.
+
+11.6 Evidencias
+
+La Tabla 11.4 enlaza cada evidencia con su figura o archivo.
+
+Tabla 11.4. Evidencias del despliegue y su figura correspondiente.
+
+| Figura | Archivo |
+|---|---|
+| 11.1 | `docs/evidencias/docker-01-entorno-y-build.txt` |
+| 11.2 | `docs/evidencias/docker-02-config-y-stack.txt` |
+| 11.3 | `docs/evidencias/docker-03-health-y-proxy.txt` |
+| 11.4 | `docs/evidencias/docker-04-logs-y-fallo.txt` |
+| 11.5 | `docs/evidencias/docker-05-down.txt` |
+| 8.1 | `docs/evidencias/pipeline-52429318203.txt` |
+
+================================================================================
+FIN
+================================================================================

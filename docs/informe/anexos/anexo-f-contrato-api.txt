@@ -1,0 +1,55 @@
+F.1 Convenciones
+
+La API se sirve con `uvicorn app.main:app` en `http://localhost:8000`; el
+frontend la consume bajo `http://localhost:8080/api/...` y Nginx recorta el
+prefijo, por eso las rutas internas no lo llevan. Salvo `/health`, `/metrics`,
+`/auth/registro` y `/auth/login`, todas exigen `Authorization: Bearer
+<access_token>`. Los errores devuelven `{"detail": "mensaje en español"}` y los
+cuerpos rechazan campos desconocidos con 422. El primer usuario registrado
+queda como `admin`; los siguientes, como `estandar`.
+
+F.2 Endpoints
+
+La Tabla F.1 lista los endpoints con su requerimiento, sus parámetros y sus
+códigos de respuesta.
+
+Tabla F.1. Endpoints de la API y sus respuestas.
+
+| Método | Ruta | RF | Cuerpo o parámetros | Respuestas |
+|---|---|---|---|---|
+| GET | `/health` | Monitoreo | — | 200 `status`/`database`; 503 `degraded` |
+| GET | `/metrics` | Monitoreo | — | 200 contadores y tiempo promedio |
+| POST | `/auth/registro` | RF01 | `{nombre, email, password}` | 201 / 409 correo repetido / 422 |
+| POST | `/auth/login` | RF02 | `{email, password}` | 200 token y usuario / 401 |
+| POST | `/auth/logout` | RF02 | — | 200; el token deja de servir |
+| GET | `/auth/me` | RF02 | — | 200 usuario actual |
+| GET | `/usuarios` | RF06 | — | 200 lista para el selector de responsable |
+| POST | `/incidencias` | RF03 | `{titulo, descripcion, prioridad, fecha_registro?}` | 201 / 422 |
+| GET | `/incidencias` | RF04, RF08 | `?prioridad=&estado=&responsable_id=&q=&limite=50&desplazamiento=0` | 200 lista paginada |
+| GET | `/incidencias/{id}` | RF04 | — | 200 / 404 |
+| PUT | `/incidencias/{id}` | RF05 | `{titulo?, descripcion?, prioridad?, fecha_resolucion?}` | 200 / 409 cerrada / 422 |
+| PATCH | `/incidencias/{id}/estado` | RF07 | `{estado}` | 200 / 422 |
+| PATCH | `/incidencias/{id}/asignar` | RF06 | `{responsable_id}` | 200 / 409 cerrada / 422 usuario inexistente |
+| DELETE | `/incidencias/{id}` | Regla 6 | — | 204 / 403 si no es admin / 404 |
+| GET | `/incidencias/{id}/historial` | RF09 | — | 200 cambios registrados |
+| GET | `/indicadores` | RF10 | — | 200 totales por estado y prioridad, % resueltas y tiempo promedio |
+
+F.3 Valores y reglas
+
+- `prioridad`: `baja`, `media`, `alta`, `critica` (también acepta `crítica`).
+- `estado`: `pendiente`, `en_proceso`, `resuelta`, `cerrada`; pasar de
+  `cerrada` a otro estado equivale a reabrir y queda en el historial.
+- Reglas de negocio y código HTTP: sin título 422, prioridad inválida 422,
+  incidencia cerrada 409, responsable no registrado 422, resolución anterior al
+  registro 422 y eliminación sin rol admin 403.
+- `PUT` no borra la fecha de resolución: se limpia al cambiar de estado (por
+  ejemplo, de `resuelta` a `en_proceso`), y enviar `null` explícito es 422.
+
+F.4 Fuente del contrato
+
+El contrato completo, con la tabla de ambientes, la estructura por
+responsabilidades y las notas de configuración estricta de PROD, está en
+`backend/README.md`. La especificación ejecutable la publica FastAPI en
+`http://localhost:8000/docs` mientras el servicio está arriba; las pruebas de
+API en `tests/unit/test_api.py` comprueban cada código de respuesta de esta
+tabla.

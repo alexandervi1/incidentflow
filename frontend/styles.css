@@ -1,0 +1,116 @@
+:root {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --danger: #dc2626;
+  --ok: #22c55e;
+  --border: #334155;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 24px;
+  background: #020617;
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar h1 { margin: 0; font-size: 1.2rem; }
+
+.container {
+  max-width: 1040px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.tabs, .filters, .actions, .row-between, .td-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.row-between { justify-content: space-between; margin-bottom: 14px; }
+.filters { margin-bottom: 14px; }
+
+form { display: grid; gap: 12px; max-width: 520px; }
+label { display: grid; gap: 6px; font-size: 0.92rem; }
+
+input, select, textarea, button {
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #0f172a;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+button {
+  background: var(--accent);
+  color: #020617;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+}
+
+button.secondary { background: #475569; color: var(--text); }
+button.danger { background: var(--danger); color: #fff; }
+.tabs button:not(.active) { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+
+.hint, .sub { color: var(--muted); font-size: 0.85rem; }
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.kpi {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  display: grid;
+  gap: 4px;
+}
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td {
+  text-align: left;
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.alert {
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+
+.alert.error { background: rgba(239, 68, 68, 0.2); border: 1px solid var(--danger); }
+.alert.ok { background: rgba(34, 197, 94, 0.2); border: 1px solid var(--ok); }
+.hidden { display: none !important; }

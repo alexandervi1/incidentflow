@@ -1,0 +1,17 @@
+Evidencia 11.5 — Detención del stack y persistencia de datos
+===========================================================
+$ docker compose down
+ Container incidentflow-backend Removing
+ Container incidentflow-backend Removed
+ Container incidentflow-db Stopping
+ Container incidentflow-db Stopped
+ Container incidentflow-db Removing
+ Container incidentflow-db Removed
+ Network incidentflow_incidentflow-net Removing
+ Network incidentflow_incidentflow-net Removed
+
+$ docker volume ls
+local     incidentflow_pgdata
+
+$ docker ps -a --format '{{.Names}} {{.Status}}' | grep incidentflow
+(sin salida: no quedan contenedores de IncidentFlow; los datos siguen en el volumen)

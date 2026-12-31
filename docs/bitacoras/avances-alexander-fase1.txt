@@ -1,0 +1,250 @@
+================================================================================
+BITÁCORA PERSONAL DE AVANCES — ALEXANDER — FASES 1 A 8
+Proyecto Integrador IncidentFlow (Grupo 6) — DevOps + V&V
+================================================================================
+
+--------------------------------------------------------------------------------
+1. DATOS GENERALES
+--------------------------------------------------------------------------------
+Integrante : alexandervi1 (Alexander Rafael Villalva Dumancela)
+Rol        : Líder Técnico / Arquitecto DevOps e Integración
+Fecha      : 17 de diciembre de 2026
+Rama       : docs/arquitectura-guias-y-bitacora
+Repositorio: https://github.com/alexandervi1/incidentflow
+Tablero    : IncidentFlow Kanban (GitHub Projects — público)
+PR #1      : cerrado y fusionado (main -> develop)
+             Commit de contenido en main: dee84a3
+             Merge en develop: 1457dbb
+             Rama temporal chore/sync-readme eliminada
+PR #2      : fusionado en develop (merge 5ce499d, commit c7d58c2)
+
+--------------------------------------------------------------------------------
+2. QUÉ SE REALIZÓ EN FASE 1
+--------------------------------------------------------------------------------
+[X] Repositorio público creado: https://github.com/alexandervi1/incidentflow
+[X] Colaboradores invitados con permisos diferenciados:
+    alexandervi1 (Admin), Thedondayo / Andrea3691 / karinaemc (Write)
+[X] Ramas main y develop protegidas con el Ruleset "proteccion-ramas":
+    - Bloquea borrado de ramas y force pushes
+    - Exige Pull Request para integrar cambios
+[X] Estructura base de carpetas subida:
+    /backend, /frontend, /scripts, /tests, /.github/workflows, /docs/diagramas
+[X] Archivos base creados: .gitignore, .env.example, README.md,
+    docs/minutas_kanban.md
+[X] 5 etiquetas creadas: backend, frontend, devops, qa-vyv, docs
+[X] Tablero "IncidentFlow Kanban" (GitHub Projects, público) con 5 columnas
+    exactas: BACKLOG | EN PROGRESO | EN REVISION / PRUEBAS | BLOQUEADO | HECHO
+[X] Sincronización de ramas completada mediante PR #1 (main -> develop):
+    - Fusionado con éxito (commit dee84a3, merge 1457dbb)
+    - Rama temporal chore/sync-readme eliminada
+    - develop local sincronizado por fast-forward
+[X] Stack definitivo acordado con Kevin: FastAPI + PostgreSQL
+    - Frontend: Nginx (nginx:alpine) + HTML/CSS/JS, puerto 8080:80
+    - Backend: Python + FastAPI + Uvicorn, puerto 8000:8000
+    - Base de datos: PostgreSQL 16 (postgres:16-alpine), puerto interno 5432
+[X] Ordenamiento de la documentación personal/equipo y actualización de
+    README.md con diagrama de arquitectura en Mermaid.js:
+    - docs/bitacoras/avances-alexander-fase1.txt
+    - docs/guias/guia-git-pr-e-ia.txt
+    - docs/guias/ con los planes de trabajo y guía Kanban del equipo
+    (fusionado en develop mediante PR #2, merge 5ce499d, commit c7d58c2)
+
+--------------------------------------------------------------------------------
+3. QUÉ FALTA EN FASE 1 Y FASE 2
+--------------------------------------------------------------------------------
+[X] Fusionar el Pull Request de esta rama (docs/arquitectura-guias-y-bitacora)
+    hacia develop tras revisión del equipo (PR #2, merge 5ce499d, commit c7d58c2)
+[X] Diagramas exportados a PNG en docs/diagramas/ (figura 4.1 y 4.2, con su
+    fuente .mmd en el mismo directorio)
+[X] Contrato de GET /health acordado con Kevin: 200 "ok" y 503 "degraded" según
+    la conexión con la base de datos
+[X] Entrypoint de Uvicorn confirmado: uvicorn app.main:app, puerto interno 8000
+[X] backend/Dockerfile creado (python:3.12-slim, requirements y uvicorn)
+[X] frontend/Dockerfile + frontend/nginx.conf con proxy /api/* y fallback SPA
+[X] compose.yaml con frontend (8080:80), backend (8000:8000), db (PostgreSQL 16,
+    puerto interno 5432), red incidentflow-net, volumen pgdata y healthchecks
+
+--------------------------------------------------------------------------------
+4. RESUMEN DE SIGUIENTES FASES (PLAN DE ALEXANDER)
+--------------------------------------------------------------------------------
+Fase 2 (Días 4-7) — Contenerización con Docker:
+  Dockerfiles de backend y frontend, compose.yaml, red incidentflow-net,
+  volumen pgdata y evidencias de comandos Docker (build, images, compose
+  config, up -d, ps, logs, down).
+
+Fase 3 (Días 8-11) — Pipeline CI/CD en GitHub Actions:
+  Workflow .github/workflows/ci-cd.yml con las 9 etapas mínimas (checkout,
+  dependencias, análisis estático, pruebas, build de imagen, validación de
+  Compose, despliegue demo, verificación /health y artifact de reporte).
+
+Fase 4 (Días 12-13) — Monitoreo y recuperación ante fallos:
+  Verificación de GET /health, logs estructurados/docker logs y simulacro de
+  fallo controlado con documentación de detección y recuperación.
+
+Fase 5 (Días 12-14) — Pruebas de integración (V&V):
+  Al menos 5 pruebas de integración automatizadas y justificación de la
+  estrategia en el informe técnico.
+
+Fase 6 (Días 15-17) — Informe técnico y defensa:
+  Secciones 4, 8 y 11 del informe, README.md final con instrucciones y
+  preparación de la demostración en vivo.
+
+Entrega: domingo 3 de enero de 2027, 23:59.
+
+--------------------------------------------------------------------------------
+5. CÓMO SE HIZO
+--------------------------------------------------------------------------------
+Flujo Git aplicado para esta tarea (comandos verificados):
+
+  git status
+  git checkout develop
+  git pull origin develop
+  git checkout -b docs/arquitectura-guias-y-bitacora
+  mkdir -p docs/bitacoras docs/guias
+  # creación/edición de README.md, docs/bitacoras/... y docs/guias/...
+  git status
+  git diff --stat
+  # commit c7d58c2 subido con correo noreply; fusionado en PR #2 (merge 5ce499d)
+  # luego: rama temporal docs/arquitectura-guias-y-bitacora eliminada local y remotamente
+
+Sincronización del PR #1 (verificada):
+  - PR #1: main -> develop
+  - Commit de contenido en main: dee84a3
+  - Merge resultante en develop: 1457dbb
+  - Rama temporal chore/sync-readme eliminada
+  - develop local actualizado por fast-forward tras el merge
+
+Verificación de seguridad:
+  - No se editó main ni develop directamente.
+  - No se incluyeron archivos .env reales, credenciales ni secretos.
+  - No se modificaron backend/, frontend/, scripts/, tests/ ni .github/.
+  - No se incluyeron códigos estudiantiles ni notas académicas personales.
+
+--------------------------------------------------------------------------------
+6. USO DE IA
+--------------------------------------------------------------------------------
+Se utilizó apoyo de un asistente de IA para:
+  - Revisar capturas y estado del repositorio.
+  - Estructurar la documentación y el diagrama de arquitectura.
+  - Validar los pasos y comandos de Git Flow.
+
+Alexander verificó cada comando, diff y Pull Request antes de fusionar.
+La IA no ejecutó commits ni push sin aprobación; la revisión y decisión final
+de integración fueron humanas.
+
+En la fase 6 el apoyo se extendió a redactar borradores de secciones y a
+revisar el PR de backend de Kevin. Los borradores llevan dueño explícito y
+quedan a validación de esa persona antes de firmarse.
+
+--------------------------------------------------------------------------------
+7. CIERRE DE FASES 2 A 6 (28/12/2026)
+--------------------------------------------------------------------------------
+[X] Fase 2 — Contenerización: Dockerfiles, nginx.conf, compose.yaml con red,
+    volumen y healthchecks; build, up, ps, logs y down verificados.
+[X] Fase 3 — Pipeline: .github/workflows/ci-cd.yml con las 9 etapas; runs
+    52415543082 (manual), 52417687365 (PR con integración) y 52429318203
+    (develop) en verde, con artifacts de pruebas, integración y despliegue.
+[X] Fase 4 — Monitoreo y fallo controlado: /health 200/503, logs estructurados
+    y simulacro: detener la base devuelve 503 "degraded" y al reiniciarla la API
+    responde 200 en 2 s sin reiniciar el backend.
+[X] Fase 5 — Integración: tests/integration con CP-I01..CP-I06 contra
+    PostgreSQL 16, ejecutadas por el job "integracion" del pipeline.
+[X] Fase 6 — Informe: secciones 4, 8 y 11 en
+    docs/informe/secciones-alexander-4-8-11.txt; esqueleto y control de
+    extensión en informe-consolidado.txt; plantilla .docx con portada, resumen,
+    índice automático y numeración i-ii / 1..N.
+[X] Evidencias: docs/evidencias/docker-01..05 y pipeline-52429318203.txt;
+    figuras 4.1 y 4.2 exportadas a docs/diagramas/.
+[X] README final: estado del proyecto, estructura actualizada, comandos reales
+    y enlace a las ejecuciones del pipeline.
+[X] Revisión del PR #14 de Kevin: se verificaron sus afirmaciones (PROD
+    estricto, fecha futura, PUT con null, atomicidad, indicadores solo
+    resueltas), se aplicaron correcciones y se mergeó a develop (250a244).
+[X] PR develop -> main abierto como #22 (40 commits, 75 archivos) y en verde;
+    se mergea cuando entren las pruebas de sistema y el material de QA.
+[ ] Ensayo de la demostración con docs/guias/demostracion-defensa.txt.
+
+--------------------------------------------------------------------------------
+8. FASE 7 — ARMADO DEL INFORME (29/12/2026)
+--------------------------------------------------------------------------------
+[X] Integración de las ramas pendientes: PR #19 (secciones de Andrea),
+    PR #20 (portada y plantilla .docx) y PR #21 (README final, diagramas y guía
+    de demostración), con rebase sobre develop y conflictos del esqueleto
+    resueltos. Merges: 8644ec9, 23ee671, 1aec64b.
+[X] El generador deja de ser un esqueleto y compone el informe completo desde
+    docs/informe/secciones-*.txt y docs/informe/anexos/: títulos, subtítulos,
+    tablas Markdown a tablas de Word, bloques de código, pies de figura con su
+    PNG y bibliografía.
+[X] Medición final en Word: 23 páginas, 8 855 palabras, cuerpo de 16 páginas y
+    4 figuras insertadas (2.1, 4.1, 4.2 y 5.1).
+[X] Simulación con §9 (576 palabras) y §12 (432): cuerpo de 17 páginas y 24
+    físicas, dentro del límite de 20 páginas de cuerpo.
+[X] Numeración editorial de tablas: 22 tablas del cuerpo con título "Tabla N.M"
+    y cita en el texto, más "Tabla D.1" y "Tabla F.1" en los anexos; el
+    generador aplica el estilo y el tipo de letra de los títulos de tabla.
+[X] Integración del frontend: PR #29 (vistas), #31 (KPIs, escape de nombres en
+    el selector de responsable, Dockerfile y contraste) y #30 (ajustes de §13.3
+    y §14.2). Probado con el stack real: registro, login, alta, estado,
+    asignación y filtros.
+[X] Capturas 6.1–6.3 y 7.1–7.5 con tools/capturas_terminal.py desde la salida
+    real de los scripts, y capturas del run 52683014933 en GitHub Actions.
+    Figuras a 11,5 cm: cuerpo en 17 páginas y documento en 24.
+[X] Anexos D y F redactados; esqueleto consolidado con la medición real y los
+    bloqueos al día; única figura sin imagen: 5.2.
+[X] Ensayo de la demo en Windows 11 + Git Bash: setup 5 s, test.sh 6 s (51
+    pruebas, 98,53 %), stack prod en 18 s, 503 tras 3,8 s y recuperación en
+    menos de 1 s. Tiempos anotados en la guía de demostración.
+[X] Portabilidad de scripts: setup.sh detecta python3/python/py y los tres
+    scripts usan el intérprete de .venv por ruta POSIX (en Windows, activate
+    dejaba "C:\..." en PATH y pytest no se encontraba). PR #26, merge 9221aec.
+[X] Portada completa: docente, ESPOCH, Facultad de Informática y Electrónica,
+    carrera de Software y fecha de entrega, sin marcadores pendientes.
+[X] Defectos de formato detectados al revisar el PDF y corregidos en el
+    generador: columnas de tabla de 1 cm que partían palabras, celdas cortadas
+    por un "|" dentro de `código`, bloques de texto justificados, figura
+    separada de su pie, cabecera de tabla repetida sin filas y márgenes
+    distintos en preliminares.
+[X] Anexo G (guía de despliegue reproducible), Anexo D (índice de evidencias)
+    y Anexo F (contrato de la API) redactados en docs/informe/anexos/.
+[X] Figura 2.1 exportada a docs/diagramas/ con su fuente Mermaid; ya no queda
+    ninguna cita de figura sin pie (se eliminó la referencia a una Figura 8.1
+    inexistente en §8.3).
+[X] PR #23 mergeado (1d9b75e); pipeline en verde en el PR y en el push a
+    develop.
+[ ] Capturas 5.2, 6.1–7.3, 8.1 y 10.1: pendientes de Andrea y Kevin; al llegar
+    se guardan en docs/imagenes/ y se regenera el informe.
+[ ] §9 y §12, plan de pruebas, matriz, defectos y JMeter: pendientes de Karina.
+
+--------------------------------------------------------------------------------
+9. FASE 8 — RECEPCIÓN, CAPTURAS Y CIERRE (30-31/12/2026)
+--------------------------------------------------------------------------------
+[X] Checklist de capturas en docs/imagenes/README.md y búsqueda automática de
+    figuras por nombre (figura-<sección>-<número>-*.png) en el generador.
+    PR #32, merge 78f7d71.
+[X] Capturas de terminal y del pipeline: figura-6-1..6-3, 7-1..7-5 y la del
+    run 52683014933, generadas con tools/capturas_terminal.py a partir de la
+    salida real de los scripts. PR #33, merge 5046198.
+[X] Esqueleto y §11 al día (frontend resuelto, capturas tomadas, bloqueos
+    reducidos); guía de defensa con el run actual y el mapa de evidencias.
+    PR #34 y #35, merges ab01725 y d8b2ab6.
+[X] Revisión del PR #28 de Karina: se verificaron RF/RNF, /metrics, /health,
+    prioridades con tilde y mayúsculas, 403 de borrado, 422 de fecha y null;
+    CP-N04 quedó confirmado contra la API (limite=200 -> 200, limite=201 ->
+    422) y el plan pasó a reflejar el frontend ya integrado. Merge 06e35d1.
+[X] Generador: las secciones sin fuente y los anexos inexistentes ya no se
+    imprimen; el PDF no contiene notas de armado ni "[Texto de la sección]".
+    Los anexos A y B se citan como documentos separados en docs/pruebas/.
+[X] Verificación general del 31/12: ruff limpio; 51 pruebas con 98,53 %;
+    6 de integración en 2,93 s; stack prod con db y backend healthy,
+    frontend en 200 y proxy /api en 200; interfaz con 3 incidencias,
+    33,33 % resueltas y 0 errores de JavaScript; 503 a los 8,93 s de detener
+    la base y recuperación en 0,12 s.
+[X] Informe medido: 24 páginas, cuerpo de 17, 12 figuras insertadas, 24 tablas
+    con título y cita, índice automático actualizado, sin marcadores internos.
+[ ] §9 y §12 (texto), Anexo C (defectos) y Anexo E (JMeter): pendientes de
+    Karina; el plan y la matriz ya están en develop.
+[ ] Captura 5.2 del tablero: pendiente de Andrea.
+
+================================================================================
+FIN DE LA BITÁCORA — FASES 1 A 8 (actualizada el 31/12/2026)
+================================================================================

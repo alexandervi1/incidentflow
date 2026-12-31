@@ -1,0 +1,40 @@
+BITÁCORA DE USO DE IA — INCIDENTFLOW (GRUPO 6)
+Fecha: 29/12/2026
+Responsable de revisión: Karina Elizabeth Moreno Cadena
+Herramienta: ChatGPT
+Actividad: Plan de Pruebas y plantilla de matriz de casos de prueba.
+
+Solicitud:
+Se solicitó apoyo para realizar el Plan de Pruebas y la plantilla de la
+matriz de casos asignados a Karina, tomando como base develop.
+
+Documentación consultada por la IA:
+- docs/guias/plan-de-trabajo---karina-moreno-solo-v-v.txt
+- docs/informe/informe-consolidado.txt
+- docs/informe/secciones-kevin-3-6-7-10.txt
+- docs/informe/anexos/anexo-f-contrato-api.txt
+
+Aporte de la IA:
+- Preparó el borrador del Plan de Pruebas con los nueve apartados exigidos.
+- Propuso una matriz de 33 casos con nueve campos, conservando los IDs
+  documentados de unitarias, integración y POO.
+- Elaboró los casos de sistema y negativas/límite a partir del contrato.
+- Identificó criterios de aceptación, herramientas, riesgos, responsables
+  y el flujo de registro de defectos, sin inventar resultados de ejecución.
+
+Validación y límites:
+- No se ejecutó el sistema, pytest ni JMeter en esta consulta.
+- No se modificó el repositorio remoto ni se creó un PR.
+- Los resultados previos reportados por Kevin se reconocen como antecedente;
+  la matriz quedó sin resultados propios hasta revisar evidencia.
+- CP-N04 requiere confirmar la respuesta exacta para limite=201.
+- Karina debe revisar y aprobar ambos documentos, contrastarlos con el
+  código y las evidencias, y registrar los ajustes y pruebas realmente
+  efectuados antes de hacer commit en su rama personal.
+
+Archivos preparados:
+- docs/pruebas/plan-de-pruebas.md
+- docs/pruebas/matriz-casos-de-prueba.md
+- docs/bitacoras/bitacora-karina-2026-12-29.txt
+
+Revisión humana: pendiente de Karina.

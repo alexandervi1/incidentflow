@@ -1,0 +1,47 @@
+D.1 Cómo leer este anexo
+
+Las evidencias del proyecto son de dos tipos. Los archivos `.txt` de
+`docs/evidencias/` guardan salidas literales de terminal, reproducibles y
+verificables byte a byte; no se imprimen en el cuerpo, donde va la figura, pero
+quedan aquí como respaldo. Las imágenes de `docs/imagenes/` y
+`docs/diagramas/` son las capturas y diagramas que sí aparecen en el documento.
+
+D.2 Tabla de evidencias
+
+La Tabla D.1 reúne las evidencias del proyecto, su archivo y la sección donde se
+citan.
+
+Tabla D.1. Evidencias del proyecto, archivo y sección donde se citan.
+
+| # | Evidencia | Archivo | Qué demuestra | Dónde se cita |
+|---|---|---|---|---|
+| D-01 | Diagrama de contenedores | `docs/diagramas/figura-4-1-contenedores.png` y `.mmd` | Tres servicios, red `incidentflow-net` y volumen `pgdata` | §4.2, figura 4.1 |
+| D-02 | Flujo de una petición | `docs/diagramas/figura-4-2-flujo-peticion.png` y `.mmd` | Nginx recorta `/api/`, FastAPI persiste y `/health` alimenta el healthcheck | §4.3, figura 4.2 |
+| D-03 | Proceso manual anterior | `docs/diagramas/figura-2-1-flujo-actual.png` y `.mmd` | Registro disperso y pérdida de trazabilidad | §2.1, figura 2.1 |
+| D-04 | Tablero Kanban inicial | `docs/imagenes/captura-1-kanban-inicial.jpeg` | Columnas y tarjetas #5–#11 al inicio | §5.2, figura 5.1 |
+| D-05 | Entorno y build | `docs/evidencias/docker-01-entorno-y-build.txt` | Versiones de Docker/Compose y construcción de las imágenes | §11.1 |
+| D-06 | Configuración y stack | `docs/evidencias/docker-02-config-y-stack.txt` | `compose config` válido y los tres contenedores arriba | §11.2 |
+| D-07 | Salud y proxy | `docs/evidencias/docker-03-health-y-proxy.txt` | `/health` 200, estado de Compose y proxy `/api/*` | §11.3 |
+| D-08 | Fallo y recuperación | `docs/evidencias/docker-04-logs-y-fallo.txt` | 503 al detener la base y 200 tras reiniciarla, sin reiniciar el backend | §11.4 |
+| D-09 | Detención y volumen | `docs/evidencias/docker-05-down.txt` | `down` conserva los datos y los servicios quedan detenidos | §11.5 |
+| D-10 | Pipeline en verde | `docs/evidencias/pipeline-52429318203.txt` | Jobs, pasos y artifacts del run 52429318203 | §7.4–7.5, §8.3 |
+| D-11 | Ejecuciones del pipeline | GitHub Actions: runs 52415403014, 52415543082, 52417687365, 52429318203 | El pipeline corre en PR y en `push` a `develop` | §8.3 |
+| D-12 | Pruebas automatizadas | `tests/unit/` y `tests/integration/` con `./scripts/test.sh` | 51 pruebas unitarias/POO/API y 6 de integración | §10.1–10.4 |
+| D-13 | Cobertura | `htmlcov/` generado por `./scripts/test.sh` y captura en `docs/imagenes/cobertura-10-1.png` | 98,53 % de líneas sobre una meta de 80 % (el reporte redondea a 99 %) | §10.5 |
+| D-14 | Pantalla de acceso | `docs/imagenes/ui-01-login.png` | Login y registro en la misma vista, con el aviso del primer usuario admin | §5.2, defensa |
+| D-15 | Tablero de incidencias | `docs/imagenes/ui-02-listado.png` | KPIs, filtros, listado con estado y responsable editables, y acciones por fila | §5.2, defensa |
+| D-16 | Formulario de incidencia | `docs/imagenes/ui-03-formulario.png` | Alta y edición con los campos y la prioridad del contrato | §5.2, defensa |
+| D-17 | Frontend servido por Nginx | Capturas D-14 a D-16 sobre `http://localhost:8080` | Pantallas reales con el proxy `/api/*`, sin abrir el backend directamente | §4.3, §11.3 |
+| D-18 | Salidas de terminal | `docs/imagenes/figura-6-1` a `figura-7-3` (PNG) y `tools/capturas_terminal.py` | Ejecución real de `setup.sh`, `test.sh`, `run.sh dev`, `run.sh prod` y `run.sh stop`, compuesta desde la transcripción | §6.1–6.3, §7.1–7.3 |
+| D-19 | Run 52683014933 | `docs/imagenes/figura-7-4-pipeline.png` y `figura-7-5-artifacts.png` | Cuatro jobs en verde, 1 m 28 s y los tres artifacts del run | §7.4–7.5 |
+
+D.3 Evidencias pendientes de captura
+
+Solo queda una figura sin imagen: la 5.2 (tablero al cierre), que depende del
+estado del tablero del equipo. Las figuras 6.1–6.3 y 7.1–7.5 ya están
+generadas a partir de ejecuciones reales y del run 52683014933. Los gráficos de
+JMeter (§10.3) siguen pendientes del plan de pruebas.
+
+La cobertura está capturada en `cobertura-10-1.png`, pero su reporte redondea a
+99 % mientras el texto de §10.5 cita 98,53 % con dos decimales: si se inserta
+como figura, el pie debe explicar el redondeo.

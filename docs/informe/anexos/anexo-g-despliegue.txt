@@ -1,0 +1,96 @@
+G.1 Requisitos
+
+- Docker Desktop con Compose v2 (`docker compose version` responde 2.24 o superior).
+- Cuatro gigabytes de espacio libre para imágenes y volumen de datos.
+- Puertos 8080 (frontend) y 8000 (backend) libres, o los que se definan en el `.env`.
+- Para ejecutar las pruebas localmente: Python 3.12 y `pip` (el script `setup.sh`
+  crea el entorno virtual).
+
+G.2 Preparación del entorno
+
+```text
+git clone https://github.com/alexandervi1/incidentflow.git
+cd incidentflow
+docker compose config -q        # valida el archivo antes de construir
+```
+
+El archivo `.env` no se versiona: contiene la contraseña de PostgreSQL y la clave
+JWT. En la primera ejecución, `run.sh prod` lo crea a partir de
+`.env.prod.example` con `DB_PASSWORD` y `SECRET_KEY` aleatorias. Si el `.env`
+conserva los valores de ejemplo, el script se detiene con un mensaje explícito y
+la API tampoco arranca: es la validación de configuración estricta de PROD.
+
+G.3 Despliegue del stack
+
+```text
+./scripts/run.sh prod
+```
+
+El script valida Compose, construye las tres imágenes (`db`, `backend`,
+`frontend`), levanta los servicios y espera hasta 60 segundos a que
+`http://localhost:8000/health` responda. Al terminar muestra el estado de los
+contenedores y las URL del frontend y de Swagger.
+
+G.4 Verificación posterior al despliegue
+
+```text
+docker compose ps                       # db y backend en healthy; frontend activo
+curl -i http://localhost:8000/health    # 200 si la API y la base responden
+curl -i http://localhost:8080/          # página del frontend
+```
+
+`/health` devuelve 503 cuando la base de datos no responde, de modo que el
+healthcheck de Compose y el pipeline detectan la degradación sin intervención
+manual. Cualquier ruta protegida bajo `http://localhost:8080/api/` sin token
+responde 401: el proxy de Nginx conserva el contrato del backend.
+
+G.5 Puertos ocupados
+
+Los puertos del host se toman de `BACKEND_PORT` y `FRONTEND_PORT` en el `.env`
+(valores por omisión 8000 y 8080). Si otro servicio ocupa el 8000, basta con
+definir `BACKEND_PORT=8001 FRONTEND_PORT=8081` antes de ejecutar `run.sh prod`;
+el proxy interno de Nginx no cambia porque usa el nombre del servicio `backend`.
+
+G.6 Prueba de fallo y recuperación
+
+```text
+docker compose stop db
+curl -o /dev/null -w "%{http_code}" http://localhost:8000/health   # 503 al agotarse el timeout (4-9 s)
+docker compose start db
+curl -o /dev/null -w "%{http_code}" http://localhost:8000/health   # 200 en menos de 1 s
+```
+
+El backend no se reinicia: la sesión de base de datos se recupera y el
+healthcheck vuelve a verde. La salida completa de esta prueba está en
+`docs/evidencias/docker-04-logs-y-fallo.txt`.
+
+G.7 Pruebas automatizadas
+
+```text
+./scripts/setup.sh
+./scripts/test.sh        # 51 pruebas unitarias, POO y de API + cobertura
+```
+
+Las seis pruebas de integración necesitan un PostgreSQL real y se ejecutan
+aparte, sin tocar el stack de demostración:
+
+```text
+docker run -d --name incidentflow-it-db -e POSTGRES_DB=incidentflow_test \
+  -e POSTGRES_USER=incidentflow_test -e POSTGRES_PASSWORD=incidentflow_test \
+  -p 5432:5432 postgres:16-alpine
+APP_ENV=test DATABASE_URL=postgresql://incidentflow_test:incidentflow_test@localhost:5432/incidentflow_test \
+  SECRET_KEY=clave-de-integracion-local-0123456789abcdef pytest tests/integration -q
+docker rm -f incidentflow-it-db
+```
+
+G.8 Detención y limpieza
+
+```text
+./scripts/run.sh stop      # detiene el stack; los datos siguen en el volumen
+docker compose down -v     # además borra el volumen pgdata y los datos
+```
+
+`run.sh stop` conserva el volumen `pgdata`, por eso un despliegue posterior
+recupera las incidencias registradas. Solo `down -v` elimina los datos, y en ese
+caso el siguiente arranque crea el esquema vacío; el primer usuario que se
+registre recibe el rol de administrador.

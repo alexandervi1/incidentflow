@@ -1,0 +1,292 @@
+================================================================================
+INFORME TÉCNICO INCIDENTFLOW — ESQUELETO CONSOLIDADO DE ARMADO
+Proyecto Integrador · Grupo 6 · Entrega: 03/01/2027
+Este archivo NO es el informe: es la estructura, el control de extensión y el
+estado real de cada sección. El informe final se arma copiando de las fuentes
+que aquí se indican.
+Última medición: 30/12/2026 · develop = 5046198 · documento: 24 páginas, cuerpo de 17
+================================================================================
+
+
+PARTE A — CONTROL DE ARMADO
+--------------------------------------------------------------------------------
+
+A.1 Cómo se arma el documento
+
+1. El documento no se pega a mano: `python docs/informe/plantilla/generar_plantilla.py`
+   compone `plantilla-informe.docx` desde los `secciones-*.txt`, los anexos de
+   `docs/informe/anexos/` y las figuras de `docs/imagenes/` y `docs/diagramas/`.
+   El detalle de formato está en `portada-y-plantilla.txt`.
+2. Para cambiar texto se edita el `.txt` de la sección y se vuelve a generar. No
+   renumerar secciones: la numeración del plan (1–14) es la que revisa el
+   docente.
+3. Una figura se inserta dejando el archivo como `figura-<sección>-<número>-*.png`
+   en `docs/imagenes/`; el pie ya está escrito en el texto. Si no existe, el
+   documento muestra una nota gris de captura pendiente.
+4. Las matrices y planes largos NO van en el cuerpo: van a los anexos (A.6), así
+   el cuerpo se mantiene dentro de 20 páginas.
+5. Aplicar las reglas editoriales A.4 y pasar el control de A.5 antes del PR
+   `develop → main`.
+6. Exportar con `docs/informe/plantilla/exportar_pdf.ps1`, que actualiza el
+   índice y los campos antes de generar el PDF.
+
+A.2 Estado por sección
+
+| # | Sección | Responsable | Fuente / estado | Palabras | Págs. objetivo |
+|---|---------|-------------|-----------------|----------|----------------|
+| — | Portada, resumen, índice | Alexander | LISTO — `portada-y-plantilla.txt` y `plantilla-informe.docx` | — | 2 (i–ii) |
+| 1 | Introducción | Andrea | LISTO — `secciones-andrea-1-2-5-13-14.txt` | 521 | 1,1 |
+| 2 | Descripción del problema | Andrea | LISTO — `secciones-andrea-1-2-5-13-14.txt` | 516 | 1,1 |
+| 3 | Requerimientos | Kevin | LISTO — `secciones-kevin-3-6-7-10.txt` | 638 | 1,3 |
+| 4 | Arquitectura | Alexander | LISTO — `secciones-alexander-4-8-11.txt` | 981 | 2,1 |
+| 5 | Metodología de desarrollo | Andrea | LISTO — `secciones-andrea-1-2-5-13-14.txt` | 704 | 1,5 |
+| 6 | Infraestructura y ambientes | Kevin | LISTO — `secciones-kevin-3-6-7-10.txt` | 576 | 1,2 |
+| 7 | Automatización | Kevin | LISTO — `secciones-kevin-3-6-7-10.txt` | 593 | 1,3 |
+| 8 | CI/CD | Alexander | LISTO — `secciones-alexander-4-8-11.txt` | 764 | 1,6 |
+| 9 | Estrategia de V&V | Karina | PENDIENTE — insumos listos: plan (`docs/pruebas/plan-de-pruebas.md`) y matriz (Anexo B); falta el texto de la sección | 0 | 1,2 |
+| 10 | Resultados de pruebas | Kevin + Karina | PARCIAL — cuerpo en `secciones-kevin…`; matriz y JMeter pendientes | 974 | 2,1 |
+| 11 | Verificación del despliegue | Alexander | LISTO — `secciones-alexander-4-8-11.txt` | 845 | 1,8 |
+| 12 | Problemas encontrados | Karina | PENDIENTE | 0 | 0,9 |
+| 13 | Conclusiones | Andrea | LISTO — `secciones-andrea-1-2-5-13-14.txt` | 361 | 0,8 |
+| 14 | Recomendaciones | Andrea | LISTO — `secciones-andrea-1-2-5-13-14.txt` | 225 | 0,5 |
+| — | Bibliografía y anexos | Alexander | Bibliografía y anexos A, B, D, F y G LISTOS; C y E pendientes de Karina | — | aparte |
+
+Totales: 12 secciones escritas con 7 698 palabras. Medido en Word con el
+generador (`plantilla-informe.docx`): el cuerpo ocupa 17 páginas y el documento
+completo 24, ya con las ocho figuras de ambientes, scripts y pipeline. Con §9
+(576 palabras) y §12 (432) el cuerpo queda en 18 páginas y el documento en 25
+físicas (portada, preliminares, bibliografía y anexos incluidos). La columna
+"Págs. objetivo" es orientativa: el control real es la medición en Word y el
+máximo de 20 páginas de cuerpo.
+
+A.3 Presupuesto de extensión
+
+| Bloque | Palabras | Páginas |
+|---|---|---|
+| Ya escritas (§1–§8, §10, §11, §13, §14) | 7 698 | 17 (medido) |
+| §9 Estrategia de V&V | 576 | ~1,2 |
+| §12 Problemas encontrados | 432 | ~0,9 |
+| **Cuerpo total** | **8 706** | **18** |
+| Portada + resumen + índice (i–ii) | — | 2 |
+| Bibliografía y anexos | — | 5 |
+| **Documento completo** | — | **25** |
+
+Regla: si una sección supera su presupuesto en más del 20 %, recortar tablas de
+detalle hacia anexos, no prosa. El cuerpo nunca pasa de 20 páginas; los anexos
+no cuentan.
+
+A.4 Reglas editoriales
+
+- Español, voz impersonal, presente ("el backend valida…"), sin primera persona.
+- Nombres técnicos exactos y estables: PostgreSQL 16, FastAPI, Python 3.12,
+  Docker Compose, GitHub Actions, Nginx, JMeter 5.
+- Toda cifra debe ser rastreable a un archivo o ejecución del repositorio. Las
+  cifras de este esqueleto salen de `develop = 5046198` (merge del PR #33).
+- Figuras: "Figura N.M" en el pie; se citan en el texto como "(Figura N.M)".
+  Tablas: "Tabla N.M" en el encabezado, numeradas por sección en orden de
+  aparición y citadas en el texto; en los anexos usan la letra (Tabla D.1,
+  Tabla F.1). Verificado en el `.docx`: 24 tablas, todas con título y con cita.
+- Sin rutas absolutas de máquina ni nombres de usuario; sin capturas con datos
+  personales, correos reales o tokens.
+- Reparto de fronteras (evita duplicar contenido):
+  §4 explica el diseño; §6 explica ambientes y variables; §7 explica scripts;
+  §8 explica el pipeline; §11 explica cómo se verificó el despliegue.
+- Los `.txt` de `docs/evidencias/` son verificables pero no se imprimen: en el
+  documento va la captura; el `.txt` queda citado como anexo.
+
+A.5 Mapa de figuras y tablas
+
+| Figura | Contenido | Estado de la evidencia |
+|---|---|---|
+| 2.1 | Flujo actual del registro de incidencias (diagrama) | LISTO: `docs/diagramas/figura-2-1-flujo-actual.png` |
+| 4.1 | Diagrama de contenedores y red | LISTO: `docs/diagramas/figura-4-1-contenedores.png` |
+| 4.2 | Flujo de una petición (Nginx → API → BD) | LISTO: `docs/diagramas/figura-4-2-flujo-peticion.png` |
+| 5.1 | Tablero Kanban inicial | LISTO: `docs/imagenes/captura-1-kanban-inicial.jpeg` |
+| 5.2 | Tablero al cierre o reunión de equipo | ÚNICA PENDIENTE (Andrea): `figura-5-2-tablero-cierre.png` |
+| 6.1–6.3 | Ambientes DEV, TEST y PROD | LISTO: `figura-6-1`, `6-2` y `6-3-*.png`, generadas desde la salida real de los scripts |
+| 7.1–7.3 | Ejecución de `setup.sh`, `test.sh` y `run.sh stop` | LISTO: `figura-7-1`, `7-2` y `7-3-*.png` |
+| 7.4–7.5 | Pipeline en verde y artifacts | LISTO: capturas del run 52683014933 (`figura-7-4`, `7-5-*.png`) |
+| 9.1 | Pirámide o mapa de la estrategia de pruebas | PENDIENTE (Karina) |
+| 10.1 | Reporte de cobertura HTML | Capturado en `docs/imagenes/cobertura-10-1.png`; §10.5 no incluye figura |
+| 10.2 | Matriz de trazabilidad | Va al Anexo B; en el cuerpo solo el resumen |
+| 10.3 | Gráficos JMeter de carga y estrés | PENDIENTE (Karina) |
+| 11.1–11.5 | Build, stack, salud, caída/recuperación y `down` | Evidencias `.txt` citadas en §11.6 (`docs/evidencias/docker-0*.txt`); no se insertan como figura |
+
+Toda figura del cuerpo necesita pie y referencia en el texto. Doce de las trece
+tienen imagen; la 5.2 espera la captura del tablero. Las evidencias de Docker se
+citan como `.txt` en §11.6 y viven en el Anexo D, sin figura propia.
+
+A.6 Anexos
+
+| Anexo | Contenido | Fuente | Responsable |
+|---|---|---|---|
+| 0 | Plantilla y armado del documento (márgenes, tipografía, portada, secciones y anexos) | LISTO: `plantilla-informe.docx`, `portada-y-plantilla.txt` y `plantilla/generar_plantilla.py`, que compone todo desde los `.txt` | Alexander |
+| A | Plan de Pruebas (9 puntos) | LISTO: `docs/pruebas/plan-de-pruebas.md` (v1.0 del 29/12, revisado el 31/12) | Karina |
+| B | Matriz de trazabilidad 25+ casos (CP-U01…U12, CP-I01…I06, CP-OO01…OO05, sistema y negativas) | LISTO: `docs/pruebas/matriz-casos-de-prueba.md` (33 casos; CP-N04 aprobado, el resto por ejecutar) | Karina |
+| C | Registro de defectos (DEF-001…) | Por crear | Karina |
+| D | Evidencias: índice de las salidas de Docker, pipeline, pruebas y diagramas, con las capturas pendientes listadas | LISTO: `docs/informe/anexos/anexo-d-evidencias.txt` | Alexander |
+| E | JMeter: `.jmx`, reportes y gráficos de carga y estrés | Por crear | Karina |
+| F | Contrato de la API: endpoints, códigos de respuesta, valores permitidos y reglas | LISTO: `docs/informe/anexos/anexo-f-contrato-api.txt` (fuente: `backend/README.md`) | Alexander, sobre Kevin |
+| G | Guía de despliegue reproducible | LISTO: `docs/informe/anexos/anexo-g-despliegue.txt` | Alexander |
+
+A.7 Bloqueos del armado
+
+1. **Captura 5.2**: única figura sin imagen. Depende del estado del tablero del
+   equipo; se guarda como `docs/imagenes/figura-5-2-tablero-cierre.png`.
+2. **Material de Karina**: Plan de Pruebas y matriz recibidos (Anexos A y B).
+   Faltan el texto de §9 y §12, el registro de defectos (Anexo C), JMeter
+   (Anexo E) y los resultados de los 5 casos de sistema y 4 negativos/límite.
+3. **Pruebas de sistema y negativas**: la interfaz ya está integrada; los casos
+   están desbloqueados y solo falta ejecutarlos y registrar el resultado de cada
+   uno en la matriz.
+4. **Resueltos**: frontend servido por Nginx con sus vistas, capturas 6.1–6.3 y
+   7.1–7.5, diagramas 2.1/4.1/4.2, anexos A, B, D, F y G, y numeración de tablas.
+5. **PR final**: el PR #22 (`develop → main`) está abierto, verde y sin
+   conflictos; se mergea cuando entren §9 y §12.
+
+A.8 Calendario de armado (hito 3: 02/01, entrega 03/01)
+
+| Fecha | Acción | Estado |
+|---|---|---|
+| 29/12 | PR #29, #30 y #31: vistas del frontend, corrección de KPIs y XSS, y ajustes de §13.3 y §14.2 | Hecho |
+| 30/12 | Capturas 6.1–6.3 y 7.1–7.5, anexos D y F, numeración de tablas, Anexo G y portada completa | Hecho |
+| 31/12 | Consolidar §9 y §12 cuando lleguen; anexos A, C y E; control de A.5 y PDF final | Pendiente de Karina |
+| 01/01 | Revisión cruzada: cifras contra `develop`, ortografía y numeración | Pendiente |
+| 02/01 | Ensayo de defensa con el documento final y el pipeline en vivo | Pendiente |
+| 03/01 | PR `develop → main` y entrega | Pendiente |
+
+
+PARTE B — ESQUELETO POR SECCIÓN
+--------------------------------------------------------------------------------
+
+1. INTRODUCCIÓN — Andrea · LISTO (borrador pendiente de su revisión) · 521 palabras
+   1.1 Contexto: gestión de incidencias en una organización pequeña.
+   1.2 Propósito del documento y del sistema IncidentFlow.
+   1.3 Alcance: qué cubre (RF01–RF10, 6 reglas, 3 ambientes, pruebas) y qué no
+       (aplicación móvil, notificaciones, integraciones externas).
+   1.4 Estructura del informe (una línea por sección).
+   No lleva figuras. No adelantar arquitectura ni resultados: eso es §4 y §10.
+
+2. DESCRIPCIÓN DEL PROBLEMA — Andrea · LISTO (borrador) · 516 palabras
+   2.1 Situación actual: registro manual (hoja de cálculo, correo, WhatsApp).
+   2.2 Problemas concretos: pérdida de trazabilidad, duplicados, tiempos sin
+       medir, responsables difusos.
+   2.3 Consecuencias para el negocio y para el equipo de soporte.
+   2.4 Necesidad que justifica IncidentFlow (una frase por RF agrupado).
+   Figura 2.1: flujo actual manual (LISTA). Tabla 2.1: problema → efecto.
+
+3. REQUERIMIENTOS — Kevin · LISTO · 638 palabras
+   Fuente: `docs/informe/secciones-kevin-3-6-7-10.txt`, desde el encabezado de
+   §3 hasta antes de §6. Secciones 3.1 funcionales, 3.2 reglas de negocio,
+   3.3 no funcionales (RNF01–RNF08 con evidencia). No reescribir; solo
+   verificar que la numeración de tablas sea 3.x y que no cite §10 en futuro.
+
+4. ARQUITECTURA — Alexander · LISTO · 981 palabras
+   Fuente: `docs/informe/secciones-alexander-4-8-11.txt`, §4 completa (4.1–4.6).
+   Las figuras 4.1 y 4.2 están exportadas y citadas; las tablas van numeradas.
+
+5. METODOLOGÍA DE DESARROLLO — Andrea · LISTO (borrador) · 704 palabras
+   5.1 Marco de trabajo: Kanban con 5 columnas y tablero en GitHub Projects.
+   5.2 Roles del equipo y responsabilidades (Alexander, Kevin, Andrea, Karina).
+   5.3 Ceremonias y cadencia: minutas, revisión de PR, merges a `develop`.
+   5.4 Control de versiones y flujo de ramas (main/develop/feat/docs) con regla
+       de PR obligatorio.
+   5.5 Trazabilidad: tarjeta ↔ rama ↔ PR ↔ commit ↔ prueba.
+   Figura 5.1: tablero inicial (LISTA). Figura 5.2: tablero final o reunión
+   (ÚNICA PENDIENTE). Tabla 5.1: roles y artefactos. Sin repetir §8 (CI/CD).
+
+6. INFRAESTRUCTURA Y AMBIENTES — Kevin · LISTO · 576 palabras
+   Fuente: `docs/informe/secciones-kevin-3-6-7-10.txt`, §6 (6.1–6.3).
+   La tabla ya refleja el estado real: DEV con PostgreSQL 16 en
+   `incidentflow-db-dev` (localhost:5433), TEST en SQLite en memoria y PROD
+   estricto con secretos. Las Figuras 6.1–6.3 ya tienen su captura.
+
+7. AUTOMATIZACIÓN — Kevin · LISTO · 593 palabras
+   Fuente: `docs/informe/secciones-kevin-3-6-7-10.txt`, §7 (7.1–7.4).
+   Ya incorpora el pipeline real (`ci-cd.yml`) y las Figuras 7.4–7.5, con las
+   capturas de `setup.sh`, `test.sh` y `run.sh` insertadas.
+
+8. CI/CD — Alexander · LISTO · 764 palabras
+   Fuente: `docs/informe/secciones-alexander-4-8-11.txt`, §8 (8.1–8.5).
+   §8.3 cita el registro del run y la Figura 7.4 muestra el run en verde.
+
+9. ESTRATEGIA DE V&V — Karina · PENDIENTE · 576 palabras
+   Insumos disponibles: `docs/pruebas/plan-de-pruebas.md` (§1–9 del plan) y la
+   matriz. El texto de la sección se deriva de ahí; cifras a coordinar con §10
+   (51 unitarias, 6 de integración, 33 casos de matriz, 98,53 % de cobertura).
+   9.1 Objetivo de la verificación y validación en el proyecto.
+   9.2 Niveles: unitarias, POO, API, integración, sistema, negativas/límite,
+       rendimiento (JMeter) — con la cantidad real de cada nivel.
+   9.3 Técnicas: caja negra para API y sistema, particiones de equivalencia y
+       valores límite para negativas, mocks para POO.
+   9.4 Herramientas: pytest, pytest-cov, ruff, TestClient, PostgreSQL 16,
+       JMeter 5, GitHub Actions.
+   9.5 Criterios de entrada y salida: cobertura ≥ 80 %, 100 % de casos
+       aprobados, cero defectos críticos abiertos.
+   Figura 9.1: pirámide de pruebas (PENDIENTE). Tabla 9.1: nivel → herramienta →
+   cantidad → evidencia. Coordinar cifras con §10 para no contradecir.
+
+10. RESULTADOS DE PRUEBAS — Kevin + Karina · PARCIAL · 974 palabras + 480
+    Fuente actual: `docs/informe/secciones-kevin-3-6-7-10.txt`, §10.1–10.5
+    (unitarias, POO, API/configuración, integración CP-I, cobertura 98,53 %).
+    Falta el aporte de Karina: resumen de sistema, negativas/límite, JMeter
+    (p95 < 2 s con 20 usuarios/3 min; estrés 20/40/60) y veredicto global.
+    Estructura propuesta:
+    10.1 Unitarias (reglas) · 10.2 POO · 10.3 API y configuración
+    10.4 Integración (CP-I) · 10.5 Sistema y negativas/límite · 10.6 Rendimiento
+    10.7 Cobertura y veredicto
+   Figura 10.1: cobertura HTML (capturada en `docs/imagenes/cobertura-10-1.png`).
+   Figuras 10.2–10.3: JMeter, pendientes de Karina.
+   La matriz completa va al Anexo B (en el cuerpo solo el conteo y el enlace).
+
+11. VERIFICACIÓN DEL DESPLIEGUE — Alexander · LISTO · 845 palabras
+   Fuente: `docs/informe/secciones-alexander-4-8-11.txt`, §11 (11.1–11.6).
+   Las evidencias de Docker se citan como `.txt` en la Tabla 11.4 (no como
+   figura) y la Tabla 11.2 recoge cada prueba con su resultado.
+
+12. PROBLEMAS ENCONTRADOS — Karina · PENDIENTE · 432 palabras
+   Insumos disponibles: los defectos reales ya listados abajo, con su commit de
+   corrección; falta la redacción final y el Anexo C con el registro formal.
+    12.1 Registro de defectos (DEF-001…) con severidad, estado y corrección.
+         Defectos reales ya documentados y corregidos: PROD arrancando inseguro
+         con `.env` de ejemplo, `fecha_registro` futura aceptada, `PUT` con
+         `fecha_resolucion: null` sin efecto, indicadores contando incidencias
+         no resueltas, escritura no atómica de incidencia+historial, frontend
+         sirviendo página por defecto.
+    12.2 Riesgos y limitaciones conocidas: sin migraciones, `/metrics` en
+         memoria y público, `/usuarios` expone correos, tokens sin purga.
+    12.3 Lecciones aprendidas (tres viñetas máximo).
+    Tabla 12.1: DEF, descripción, severidad, corrección, commit. Sin figuras.
+
+13. CONCLUSIONES — Andrea · LISTO (borrador) · 361 palabras
+    13.1 Cumplimiento de RF y RNF (cifras de §10: 51+6 pruebas, 98,53 %).
+    13.2 Aporte de Kanban, Docker y CI/CD al equipo.
+    13.3 Estado final del producto y de la entrega. Sin recomendaciones nuevas.
+
+14. RECOMENDACIONES — Andrea · LISTO (borrador) · 225 palabras
+    14.1 Técnicas: migraciones con Alembic, secretos gestionados, separar
+         `/metrics`, purga de tokens, healthcheck propio del frontend.
+    14.2 Producto: notificaciones, adjuntos, roles granulares.
+    14.3 Proceso: mantener el pipeline y las pruebas de sistema en cada PR.
+    Máximo 6 recomendaciones, cada una con justificación en una línea.
+
+--------------------------------------------------------------------------------
+BIBLIOGRAFÍA Y ANEXOS
+Documentación oficial citada (FastAPI, SQLAlchemy, PostgreSQL, Docker Compose,
+GitHub Actions, JMeter, pytest, ruff), repositorio del proyecto y runs citados.
+Los anexos A–F se arman según A.6 y no cuentan para el límite de páginas.
+
+--------------------------------------------------------------------------------
+CONTROL FINAL ANTES DE ENTREGAR (marcar todo)
+[ ] Las 14 secciones presentes y numeradas según el plan.
+[ ] Cifras del informe coinciden con `develop`: 51 unitarias + 6 integración,
+    98,53 % de cobertura, 4 jobs verdes (run 52683014933).
+[ ] Cada figura tiene pie, numeración correlativa y referencia en el texto.
+[ ] Ninguna cita a `.txt` de evidencias queda sin su captura (o sin anexo).
+[ ] Única figura sin imagen: la 5.2, con su nota mientras no llegue.
+[ ] Sin datos personales, correos reales, tokens ni rutas absolutas.
+[ ] Extensión del cuerpo entre 15 y 20 páginas.
+[ ] Ortografía y nombres técnicos revisados (PostgreSQL, Compose, Nginx).
+[ ] Anexos A–F presentes; A y B citados desde §9 y §10.
+[ ] PR `develop → main` abierto y pipeline en verde.
+================================================================================

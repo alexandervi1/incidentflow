@@ -1,0 +1,298 @@
+================================================================================
+INFORME TÉCNICO — SECCIONES 1, 2, 5, 13 Y 14
+Proyecto Integrador IncidentFlow (Grupo 6)
+Redacción: Alexander Rafael Villalva Dumancela · revisión y validación: Andrea
+Monserrath Vinueza Valdiviezo (sección 5, facilitadora Kanban) · 28/12/2026
+Las cifras provienen de develop = f025b4f y de docs/evidencias/.
+================================================================================
+
+
+1. INTRODUCCIÓN
+--------------------------------------------------------------------------------
+
+1.1 Contexto
+
+En una organización pequeña, el registro de incidencias suele apoyarse en
+herramientas que no fueron pensadas para eso: un correo, una hoja de cálculo
+compartida o un grupo de mensajería. El resultado es un proceso sin dueño único,
+donde la incidencia se pierde entre mensajes, nadie sabe quién la está
+atendiendo y no queda registro de cuándo cambió de estado. Cuando el volumen
+crece, tampoco existe forma de responder preguntas básicas: cuántas incidencias
+hay abiertas, cuánto tardan en resolverse o qué prioridad concentra el trabajo.
+
+IncidentFlow es una aplicación web que centraliza ese proceso para una
+organización de ese tamaño: registro de incidencias con prioridad, asignación a
+un responsable, seguimiento de estados con historial de cada cambio, búsqueda y
+un panel de indicadores. El sistema se construyó como proyecto integrador del
+Grupo 6 con un enfoque explícito en DevOps y en verificación y validación, de
+modo que el producto no es solo el código: incluye los ambientes reproducibles,
+la automatización de pruebas y el pipeline que los ejecuta.
+
+1.2 Propósito del documento
+
+Este informe describe el diseño, la construcción, la automatización y la
+verificación de IncidentFlow, y deja constancia de la evidencia que respalda
+cada afirmación. Está dirigido al docente del proyecto integrador y a cualquier
+persona que necesite reproducir el sistema o auditar sus decisiones técnicas.
+Todo lo que se afirma aquí se puede comprobar en el repositorio del proyecto y
+en las ejecuciones del pipeline enlazadas en las secciones 8 y 11.
+
+El trabajo se organizó con Kanban y control de versiones con ramas y Pull
+Requests (sección 5); la entrega final es el Domingo 3 de enero de 2027.
+
+1.3 Alcance
+
+El alcance funcional son diez requerimientos (RF01–RF10): registro de usuarios,
+autenticación con cierre de sesión, alta de incidencias, consulta por lista y
+por identificador, actualización, asignación de responsables, gestión de
+estados, búsqueda y filtrado, historial de cambios y panel de indicadores. Esos
+requerimientos se rigen por seis reglas de negocio validadas en el dominio, con
+su código HTTP específico, y por ocho requerimientos no funcionales
+(RNF01–RNF08) que cubren disponibilidad, rendimiento, seguridad, portabilidad,
+mantenibilidad, automatización, trazabilidad y monitoreo.
+
+La verificación incluye pruebas unitarias, de programación orientada a objetos,
+de API, de integración con PostgreSQL y de configuración por ambiente. Fuera de
+alcance quedan la aplicación móvil, las notificaciones por correo o mensajería,
+la carga de archivos adjuntos, las integraciones con sistemas externos y el
+despliegue en un servidor con dominio propio; la sección 11 explica qué se
+verificó del despliegue y con qué límites.
+
+1.4 Estructura del documento
+
+La sección 2 describe el problema; la 3 enumera requerimientos y reglas; la 4
+presenta la arquitectura; la 5 la metodología de desarrollo; la 6 los ambientes
+y variables; la 7 la automatización con scripts; la 8 el pipeline de CI/CD; la 9
+la estrategia de verificación y validación; la 10 los resultados de las pruebas;
+la 11 la verificación del despliegue; la 12 los problemas encontrados; y las
+secciones 13 y 14 cierran con conclusiones y recomendaciones. Los anexos
+contienen el plan de pruebas, la matriz de casos, el registro de defectos y las
+evidencias completas.
+
+
+2. DESCRIPCIÓN DEL PROBLEMA
+--------------------------------------------------------------------------------
+
+2.1 Situación actual
+
+Antes de IncidentFlow, el registro de una incidencia seguía un camino informal.
+La persona afectada avisaba por mensajería o por correo; el mensaje llegaba a
+quien estuviera disponible; si nadie lo atendía en el momento, quedaba enterrado
+entre conversaciones; y el seguimiento se hacía de memoria o en una hoja de
+cálculo que solo una persona actualizaba. El flujo típico se resume así:
+
+```mermaid
+flowchart LR
+  A[Usuario afectado] -->|"mensaje o correo"| B[Persona disponible]
+  B -->|"si no puede atenderla"| C[Se pierde entre mensajes]
+  B -->|"si puede"| D[Lo resuelve sin registro]
+  D --> E[Sin historial ni indicadores]
+  C --> F[Se repite el aviso o se duplica]
+  F --> B
+```
+
+Figura 2.1. Flujo actual del registro de incidencias antes del sistema, con
+pérdida de trazabilidad y sin datos para medir tiempos. Archivo:
+`docs/diagramas/figura-2-1-flujo-actual.png`.
+
+2.2 Problemas concretos
+
+Cada problema del proceso manual tiene un efecto inmediato y un impacto medible
+(Tabla 2.1).
+
+Tabla 2.1. Problemas del proceso manual, su efecto inmediato y su impacto.
+
+| Problema | Efecto inmediato | Impacto para la organización |
+|---|---|---|
+| Registro disperso en correo y mensajería | La incidencia no tiene un identificador único | No se puede citar ni seguir una incidencia concreta |
+| Sin responsable asignado | Varias personas atienden lo mismo o nadie lo hace | Trabajo duplicado y tiempos muertos |
+| Sin estados ni historial | No se sabe si está abierta, en proceso o cerrada | Imposible medir cumplimiento o reincidencia |
+| Priorización informal | Lo urgente compite con lo que llegó último | Las incidencias críticas esperan |
+| Sin datos agregados | No hay conteos ni promedios de resolución | Decisiones basadas en percepción, no en evidencia |
+| Sin control de acceso | Cualquiera consulta o modifica cualquier registro | Riesgo de cambios no autorizados |
+
+2.3 Consecuencias
+
+La consecuencia de fondo es la pérdida de trazabilidad: no existe una respuesta
+verificable a "¿qué pasó con esta incidencia?". Esa pérdida tiene tres costos
+concretos. Primero, costo de tiempo: sin estados ni marcas temporales no se
+puede saber cuánto tarda una resolución ni dónde se atasca el proceso. Segundo,
+costo de calidad: al no registrarse las reaperturas ni los cambios, el mismo
+problema se vuelve a resolver desde cero. Tercero, costo de gestión: sin
+indicadores, la persona que coordina no puede priorizar con datos ni justificar
+una decisión ante el resto del equipo.
+
+2.4 Necesidad que justifica el sistema
+
+IncidentFlow responde a esas carencias con un registro único por incidencia,
+responsable explícito, estados con transiciones controladas, historial de cada
+cambio y un panel de indicadores calculado sobre los datos reales. Cada
+necesidad se traduce en requerimientos concretos de la sección 3: identidad y
+acceso (RF01, RF02), ciclo de vida de la incidencia (RF03–RF07), consulta y
+trazabilidad (RF08, RF09) y visibilidad para la gestión (RF10). Las seis reglas
+de negocio de esa misma sección protegen la integridad del registro: no hay
+incidencias sin título, prioridades fuera de catálogo, modificaciones sobre una
+incidencia cerrada sin reabrirla, asignaciones a usuarios inexistentes,
+resoluciones anteriores al registro ni eliminaciones sin rol de administrador.
+
+
+5. METODOLOGÍA DE DESARROLLO
+--------------------------------------------------------------------------------
+
+5.1 Marco de trabajo y justificación
+
+El equipo adoptó Kanban en lugar de Scrum por cuatro razones del proyecto: el
+plazo de diecisiete días era corto para sprints con ceremonias completas; el
+equipo es asimétrico, con tres integrantes construyendo y una sola a cargo del
+QA, y Kanban deja que esas tareas fluyan en paralelo; el tablero refleja el
+estado real del código hasta su verificación y despliegue, lo que encaja con
+DevOps; y el límite de trabajo en progreso (WIP) impide abrir tareas nuevas
+antes de cerrar, probar e integrar las que están en curso.
+
+5.2 Tablero, políticas y definición de hecho
+
+El tablero `IncidentFlow Kanban` (GitHub Projects, público) tiene cinco columnas
+con límites: BACKLOG (trabajo priorizado, sin límite), EN PROGRESO
+(máximo cuatro tarjetas, una por integrante), EN REVISION / PRUEBAS (máximo
+tres: Pull Requests abiertos, revisiones, pytest, Docker y validación
+funcional), BLOQUEADO (idealmente cero; toda tarjeta detenida por una
+dependencia se marca y se resuelve en la siguiente micro-reunión) y HECHO.
+
+Las tarjetas llevan etiqueta por área (`backend`, `frontend`, `devops`,
+`qa-vyv`, `docs`) y siguen un formato fijo: etiqueta, verbo y entregable. La
+Definición de Hecho exige tres condiciones para mover una tarjeta a HECHO: el
+código o documento está en el repositorio mediante commit o Pull Request, pasa
+las pruebas correspondientes sin errores graves y existe la evidencia (captura
+o reporte) para el informe. Las tarjetas iniciales fueron la #6 a la #11; la #5
+quedó en revisión desde la primera minuta.
+
+Figura 5.1. Tablero `IncidentFlow Kanban` con las columnas y las tarjetas
+iniciales (#6–#11 en BACKLOG, #5 en EN REVISION / PRUEBAS).
+Evidencia: `docs/imagenes/captura-1-kanban-inicial.jpeg`.
+
+5.3 Roles y responsabilidades
+
+La Tabla 5.1 reparte roles, responsabilidades y carpetas por integrante.
+
+Tabla 5.1. Roles, responsabilidades y artefactos por integrante.
+
+| Integrante | Rol | Responsabilidad principal | Carpetas o artefactos |
+|---|---|---|---|
+| Alexander Villalva | Líder técnico y arquitecto DevOps | Arquitectura, contenedores, CI/CD, verificación del despliegue | `compose.yaml`, `.github/workflows`, Dockerfiles, `docs/diagramas`, `docs/evidencias` |
+| Kevin Parra | Desarrollador backend y POO | API REST, reglas de negocio, ambientes, pruebas unitarias | `backend/`, `scripts/`, `tests/unit` |
+| Andrea Vinueza | Desarrolladora frontend y facilitadora Kanban | Interfaz web, tablero, minutas y seguimiento | `frontend/`, `docs/minutas_kanban.md` |
+| Karina Moreno | Líder de QA | Plan de pruebas, matriz de casos, JMeter y defectos | `docs` de QA, `tests/jmeter` |
+
+La separación de carpetas por rol se acordó para evitar ediciones cruzadas; un
+cambio que afecta a otro rol se acuerda antes en el tablero.
+
+5.4 Cadencia, seguimiento y control
+
+El equipo trabaja con minutas de reunión numeradas. La Minuta #1 documenta el
+arranque del tablero, los avances de la fase 1 y la base de contenedores de la
+fase 2, las tareas siguientes por integrante y un bloqueo real: la tarjeta #9 no
+podía asignarse porque la integrante de QA aún no figuraba entre los asignados
+del repositorio. El caso muestra la política de BLOQUEADO: el bloqueo se
+registra, se acuerda la solución y se cierra en la reunión siguiente.
+
+El control diario es el tablero y el semanal la minuta: cada tarjeta terminada
+deja evidencia enlazada y las minutas quedan versionadas en
+`docs/minutas_kanban.md`, así el seguimiento es auditable.
+
+5.5 Flujo de trabajo con Git y trazabilidad
+
+Toda contribución entra por Pull Request con base `develop`; nadie hace push
+directo a `develop` ni a `main`. Las ramas usan prefijo por tipo de trabajo
+(`feat/`, `fix/`, `docs/`, `test/`, `chore/`) y se crean desde `develop`
+actualizado. Antes de cada commit se revisa `git status` y `git diff` para
+descartar archivos temporales o sensibles, y la descripción del PR explica el
+qué y el cómo se verificó.
+
+La trazabilidad se sostiene en una cadena verificable: tarjeta del tablero →
+rama → Pull Request → commit → prueba o evidencia. Los PR #12 a #18 muestran esa
+cadena: cada uno declara su alcance, enlaza su rama y pasa por el pipeline antes
+del merge, que ejecuta análisis estático, pruebas unitarias y de integración,
+imagen y Compose en cada PR (sección 8). Una tarjeta no llega a HECHO si el
+código no está verde.
+
+Figura 5.2. Tablero al cierre del proyecto o reunión del equipo con las
+tarjetas movidas a HECHO. (Pendiente: captura de Andrea al cierre.)
+
+
+13. CONCLUSIONES
+--------------------------------------------------------------------------------
+
+13.1 Cumplimiento de los requerimientos
+
+Los diez requerimientos funcionales están implementados y verificados: la API
+expone los endpoints de RF01–RF10, las seis reglas de negocio se validan en el
+dominio con su código HTTP y cada una tiene al menos un caso de prueba
+identificado. La verificación automatizada suma 51 pruebas unitarias, de
+programación orientada a objetos y de API, más 6 pruebas de integración contra
+PostgreSQL 16, con una cobertura de líneas de 98,53 % sobre la meta de 80 %. Los
+requerimientos no funcionales quedaron cubiertos con evidencia concreta:
+`/health` con 200 y 503 según la base de datos, hash bcrypt para contraseñas y
+sesiones invalidables, tres ambientes reproducibles, pipeline de nueve etapas y
+logs estructurados por solicitud.
+
+13.2 Aporte de DevOps y de la metodología
+
+La mayor ganancia del proyecto no fue una funcionalidad aislada sino la
+repetibilidad: el mismo `compose.yaml` levanta el sistema en la máquina de
+cualquier integrante y en el runner de integración continua, y el pipeline
+rechaza un cambio que rompa el análisis estático, las pruebas o la configuración
+de Compose. Kanban con límites de WIP y la regla de Pull Request obligatorio
+convirtieron el avance en algo visible y auditable; la revisión cruzada detectó
+defectos reales que se corrigieron antes de la entrega, entre ellos el arranque
+inseguro de PROD con la configuración de ejemplo, la aceptación de una fecha de
+registro futura y la escritura no atómica de incidencia e historial.
+
+13.3 Estado final y limitación declarada
+
+El alcance del backend está completo y verificado de extremo a extremo, y el
+despliegue con contenedores está probado, incluida la caída y recuperación de la
+base de datos. En el frontend quedaron implementadas las vistas iniciales
+(login y registro, listado con filtros, indicadores y formulario de incidencias
+en `frontend/index.html`, `frontend/app.js` y `frontend/styles.css`), servidas
+por Nginx y conectadas al backend a través del proxy `/api/*`.
+
+Queda pendiente para el cierre integral la ejecución completa de las pruebas de
+sistema y de los casos negativos sobre esas pantallas, y la validación de
+rendimiento con JMeter contra el contenedor actualizado. Esa brecha entre la
+base entregada y la validación de extremo a extremo se declara explícitamente.
+
+
+14. RECOMENDACIONES
+--------------------------------------------------------------------------------
+
+14.1 Técnicas
+
+1. Incorporar migraciones de esquema con Alembic: hoy `create_all` crea tablas
+   nuevas pero no altera las existentes, y un cambio de modelo rompería el
+   volumen de producción.
+2. Gestionar secretos fuera del repositorio y del runner (por ejemplo, secretos
+   de GitHub o un gestor dedicado) para que PROD no dependa de valores generados
+   en cada ejecución.
+3. Proteger `/metrics` y limitar `GET /usuarios` al rol administrador, además de
+   purgar periódicamente la tabla de tokens revocados.
+
+14.2 De producto
+4. Consolidar y validar de extremo a extremo las vistas del frontend (login,
+   listado, formulario, asignación y panel de indicadores) detrás de Nginx,
+   completar la vista de historial que ya expone la API y añadir un healthcheck
+   propio al contenedor, para cerrar la brecha entre la API verificada y la
+   operación en interfaz gráfica.
+5. Evaluar notificaciones y adjuntos como siguientes incrementos, una vez que la
+   interfaz cubra el ciclo completo de la incidencia y existan datos de uso
+   suficientes para priorizarlos.
+
+14.3 De proceso
+
+6. Mantener el pipeline como requisito de merge y la matriz de casos viva: cada
+   nueva regla o endpoint debe entrar con su caso de prueba y su evidencia, que
+   es lo que sostuvo la trazabilidad en este proyecto. Sin esa disciplina, la
+   cobertura de 98,53 % se degrada en el primer cambio que nadie revisa.
+
+================================================================================
+FIN
+================================================================================

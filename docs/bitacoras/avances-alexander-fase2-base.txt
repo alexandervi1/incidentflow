@@ -1,0 +1,102 @@
+================================================================================
+BITÁCORA PERSONAL DE AVANCES — ALEXANDER — FASE 2 (BASE DE CONTENEDORES)
+Proyecto Integrador IncidentFlow (Grupo 6) — DevOps + V&V
+================================================================================
+
+--------------------------------------------------------------------------------
+1. DATOS GENERALES
+--------------------------------------------------------------------------------
+Proyecto   : IncidentFlow (Grupo 6) — DevOps + V&V
+Rol        : Líder Técnico / Arquitecto DevOps e Integración
+Integrante : alexandervi1 (Alexander Rafael Villalva Dumancela)
+Rama       : docs/bitacora-fase2-base (creada desde develop en 8648947)
+Fecha      : 17 de diciembre de 2026
+Contexto   : docs/bitacoras/avances-alexander-fase1.txt ya cubre la Fase 1 y el
+             cierre de los PR #2 (merge 5ce499d) y PR #3 (merge 9677afc).
+Repositorio: https://github.com/alexandervi1/incidentflow
+Tablero    : IncidentFlow Kanban (GitHub Projects)
+
+--------------------------------------------------------------------------------
+2. QUÉ SE REALIZÓ
+--------------------------------------------------------------------------------
+[X] Creación y fusión del PR #4 (feat/docker-compose-base) hacia develop,
+    merge 8648947, con la base de contenedores de Fase 2:
+    - frontend/nginx.conf
+    - frontend/Dockerfile
+    - backend/Dockerfile
+    - compose.yaml
+[X] compose.yaml con 3 servicios en la red incidentflow-net:
+    - db: postgres:16-alpine, volumen persistente pgdata, variables
+      POSTGRES_DB / POSTGRES_USER / POSTGRES_PASSWORD mapeadas desde DB_*,
+      sin exponer el puerto 5432 al host y healthcheck con pg_isready.
+    - backend: build ./backend, env_file .env con required: false, puerto
+      ${BACKEND_PORT:-8000}:8000, depends_on db con condition:
+      service_healthy y healthcheck contra GET /health.
+    - frontend: build ./frontend, puerto ${FRONTEND_PORT:-8080}:80,
+      depends_on backend con condition: service_healthy.
+[X] Volumen declarado: pgdata.
+[X] Red declarada: incidentflow-net (driver: bridge).
+[X] Nginx sirviendo estáticos con try_files y proxy inverso de /api/ hacia
+    http://backend:8000/ (confirmación del prefijo /api/ pendiente con Kevin).
+[X] Validación en Windows con docker compose config -q:
+    Docker 29.9.1 y Docker Compose v5.6.0, resultado OK.
+[X] Saltos de línea LF verificados en los 4 archivos nuevos
+    (frontend/nginx.conf, frontend/Dockerfile, backend/Dockerfile,
+    compose.yaml), acordes a .gitattributes.
+[X] develop local sincronizado tras el merge y rama temporal
+    feat/docker-compose-base eliminada.
+
+--------------------------------------------------------------------------------
+3. QUÉ QUEDA PENDIENTE / ALINEACIÓN CON EL EQUIPO
+--------------------------------------------------------------------------------
+[ ] Confirmar con Kevin (Thedondayo):
+    - Entrypoint final de Uvicorn (app.main:app o main:app).
+    - Contrato JSON final de GET /health (200 ok / 503 degraded).
+    - Si el backend usará prefijo /api/ o no en sus rutas.
+    - Mantener alineadas las variables DB_* mapeadas en compose.yaml.
+[ ] Esperar el código base de FastAPI de Kevin y el index.html / pantallas
+    iniciales de Andrea (Andrea3691) antes de ejecutar docker compose up --build.
+[ ] Seguimiento de Kanban con Andrea: IncidentFlow Kanban, Captura 1 del tablero
+    y minutas en docs/minutas_kanban.md.
+[ ] Seguimiento con Karina: Plan de Pruebas y matriz de casos de prueba.
+[ ] Exportar opcionalmente el diagrama de arquitectura a Draw.io en
+    docs/diagramas/.
+
+--------------------------------------------------------------------------------
+4. COMANDOS Y FLUJO GIT APLICADO
+--------------------------------------------------------------------------------
+Preparación de rama y sincronización:
+
+  git status
+  git checkout develop
+  git pull origin develop
+  git checkout -b docs/bitacora-fase2-base
+
+Verificación de la base de contenedores (realizada en la rama del PR #4):
+
+  docker compose config -q
+  # verificación de LF en los 4 archivos (sin CRLF)
+
+Flujo de integración:
+  - Rama de trabajo: feat/docker-compose-base
+  - Pull Request #4 hacia develop
+  - Merge en develop: 8648947
+  - Rama temporal feat/docker-compose-base eliminada
+  - develop local sincronizado con origin/develop
+
+Verificación de seguridad:
+  - No se editó main ni develop directamente.
+  - No se incluyeron .env reales, credenciales, tokens ni secretos.
+  - No se modificaron archivos fuera del alcance del PR #4.
+
+--------------------------------------------------------------------------------
+5. USO DE IA / AGENTE
+--------------------------------------------------------------------------------
+Se utilizó apoyo de un asistente/agente de IA para redactar y revisar esta
+bitácora y validar el formato y la consistencia con el estándar del proyecto.
+Alexander revisó el contenido y los cambios del repositorio antes del commit;
+la aprobación de git add, git commit y git push es humana.
+
+================================================================================
+FIN DE LA BITÁCORA — FASE 2 (BASE)
+================================================================================

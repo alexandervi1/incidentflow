@@ -1,0 +1,306 @@
+================================================================================
+INFORME TÉCNICO — SECCIONES DE KEVIN (3, 6, 7 Y APORTE A LA 10)
+Proyecto Integrador IncidentFlow (Grupo 6) — DevOps + V&V
+Autor: Kevin Bryan Parra Burbano (Thedondayo) · 26/12/2026
+Versión editable con figuras: documento compartido por Kevin (exporta a Word).
+================================================================================
+
+
+3. REQUERIMIENTOS
+--------------------------------------------------------------------------------
+IncidentFlow implementa los 10 requerimientos funcionales, las 6 reglas de
+negocio y los 8 requerimientos no funcionales del enunciado. El backend es una
+API REST en FastAPI. Cada requerimiento tiene un endpoint, un método de clase
+responsable y al menos un caso de prueba automatizado.
+
+3.1 Requerimientos funcionales
+
+Los diez requerimientos funcionales, con su endpoint y su clase responsable,
+están en la Tabla 3.1.
+
+Tabla 3.1. Requerimientos funcionales, endpoint y clase responsable.
+
+| Código | Requerimiento                  | Endpoint                                   | Clase / método                                      |
+|--------|--------------------------------|--------------------------------------------|-----------------------------------------------------|
+| RF01   | Registro de usuarios           | POST /auth/registro                        | ServicioAutenticacion.registrar                     |
+| RF02   | Autenticación (login/logout)   | POST /auth/login, POST /auth/logout        | ServicioAutenticacion.iniciar_sesion, cerrar_sesion |
+| RF03   | Registro de incidencias        | POST /incidencias                          | GestorIncidencias.crear_incidencia                  |
+| RF04   | Consulta de incidencias        | GET /incidencias, GET /incidencias/{id}    | GestorIncidencias.listar_incidencias, obtener_...   |
+| RF05   | Actualización de incidencias   | PUT /incidencias/{id}                      | Incidencia.actualizar                               |
+| RF06   | Asignación de responsables     | PATCH /incidencias/{id}/asignar            | GestorIncidencias.asignar_responsable               |
+| RF07   | Gestión de estados             | PATCH /incidencias/{id}/estado             | Incidencia.cambiar_estado                           |
+| RF08   | Búsqueda y filtrado            | GET /incidencias?prioridad=&estado=&responsable_id=&q= | RepositorioSQL.listar_incidencias       |
+| RF09   | Historial de cambios           | GET /incidencias/{id}/historial            | RegistroHistorial, GestorIncidencias.obtener_historial |
+| RF10   | Panel de indicadores           | GET /indicadores                           | GestorIncidencias.calcular_indicadores              |
+
+El primer usuario registrado recibe el rol de administrador y los siguientes el
+rol estándar. Pasar una incidencia de "cerrada" a otro estado equivale a
+reabrirla y queda registrado en el historial como "reapertura".
+
+3.2 Reglas de negocio
+
+Las reglas se validan dentro de las clases de dominio y no en la capa HTTP. Así
+cada regla tiene un solo lugar en el código y se prueba sin levantar la API.
+Cada violación devuelve un código HTTP específico y un mensaje en español que el
+frontend muestra al usuario (Tabla 3.2).
+
+Tabla 3.2. Reglas de negocio, método que las valida, código HTTP y caso de prueba.
+
+| Regla                                                | Método que la valida                         | HTTP | Caso de prueba  |
+|------------------------------------------------------|----------------------------------------------|------|-----------------|
+| 1. No se registra una incidencia sin título          | Incidencia.validar_titulo                    | 422  | CP-U02          |
+| 2. Prioridad baja, media, alta o crítica             | Incidencia.validar_prioridad                 | 422  | CP-U03, CP-U04  |
+| 3. Una incidencia cerrada no se modifica sin reabrir | Incidencia.asegurar_modificable              | 409  | CP-U05          |
+| 4. Solo se asigna a un usuario registrado            | Incidencia.asignar, Gestor.asignar_responsable | 422 | CP-U09, CP-OO03 |
+| 5. La resolución no es anterior al registro          | Incidencia.validar_fecha_resolucion          | 422  | CP-U08          |
+| 6. Solo un administrador elimina incidencias         | GestorIncidencias.eliminar_incidencia        | 403  | CP-U06          |
+
+3.3 Requerimientos no funcionales
+
+La Tabla 3.3 relaciona cada requerimiento no funcional con la evidencia que
+demuestra su cumplimiento.
+
+Tabla 3.3. Requerimientos no funcionales y evidencia de cumplimiento.
+
+| Código               | Cómo se cumple                                                                 | Evidencia                      |
+|----------------------|--------------------------------------------------------------------------------|--------------------------------|
+| RNF01 Disponibilidad | GET /health verifica API y BD: 200 "ok" o 503 "degraded"                       | /health en DEV y PROD          |
+| RNF02 Rendimiento    | Listado paginado (50 por defecto, máx. 200) e índices en prioridad, estado y responsable | Pruebas JMeter (sección 10) |
+| RNF03 Seguridad      | Contraseñas con hash bcrypt y sal; sesiones JWT que se invalidan al cerrar sesión | CP-U10                      |
+| RNF04 Portabilidad   | Backend, frontend y PostgreSQL en contenedores con Docker Compose              | run.sh prod                    |
+| RNF05 Mantenibilidad | Módulos con una responsabilidad: dominio, servicios, repositorio, rutas, config | Estructura de backend/app     |
+| RNF06 Automatización | test.sh ejecuta análisis estático, pruebas y cobertura, y `.github/workflows/ci-cd.yml` lo corre en las 9 etapas del pipeline | Sección 7                    |
+| RNF07 Trazabilidad   | Cada prueba lleva el identificador del caso de la matriz (CP-U, CP-OO)         | Matriz de casos (sección 10)   |
+| RNF08 Monitoreo      | Log estructurado por solicitud (método, ruta, código, duración ms) y GET /metrics | docker compose logs         |
+
+
+6. INFRAESTRUCTURA Y AMBIENTES
+--------------------------------------------------------------------------------
+El proyecto tiene tres ambientes que usan el mismo código y cambian solo por
+variables de entorno: DEV para programar y depurar, TEST para las pruebas
+automatizadas y PROD para la demostración final en Docker. El módulo
+backend/app/config.py lee esas variables al arrancar y decide la base de datos,
+el nivel de logs y el modo de depuración.
+
+6.1 Diferencias entre ambientes
+
+La Tabla 6.1 compara los tres ambientes en propósito, arranque, base de datos,
+logs y duración del token.
+
+Tabla 6.1. Diferencias entre los ambientes DEV, TEST y PROD.
+
+| Aspecto            | DEV (Desarrollo)        | TEST (Pruebas)                    | PROD (Producción / demo)            |
+|--------------------|-------------------------|-----------------------------------|-------------------------------------|
+| Propósito          | Implementación y depuración | Ejecución de pruebas automatizadas | Ejecución de la versión final    |
+| Plantilla          | .env.dev.example        | .env.test.example                 | .env.prod.example                   |
+| Cómo se inicia     | ./scripts/run.sh dev    | ./scripts/test.sh                 | ./scripts/run.sh prod               |
+| Base de datos      | PostgreSQL 16 en contenedor propio (localhost:5433) | SQLite en memoria, vacía en cada ejecución | PostgreSQL 16 en Docker Compose, volumen pgdata |
+| APP_ENV / DEBUG    | dev / true              | test / false                      | prod / false                        |
+| Nivel de logs      | DEBUG                   | INFO                              | INFO                                |
+| Recarga automática | Sí (uvicorn --reload)   | No                                | No                                  |
+| Duración del token | 480 min                 | 15 min                            | 60 min                              |
+| Dónde corre        | Python local (.venv) + contenedor de BD | Python local o runner de GitHub Actions | Docker Compose: frontend, backend y db |
+
+DEV y PROD usan PostgreSQL 16, la base de la arquitectura final, pero en
+contenedores y volúmenes separados: run.sh dev levanta incidentflow-db-dev y los
+datos de prueba manual nunca se mezclan con los de la demo. TEST usa una base en
+memoria para que las pruebas no dependan de datos previos ni toquen los datos de
+DEV o PROD. PROD además es estricto: si falta una SECRET_KEY propia, si
+DB_PASSWORD sigue siendo el valor de ejemplo o si no hay destino PostgreSQL, el
+backend se niega a arrancar.
+
+6.2 Variables de entorno y manejo de secretos
+
+La Tabla 6.2 lista las variables de entorno y qué controla cada una.
+
+Tabla 6.2. Variables de entorno y qué controla cada una.
+
+| Variable                                     | Uso                                                       |
+|----------------------------------------------|-----------------------------------------------------------|
+| APP_ENV                                      | Ambiente activo: dev, test o prod                         |
+| DEBUG                                        | Modo depuración de FastAPI y logs DEBUG                   |
+| DATABASE_URL                                 | Conexión a la BD; si falta, se arma con las variables DB_* |
+| DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD | Conexión a PostgreSQL en PROD                          |
+| SECRET_KEY                                   | Clave con la que se firman los tokens JWT                 |
+| TOKEN_EXPIRE_MINUTES                         | Duración de la sesión                                     |
+
+El repositorio solo guarda las plantillas .example, con valores de ejemplo y sin
+contraseñas reales. Los archivos reales (.env, .env.dev, .env.test) están
+excluidos en .gitignore. setup.sh crea .env.dev desde su plantilla y run.sh
+prod crea .env con DB_PASSWORD y SECRET_KEY aleatorias, generadas en cada
+equipo. Así la configuración es reproducible y ningún secreto llega a GitHub.
+
+6.3 Evidencia de funcionamiento (capturas en GitHub Codespaces)
+
+Figura 6.1. Ambiente DEV: run.sh dev levanta PostgreSQL de DEV y GET /health
+            responde 200 con "environment": "dev" y la base de datos disponible.
+Figura 6.2. Ambiente TEST: test.sh carga APP_ENV=test desde .env.test.example y
+            ejecuta el análisis estático sin problemas.
+Figura 6.3. Ambiente PROD: run.sh prod levanta db y backend en estado healthy,
+            inicia el frontend y /health responde "environment": "prod".
+
+
+7. AUTOMATIZACIÓN
+--------------------------------------------------------------------------------
+Tres scripts Bash en la carpeta /scripts preparan el entorno, inician los
+servicios y ejecutan las pruebas con un solo comando cada uno. Funcionan igual
+en la computadora de cada integrante y en GitHub Codespaces, y el workflow
+`.github/workflows/ci-cd.yml` los ejecuta en cada pull request y push a
+`develop`/`main`.
+
+7.1 Scripts implementados
+
+La Tabla 7.1 describe el uso y el comportamiento de cada script.
+
+Tabla 7.1. Scripts implementados: uso y comportamiento.
+
+| Script   | Uso                              | Qué hace                                                                 |
+|----------|----------------------------------|--------------------------------------------------------------------------|
+| setup.sh | ./scripts/setup.sh               | Verifica Python >= 3.10, crea .venv, instala backend/requirements-dev.txt, crea .env.dev desde la plantilla y verifica Docker y Docker Compose |
+| run.sh   | ./scripts/run.sh dev|prod|stop   | dev: levanta PostgreSQL de DEV, espera a que acepte conexiones e inicia la API con recarga automática. prod: crea .env con claves aleatorias si no existe, valida compose.yaml, levanta db, backend y frontend, y espera hasta 60 s a que /health responda. stop: detiene los contenedores (también la BD de DEV) y conserva los volúmenes |
+| test.sh  | ./scripts/test.sh                | Carga el ambiente TEST, ejecuta ruff y pytest, exige cobertura >= 80 % y genera reportes en htmlcov/ (HTML, XML y JUnit) |
+
+7.2 Requisitos que cumplen los scripts
+
+La Tabla 7.2 contrasta los requisitos del enunciado con lo que hacen los
+scripts.
+
+Tabla 7.2. Requisitos del enunciado y cómo los cumplen los scripts.
+
+| Requisito del enunciado       | Cómo se cumple                                                                 |
+|-------------------------------|--------------------------------------------------------------------------------|
+| Mensajes informativos         | Cada paso imprime su avance con prefijo [setup], [run] o [test], p. ej. "1/5 Verificando Python..." |
+| Validación básica de errores  | set -euo pipefail detiene el script ante cualquier fallo; se valida que existan python3, .venv, pytest y Docker antes de usarlos |
+| Códigos de salida apropiados  | exit 0 si todo termina bien; exit 1 con mensaje [ERROR] si algo falla (p. ej. cobertura < 80 % o la API no responde en 60 s) |
+| Instrucciones de ejecución    | Cada script empieza con un encabezado de uso, qué hace y códigos de salida; setup.sh termina mostrando los siguientes comandos |
+
+Los scripts se ejecutan desde la raíz del repositorio. La primera vez se les da
+permiso con chmod +x scripts/*.sh; en el repositorio ya están guardados como
+ejecutables. El código de salida de test.sh permite que un pipeline de CI marque
+la ejecución en rojo si falla una prueba o baja la cobertura.
+
+7.3 Evidencia de ejecución
+
+Figura 7.1. Ejecución de setup.sh: verificación de Python, entorno virtual,
+            dependencias, archivos de ambiente y Docker.
+Figura 7.2. Ejecución de test.sh: 51 pruebas aprobadas y cobertura de 98,53 %,
+            por encima del mínimo de 80 %.
+Figura 7.3. Ejecución de run.sh stop: los servicios se detienen y los datos se
+            conservan en el volumen pgdata.
+Figura 7.4. Pipeline de GitHub Actions en verde: jobs de calidad (ruff +
+            pytest + cobertura), integración con PostgreSQL, imagen Docker y
+            compose, y despliegue de demostración con /health 200.
+Figura 7.5. Artifacts del pipeline: reporte htmlcov, reporte JUnit y
+            evidencia-despliegue (health.json).
+
+7.4 Etapas del pipeline
+
+El workflow tiene cuatro jobs y cubre las nueve etapas exigidas: checkout (1),
+instalación de dependencias (2), análisis estático con ruff (3), pruebas
+unitarias y de integración (4), build de la imagen del backend (5), validación
+de `docker compose config` (6), despliegue del stack de demostración con
+`run.sh prod` (7), verificación de `/health` (8) y publicación de artifacts con
+los reportes (9). El job de integración levanta PostgreSQL 16 como servicio del
+runner y ejecuta `tests/integration`; el de despliegue corre en push a
+`develop` y en ejecución manual.
+
+
+10. RESULTADOS DE PRUEBAS — APORTE: UNITARIAS, POO Y COBERTURA
+--------------------------------------------------------------------------------
+Las 51 pruebas unitarias, POO y de API pasaron con una cobertura de líneas de
+98,53 % (meta: 80 % o más); además pasan 6 pruebas de integración contra
+PostgreSQL 16. Las unitarias están en `tests/unit`, se ejecutan con
+`./scripts/test.sh` en el ambiente TEST (SQLite en memoria) y usan pytest con
+pytest-cov; las de integración están en `tests/integration` y usan la misma app
+contra un PostgreSQL real. Evidencia: Figuras 7.2 y 7.4.
+
+10.1 Pruebas unitarias (reglas de negocio)
+
+Prueban las clases de dominio sin base de datos. Un caso con varios valores de
+entrada (parametrizado) cuenta como un solo caso de la matriz (Tabla 10.1).
+
+Tabla 10.1. Casos de prueba unitarios de las reglas de negocio.
+
+| ID     | Requerimiento | Objetivo                                                                 | Resultado |
+|--------|---------------|--------------------------------------------------------------------------|-----------|
+| CP-U01 | RF03          | Registrar una incidencia válida con estado inicial "pendiente"           | Aprobado  |
+| CP-U02 | Regla 1       | Rechazar título vacío, solo espacios o nulo                              | Aprobado  |
+| CP-U03 | Regla 2       | Aceptar baja, media, alta y crítica, con o sin tilde y en mayúsculas     | Aprobado  |
+| CP-U04 | Regla 2       | Rechazar prioridades inválidas ("urgente", vacía, "1", nula)             | Aprobado  |
+| CP-U05 | RF07, Regla 3 | Recorrer los estados y bloquear la edición de una cerrada hasta reabrirla | Aprobado |
+| CP-U06 | Regla 6       | Impedir que un usuario estándar elimine incidencias                      | Aprobado  |
+| CP-U07 | RF10          | Calcular totales por estado y prioridad, % resuelto y tiempo promedio    | Aprobado  |
+| CP-U07c| RF10          | El tiempo promedio solo cuenta incidencias resueltas o cerradas          | Aprobado  |
+| CP-U08 | Regla 5       | Rechazar resolución 1 s antes del registro y aceptar la misma fecha (valor límite) | Aprobado |
+| CP-U09 | Regla 4       | Rechazar la asignación a un usuario nulo o no guardado                   | Aprobado  |
+| CP-U10 | RNF03         | Guardar la contraseña con hash bcrypt y verificarla                      | Aprobado  |
+| CP-U11 | RF03          | Rechazar una fecha de registro futura enviada por el cliente             | Aprobado  |
+| CP-U12 | RF05          | `PUT` con `fecha_resolucion: null` no borra la fecha (422)               | Aprobado  |
+
+10.2 Pruebas de software orientado a objetos
+
+Evalúan métodos, estados de los objetos, interacción entre clases y manejo de
+excepciones. El repositorio de datos se reemplaza por un MagicMock: así se
+comprueba qué llamadas hace cada clase sin usar la base de datos. Esto es
+posible porque GestorIncidencias recibe el repositorio en su constructor
+(inyección de dependencias). Los cinco casos están en la Tabla 10.2.
+
+Tabla 10.2. Casos de prueba de programación orientada a objetos.
+
+| ID      | Aspecto evaluado                | Objetivo                                                                    | Resultado |
+|---------|---------------------------------|-----------------------------------------------------------------------------|-----------|
+| CP-OO01 | Estados del objeto              | La Incidencia recorre pendiente, en proceso, resuelta, cerrada y reabierta; cada método devuelve la transición correcta | Aprobado |
+| CP-OO02 | Interacción entre clases (mock) | Al crear una incidencia, el gestor la guarda una vez y registra el historial con el usuario correcto | Aprobado |
+| CP-OO03 | Interacción y regla 4 (mock)    | La asignación consulta al usuario en el repositorio; si no existe, lanza la excepción y no guarda nada | Aprobado |
+| CP-OO04 | Manejo de excepciones           | Incidencia inexistente lanza NoEncontradoError; una actualización sin cambios no guarda ni registra historial | Aprobado |
+| CP-OO05 | Autenticación (mock)            | Primer usuario admin, correo duplicado rechazado, token válido e inválido tras cerrar sesión | Aprobado |
+
+10.3 Pruebas de la API y de configuración
+
+Además se ejecutan pruebas de la API con el cliente de pruebas de FastAPI.
+Verifican los códigos HTTP del contrato (201, 401, 403, 404, 409, 422 y 503), el
+flujo completo de una incidencia, de la creación a la eliminación, que los
+cuerpos con campos desconocidos se rechacen, que un fallo al confirmar la
+transacción responda 500 sin dejar datos a medias, y la configuración de los
+tres ambientes, incluida la validación estricta de PROD.
+
+10.4 Pruebas de integración (CP-I)
+
+Están en `tests/integration` y corren contra PostgreSQL 16 real: en el pipeline,
+el servicio `postgres` del runner; en local, un contenedor `postgres:16-alpine`.
+Cada prueba recrea el esquema con SQLAlchemy y usa el cliente de pruebas de
+FastAPI sobre la aplicación y la base reales (Tabla 10.3).
+
+Tabla 10.3. Casos de prueba de integración contra PostgreSQL.
+
+| ID     | Objetivo                                                                 | Resultado |
+|--------|--------------------------------------------------------------------------|-----------|
+| CP-I01 | Conexión a PostgreSQL, esquema creado y `/health` con `database: ok`      | Aprobado  |
+| CP-I02 | La API persiste la incidencia y su historial en PostgreSQL                | Aprobado  |
+| CP-I03 | Autenticación, 403 por rol, logout y fila en `tokens_revocados`           | Aprobado  |
+| CP-I04 | Máquina de estados, 409 en cerrada, historial persistido e indicadores    | Aprobado  |
+| CP-I05 | Asignación con clave foránea, filtros SQL y borrado en cascada            | Aprobado  |
+| CP-I06 | Fallo al escribir historial: 500 y rollback sin filas huérfanas           | Aprobado  |
+
+10.5 Cobertura
+
+La Tabla 10.4 compara la cobertura medida con la meta de 80 %.
+
+Tabla 10.4. Métricas de cobertura frente a la meta de 80 %.
+
+| Métrica                  | Resultado                | Meta          |
+|--------------------------|--------------------------|---------------|
+| Pruebas ejecutadas       | 51 unitarias/API + 6 de integración, 0 fallidas | 100 % aprobadas |
+| Cobertura de líneas      | 98,53 %                  | >= 80 %       |
+| Análisis estático (ruff) | Sin problemas            | Sin errores   |
+
+Ocho de los once módulos llegan a 100 %, entre ellos config.py, main.py,
+repositorio.py y rutas.py. Los demás quedan entre 92 % y 98 %: models.py (98 %),
+servicios.py (97 %) y database.py (92 %). Las 9 líneas sin cubrir son la rama de
+PostgreSQL y el manejo de error de `verificar_conexion` en database.py, y casos
+poco frecuentes: fechas con zona horaria, token expirado o título de más de 200
+caracteres.
+
+================================================================================
+FIN
+================================================================================

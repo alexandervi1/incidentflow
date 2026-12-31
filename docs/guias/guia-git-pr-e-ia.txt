@@ -1,0 +1,213 @@
+================================================================================
+GUÍA DE TRABAJO GIT, PULL REQUESTS E IA — GRUPO 6
+Proyecto Integrador IncidentFlow — DevOps + V&V
+================================================================================
+Documento reutilizable por todo el equipo (personas y agentes de IA).
+Repositorio: https://github.com/alexandervi1/incidentflow
+Tablero:     IncidentFlow Kanban (GitHub Projects — público)
+
+REGLA DE ORO:
+  Nunca hagas push directo a main ni a develop.
+  Todo cambio entra por Pull Request con base develop.
+
+IMPORTANTE:
+  Sean MUY cuidadosos en cada paso. Revisen siempre en qué rama están antes de
+  editar, guardar o subir archivos. Si trabajan con IAs o agentes (Copilot,
+  Cursor, Gemini, ChatGPT, etc.), verifiquen qué archivos modificó la IA antes
+  de hacer commit.
+
+--------------------------------------------------------------------------------
+1. ARRANQUE POR ROL — QUÉ PUEDE EDITAR CADA INTEGRANTE
+--------------------------------------------------------------------------------
+Los roles tienen carpetas asignadas. Respeta tu carpeta y no edites archivos
+de otros roles sin acordarlo antes en el tablero o por el canal del equipo.
+
+--- Kevin (Thedondayo) — Desarrollador Backend / POO / Scripts / Pruebas ---
+Carpetas permitidas : /backend, /scripts, /tests/unit
+Stack ya definido  : FastAPI + PostgreSQL
+Puede avanzar sin esperar:
+  - Implementar la API con Python + FastAPI + Uvicorn en /backend.
+  - Crear los archivos de entorno de ejemplo:
+      .env.dev.example
+      .env.test.example
+      .env.prod.example
+    alineados a la estructura de .env.example (sin valores secretos reales).
+    Para TEST usar SQLite en memoria; DEV y PROD usan PostgreSQL.
+  - Confirmar con Alexander el entrypoint exacto de Uvicorn y el contrato JSON
+    de GET /health (200 ok / 503 degraded según conexión a BD).
+  - Confirmar con Andrea el contrato REST (rutas, métodos, códigos y JSON)
+    que consumirá el frontend.
+  - Escribir pruebas unitarias en /tests/unit con pytest.
+
+--- Andrea (Andrea3691) — Desarrolladora Frontend / Facilitadora Kanban ---
+Carpetas permitidas : /frontend y /docs/minutas_kanban.md
+Puede avanzar sin esperar:
+  - Construir el frontend en /frontend con HTML/CSS/JS limpio (sin build
+    complejo), pensado para servirse con Nginx.
+  - Gestionar el tablero "IncidentFlow Kanban" (GitHub Projects) manteniendo
+    las 5 columnas exactas:
+      BACKLOG | EN PROGRESO | EN REVISION / PRUEBAS | BLOQUEADO | HECHO
+  - Tomar la Captura 1 del tablero inicial (evidencia de planificación).
+  - Crear Issues con el formato: [ETIQUETA] Verbo + entregable
+    Ejemplo: [backend] Implementar endpoint GET /health
+    Etiquetas disponibles: backend, frontend, devops, qa-vyv, docs.
+
+--- Karina (karinaemc) — Líder QA / Plan de Pruebas / JMeter / Defectos ---
+Carpetas permitidas : /docs (documentos de QA, ej. plan_de_pruebas.md, matriz
+                      de 25+ casos y registro de defectos) y /tests/jmeter
+Puede avanzar sin esperar:
+  - Redactar el Plan de Pruebas de 9 puntos.
+  - Crear la plantilla de 25+ casos de prueba con 9 campos cada uno.
+  - Crear y mantener el registro de defectos.
+  - Preparar los scripts de Apache JMeter en /tests/jmeter.
+  - Coordinar con Alexander y Kevin los endpoints y datos de prueba.
+
+--- Alexander (alexandervi1) — Líder Técnico / Arquitecto DevOps ---
+Carpetas permitidas : README.md, /docs/bitacoras, /docs/guias, /docs/diagramas,
+                      /backend/Dockerfile, /frontend/Dockerfile,
+                      /frontend/nginx.conf, compose.yaml, /.github/workflows
+  (en Fase 2/3; no pisa código de aplicación sin coordinación).
+
+--------------------------------------------------------------------------------
+2. TRABAJO CON RAMAS — PASO A PASO
+--------------------------------------------------------------------------------
+Prefijos de rama:
+  feat/   nueva funcionalidad (ej. feat/login-ui, feat/api-health)
+  fix/    corrección de error (ej. fix/validacion-form)
+  docs/   documentación (ej. docs/plan-pruebas, docs/minutas)
+  test/   pruebas (ej. test/jmeter-carga, test/unit-backend)
+  chore/  tareas de mantenimiento o configuración (ej. chore/sync-readme)
+
+Pasos:
+  1) Ubicarse en develop y actualizarlo:
+       git checkout develop
+       git pull origin develop
+  2) Crear una rama nueva desde develop:
+       git checkout -b feat/nombre-corto
+  3) Editar SOLO los archivos de tu responsabilidad.
+  4) Revisar SIEMPRE antes de agregar archivos:
+       git status
+       git diff
+     Comprueba que no haya archivos temporales ni sensibles.
+  5) Agregar únicamente lo que corresponde a tu tarea:
+       git add ruta/del/archivo
+  6) Confirmar el commit con mensaje claro (convención sugerida):
+       git commit -m "feat(backend): implementar endpoint GET /health"
+       git commit -m "docs(guias): agregar guía de Pull Requests"
+       git commit -m "test(qa): agregar plan de pruebas inicial"
+  7) Subir la rama:
+       git push -u origin feat/nombre-corto
+
+NUNCA subas:
+  - Archivos .env, .env.dev, .env.test, .env.prod reales (solo *.example)
+  - Contraseñas, tokens, claves API, cadenas de conexión con credenciales reales
+  - Correos personales, teléfonos, códigos estudiantiles o datos personales
+  - *.db, *.sqlite3, venv/, .venv/, __pycache__/, .pytest_cache/, htmlcov/
+  - Archivos generados o temporales de tu máquina
+
+Si un archivo sensible aparece por error en git status, NO lo agregues;
+corrígelo o elimínalo y verifica que .gitignore ya lo excluya.
+
+Nota: el repositorio es público. Antes de hacer commit, revisa que no queden
+datos personales ni notas académicas personales en el texto.
+
+--------------------------------------------------------------------------------
+3. ABRIR UN PULL REQUEST EN GITHUB — PASO A PASO
+--------------------------------------------------------------------------------
+  1) Entra a https://github.com/alexandervi1/incidentflow
+  2) Clic en "Pull requests" -> "New pull request".
+  3) MUCHO CUIDADO con los dos selectores superiores:
+       base:    develop   (SIEMPRE hacia develop, NUNCA hacia main)
+       compare: tu-rama   (ej. feat/nombre-corto)
+  4) Revisa que GitHub indique "Able to merge" (en verde, sin conflictos).
+  5) Revisa la pestaña "Files changed": solo deben aparecer los archivos de
+     tu tarea y ninguna carpeta prohibida ni archivo sensible.
+  6) Escribe el título con prefijo de etiqueta, por ejemplo:
+       [backend] Implementar GET /health con estado de base de datos
+  7) Completa la descripción con la plantilla Markdown:
+
+       ## Qué cambia
+       - Describe brevemente el cambio principal y por qué.
+
+       ## Archivos afectados
+       - Lista de archivos creados/editados.
+
+       ## Issue relacionado
+       - Closes #N (si aplica).
+
+       ## Cómo se probó
+       - Detalla pruebas ejecutadas y resultado.
+
+       ## Checklist
+       - [ ] Base del PR es develop
+       - [ ] Sin secretos ni archivos .env reales
+       - [ ] Sin datos personales
+       - [ ] Solo se tocaron mis carpetas asignadas
+       - [ ] Revisé "Files changed" y git status
+       - [ ] Sin conflictos ("Able to merge")
+
+  8) Pulsa "Create pull request".
+  9) En el panel derecho agrega:
+       - Assignees: tu usuario.
+       - Labels: la etiqueta de tu área (backend, frontend, devops, qa-vyv, docs).
+       - Projects: IncidentFlow Kanban; mueve el PR/tarjeta a
+         "EN REVISION / PRUEBAS".
+ 10) Pide revisión a un compañero. Espera comentarios o aprobación.
+ 11) Cuando esté revisado y aprobado, pulsa "Merge pull request" ->
+     "Confirm merge" (merge normal, SIN Squash).
+ 12) Pulsa "Delete branch" para borrar la rama remota ya fusionada.
+ 13) Actualiza tu develop local antes de la siguiente tarea:
+       git checkout develop
+       git pull origin develop
+
+--------------------------------------------------------------------------------
+4. ESTÁNDAR DE BITÁCORAS (.txt)
+--------------------------------------------------------------------------------
+Nombre de archivo:
+  docs/bitacoras/avances-[nombre]-fase[N].txt
+
+Ejemplos:
+  avances-kevin-fase1.txt
+  avances-andrea-fase1.txt
+  avances-karina-fase1.txt
+
+Formato en texto plano con encabezados `====` y `----`, que incluya:
+  1) Datos generales: integrante, rol, fecha, rama y PR relacionado.
+  2) Qué se realizó: checklist con [X] hecho / [ ] pendiente y archivos
+     creados/editados.
+  3) Cómo se hizo: pasos, comandos verificados, decisiones técnicas y pruebas.
+  4) Uso de IA: si se usó, qué herramienta, qué se pidió, qué generó o ayudó a
+     corregir y cómo se revisó/validó cada cambio.
+  5) Pendientes y bloqueos: qué falta y qué depende de otros roles.
+
+Reglas:
+  - No incluir secretos, credenciales ni datos personales.
+  - No incluir códigos estudiantiles ni notas académicas personales.
+  - Cada integrante escribe en su propia bitácora personal.
+
+--------------------------------------------------------------------------------
+5. PROMPT CORTO REUTILIZABLE PARA AGENTES DE IA
+--------------------------------------------------------------------------------
+Copia este prompt antes de pedir a un agente de IA que programe o edite en
+este repositorio:
+
+----------------------------------------------------------------------
+Trabajas en el repositorio público alexandervi1/incidentflow (Grupo 6,
+DevOps + V&V). Antes de editar:
+1. Lee docs/guias/guia-git-pr-e-ia.txt y respeta tu rol y carpetas asignadas.
+2. Ejecuta git status; asegúrate de estar en una rama feat|fix|docs|test|chore
+   creada desde develop actualizado. No edites ni hagas push directo a main ni
+   a develop.
+3. No modifiques carpetas de otros roles ni archivos fuera de tu alcance.
+4. No incluyas secretos, contraseñas, tokens, archivos .env reales, *.db,
+   venv/, __pycache__/, correos, teléfonos, códigos estudiantiles ni notas
+   académicas personales.
+5. Muestra git status y git diff antes de cualquier commit y espera
+   confirmación humana.
+6. Al terminar, genera un resumen en formato .txt de lo realizado, los pasos
+   seguidos, los archivos modificados y cómo se validó.
+----------------------------------------------------------------------
+
+================================================================================
+FIN DE LA GUÍA
+================================================================================

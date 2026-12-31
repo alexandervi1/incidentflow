@@ -12,3 +12,5 @@ htmlcov/
 *.db
 *.sqlite3
 .DS_Store
+*.jtl
+docs/informe/plantilla-informe.pdf

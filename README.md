@@ -17,11 +17,11 @@ contenizado reproducible.
 |---|---|---|
 | Backend (RF01–RF10, 6 reglas, JWT, historial, indicadores) | **Completo y verificado** | `backend/`, `backend/README.md` |
 | Pruebas automatizadas | **51 unitarias/POO/API + 6 de integración**, cobertura 98,53 % | `scripts/test.sh`, `tests/integration` |
-| Pipeline CI/CD | **Verde**, 4 jobs y 9 etapas | [run en develop](https://github.com/alexandervi1/incidentflow/actions/runs/52429318203) |
+| Pipeline CI/CD | **Verde**, 4 jobs y 9 etapas | [run en develop](https://github.com/alexandervi1/incidentflow/actions/runs/52864647337) |
 | Despliegue con Docker Compose | **Verificado**, incluida caída y recuperación de la base | `docs/evidencias/docker-04-logs-y-fallo.txt` |
 | Frontend | **Operativo**: login/registro, tablero de incidencias con filtros, formulario de alta/edición, cambio de estado, asignación, KPIs y cierre de sesión | `frontend/`, capturas en `docs/imagenes/ui-*.png` |
 | Pruebas de sistema y JMeter | Pendientes del plan de pruebas | — |
-| Informe técnico | Secciones 1–8, 10, 11, 13 y 14, bibliografía y anexos B, D, F y G | `docs/informe/` |
+| Informe técnico | Secciones 1–8, 10, 11, 13 y 14, bibliografía y anexos A, B, D, F y G; faltan §9 y §12 | `docs/informe/` |
 
 ---
 
@@ -111,6 +111,7 @@ incidentflow/
 │   ├── guias/                # Guía Git/PR/IA, planes y demostración
 │   ├── imagenes/             # Figuras del informe (capturas y salidas de terminal)
 │   ├── informe/              # Secciones del informe técnico y plantilla .docx
+│   ├── pruebas/              # Plan de pruebas y matriz de casos (Anexos A y B)
 │   ├── diagramas/            # Diagramas Mermaid y PNG exportados
 │   └── minutas_kanban.md     # Minutas de seguimiento Kanban
 ├── .env.example              # Plantilla de variables de entorno (sin secretos)

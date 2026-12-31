@@ -1,5 +1,5 @@
 ================================================================================
-BITÁCORA PERSONAL DE AVANCES — ALEXANDER — FASES 1 A 7
+BITÁCORA PERSONAL DE AVANCES — ALEXANDER — FASES 1 A 8
 Proyecto Integrador IncidentFlow (Grupo 6) — DevOps + V&V
 ================================================================================
 
@@ -215,6 +215,36 @@ quedan a validación de esa persona antes de firmarse.
     se guardan en docs/imagenes/ y se regenera el informe.
 [ ] §9 y §12, plan de pruebas, matriz, defectos y JMeter: pendientes de Karina.
 
+--------------------------------------------------------------------------------
+9. FASE 8 — RECEPCIÓN, CAPTURAS Y CIERRE (30-31/12/2026)
+--------------------------------------------------------------------------------
+[X] Checklist de capturas en docs/imagenes/README.md y búsqueda automática de
+    figuras por nombre (figura-<sección>-<número>-*.png) en el generador.
+    PR #32, merge 78f7d71.
+[X] Capturas de terminal y del pipeline: figura-6-1..6-3, 7-1..7-5 y la del
+    run 52683014933, generadas con tools/capturas_terminal.py a partir de la
+    salida real de los scripts. PR #33, merge 5046198.
+[X] Esqueleto y §11 al día (frontend resuelto, capturas tomadas, bloqueos
+    reducidos); guía de defensa con el run actual y el mapa de evidencias.
+    PR #34 y #35, merges ab01725 y d8b2ab6.
+[X] Revisión del PR #28 de Karina: se verificaron RF/RNF, /metrics, /health,
+    prioridades con tilde y mayúsculas, 403 de borrado, 422 de fecha y null;
+    CP-N04 quedó confirmado contra la API (limite=200 -> 200, limite=201 ->
+    422) y el plan pasó a reflejar el frontend ya integrado. Merge 06e35d1.
+[X] Generador: las secciones sin fuente y los anexos inexistentes ya no se
+    imprimen; el PDF no contiene notas de armado ni "[Texto de la sección]".
+    Los anexos A y B se citan como documentos separados en docs/pruebas/.
+[X] Verificación general del 31/12: ruff limpio; 51 pruebas con 98,53 %;
+    6 de integración en 2,93 s; stack prod con db y backend healthy,
+    frontend en 200 y proxy /api en 200; interfaz con 3 incidencias,
+    33,33 % resueltas y 0 errores de JavaScript; 503 a los 8,93 s de detener
+    la base y recuperación en 0,12 s.
+[X] Informe medido: 24 páginas, cuerpo de 17, 12 figuras insertadas, 24 tablas
+    con título y cita, índice automático actualizado, sin marcadores internos.
+[ ] §9 y §12 (texto), Anexo C (defectos) y Anexo E (JMeter): pendientes de
+    Karina; el plan y la matriz ya están en develop.
+[ ] Captura 5.2 del tablero: pendiente de Andrea.
+
 ================================================================================
-FIN DE LA BITÁCORA — FASES 1 A 7 (actualizada el 29/12/2026)
+FIN DE LA BITÁCORA — FASES 1 A 8 (actualizada el 31/12/2026)
 ================================================================================

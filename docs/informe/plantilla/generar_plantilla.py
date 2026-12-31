@@ -62,34 +62,30 @@ SECCIONES = [
     (14, "Recomendaciones"),
 ]
 
+# (título, archivo embebido, documento separado, nota)
 ANEXOS = [
-    ("Anexo A. Plan de pruebas", None, "Pendiente: Karina — docs/pruebas/plan-de-pruebas"),
-    ("Anexo B. Matriz de trazabilidad de casos", None, "Pendiente: Karina — 25+ casos con 9 campos"),
-    ("Anexo C. Registro de defectos", None, "Pendiente: Karina — DEF-001 en adelante"),
-    ("Anexo D. Evidencias", "docs/informe/anexos/anexo-d-evidencias.txt", None),
-    ("Anexo E. Resultados de JMeter", None, "Pendiente: Karina — .jmx y gráficos"),
-    ("Anexo F. Contrato de la API", "docs/informe/anexos/anexo-f-contrato-api.txt", None),
+    (
+        "Anexo A. Plan de Pruebas",
+        None,
+        "docs/pruebas/plan-de-pruebas.md",
+        "Se entrega como documento separado del informe.",
+    ),
+    (
+        "Anexo B. Matriz de trazabilidad de casos de prueba",
+        None,
+        "docs/pruebas/matriz-casos-de-prueba.md",
+        "Se entrega como documento separado del informe.",
+    ),
+    ("Anexo D. Evidencias", "docs/informe/anexos/anexo-d-evidencias.txt", None, None),
+    ("Anexo F. Contrato de la API", "docs/informe/anexos/anexo-f-contrato-api.txt", None, None),
     (
         "Anexo G. Guía de despliegue reproducible",
         "docs/informe/anexos/anexo-g-despliegue.txt",
         None,
+        None,
     ),
 ]
 
-SUBSECCIONES_PENDIENTES = {
-    9: [
-        "9.1 Objetivo y alcance de la V&V",
-        "9.2 Niveles de prueba",
-        "9.3 Técnicas aplicadas",
-        "9.4 Herramientas",
-        "9.5 Criterios de entrada y salida",
-    ],
-    12: [
-        "12.1 Registro de defectos",
-        "12.2 Riesgos y limitaciones conocidas",
-        "12.3 Lecciones aprendidas",
-    ],
-}
 
 INTEGRANTES = [
     ("Alexander Rafael Villalva Dumancela", "DevOps y V&V · líder técnico"),
@@ -624,18 +620,10 @@ def lineas_seccion(numero: int) -> list[str]:
 
 def cuerpo(doc: Document) -> None:
     for numero, titulo in SECCIONES:
+        if numero not in FUENTES:
+            continue
         doc.add_heading(f"{numero}. {titulo}", level=1)
-        if numero in FUENTES:
-            insertar_bloques(doc, lineas_seccion(numero))
-        else:
-            doc.add_paragraph(
-                f"Pendiente: {titulo} — ver docs/informe/informe-consolidado.txt "
-                "para el esqueleto y el presupuesto de extensión.",
-                style="Nota de armado",
-            )
-            for sub in SUBSECCIONES_PENDIENTES[numero]:
-                doc.add_heading(sub, level=2)
-            doc.add_paragraph("[Texto de la sección]", style="Nota de armado")
+        insertar_bloques(doc, lineas_seccion(numero))
 
     doc.add_page_break()
     doc.add_heading("Bibliografía", level=1)
@@ -645,13 +633,13 @@ def cuerpo(doc: Document) -> None:
         "del proyecto y ejecuciones del pipeline citadas en las secciones 8 y 11."
     )
 
-    for titulo, archivo, nota in ANEXOS:
+    for titulo, archivo, separado, nota in ANEXOS:
         doc.add_heading(titulo, level=1)
         if archivo:
             ruta = RAIZ / archivo
             insertar_bloques(doc, ruta.read_text(encoding="utf-8").splitlines())
-        if nota:
-            doc.add_paragraph(f"Fuente: {nota}.", style="Nota de armado")
+        if separado:
+            doc.add_paragraph(f"Contenido en {separado}. {nota}")
 
 
 def main() -> None:

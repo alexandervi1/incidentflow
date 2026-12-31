@@ -4,7 +4,7 @@ Archivos:
 
 | Archivo | Qué es |
 |---|---|
-| `plantilla-informe.docx` | Informe armado: portada, resumen ejecutivo, índice automático, las 12 secciones con contenido, bibliografía y anexos |
+| `plantilla-informe.docx` | Informe armado: portada, resumen ejecutivo, índice automático, las secciones con texto disponible (hoy 12 de 14), bibliografía y anexos |
 | `plantilla/generar_plantilla.py` | Compone el `.docx` a partir de `docs/informe/secciones-*.txt` y de los anexos en `docs/informe/anexos/` |
 | `plantilla/exportar_pdf.ps1` | Exporta el `.docx` a PDF con Word, actualizando antes los campos |
 
@@ -20,7 +20,7 @@ Archivos:
 | Celdas de tabla | Arial 8 pt, encabezado en negrita y repetido al cortar página |
 | Pie de figura | Arial 9 pt cursiva, centrado |
 | Título de tabla | Arial 9 pt negrita, 4 pt antes, sobre la tabla |
-| Notas de armado | Arial 8,5 pt cursiva gris: marcan lo que falta; se borran al final |
+| Notas de armado | Arial 8,5 pt cursiva gris: solo para avisos de captura pendiente |
 
 ## Numeración
 
@@ -35,12 +35,12 @@ Archivos:
    cambian, se editan en la constante de `portada()` del generador y se
    regenera el `.docx`.
 3. El generador inserta cada sección desde su `.txt`, con Título 2, tablas y
-   figuras ya aplicados; solo quedan notas grises en §9 y §12 mientras Karina no
-   entregue. Al entregarlas, se añade el archivo a `FUENTES` y se regenera.
+   figuras ya aplicados. Las secciones sin archivo de origen no se imprimen: no
+   quedan notas internas ni textos de relleno en el PDF.
 4. Si Andrea o Kevin corrigen su `.txt`, se regenera: el `.docx` se reconstruye
    y no se edita a mano.
-5. Revisar el control del esqueleto (`informe-consolidado.txt`) y borrar las
-   notas grises que solo señalaban texto ya incorporado.
+5. Para incorporar §9 y §12 basta crear su `.txt`, añadirlo a `FUENTES` y
+   regenerar; el índice y la numeración se actualizan al exportar.
 6. Exportar a PDF con el script: actualiza índice, campos y numeración.
 
 ## Reglas de figuras y tablas
@@ -58,15 +58,16 @@ Archivos:
 
 ## Extensión
 
-- Cuerpo (secciones 1–14): entre 15 y 20 páginas. Medido en Word: 16 páginas con
-  las 12 secciones disponibles; 17 con §9 y §12 previstas (1 008 palabras).
+- Cuerpo (secciones 1–14): entre 15 y 20 páginas. Medido en Word: 17 páginas con
+  las 12 secciones disponibles; 19 previstas al añadir §9 y §12 (unas 1 000
+  palabras).
 - Preliminares: 2 páginas (resumen en i, índice en ii).
 - Bibliografía y anexos: 4 páginas; no cuentan para el límite.
 
 ## Cómo regenerar
 
 ```bash
-pip install python-docx
+./scripts/setup.sh          # instala backend/requirements-dev.txt (incluye python-docx)
 python docs/informe/plantilla/generar_plantilla.py
 ```
 
@@ -88,13 +89,13 @@ El PDF se genera en `docs/informe/plantilla-informe.pdf`; no se versiona.
 
 - Portada completa: docente, ESPOCH, Facultad de Informática y Electrónica,
   carrera de Software y fecha de entrega, sin marcadores.
-- Word abre y exporta el documento sin reparaciones: 23 páginas y 8 855
-  palabras; el cuerpo ocupa 16 páginas.
-- Simulación con §9 y §12 (1 008 palabras de relleno): 24 páginas físicas y 17
-  de cuerpo, dentro del límite de 20.
+- Word abre y exporta el documento sin reparaciones: 24 páginas y 8 914
+  palabras; el cuerpo ocupa 17 páginas.
+- Con §9 y §12 (unas 1 000 palabras) el cuerpo queda en 19 páginas, dentro del
+  límite de 20.
 - Índice en una sola página, solo con Título 1; incluye bibliografía y anexos.
 - Pie de preliminares `Página i`; pie del cuerpo `Página X de N`.
-- Figuras 2.1, 4.1, 4.2 y 5.1 insertadas con su pie; 5.2 y 6.1–8.1 conservan el
-  pie y una nota de captura pendiente.
+- Figuras 2.1, 4.1, 4.2, 5.1 y 6.1–7.5 insertadas con su pie (12 de 13); solo la
+  5.2 conserva el pie con la nota de captura pendiente.
 - Las 24 tablas llevan título `Tabla N.M` (o `Tabla D.1`/`F.1` en anexos) y se
   citan en el texto: 22 del cuerpo y 2 de anexos.

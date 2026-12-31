@@ -22,7 +22,7 @@ construidas):
   ./scripts/setup.sh     ~5 s (la primera vez, ~17 s incluyendo descargas)
   ./scripts/test.sh      ~6 s (ruff + 51 pruebas + cobertura)
   ./scripts/run.sh prod  ~18 s hasta /health 200
-  caída de la BD         503 tras ~3,8 s (timeout de conexión)
+  caída de la BD         503 al agotarse el timeout (4-9 s medidos)
   recuperación           200 en menos de 1 s tras volver la BD
 
 --------------------------------------------------------------------------------
@@ -81,7 +81,7 @@ Si 8000/8080 están ocupados:
 --------------------------------------------------------------------------------
   docker compose stop db
   curl -sS -w "\nHTTP %{http_code}\n" --max-time 10 http://localhost:8000/health
-    Esperado: 503 {"status":"degraded","database":"error"} tras ~3,8 s
+    Esperado: 503 {"status":"degraded","database":"error"} al agotarse el timeout (4-9 s)
     (el backend espera el timeout de conexión antes de responder).
   docker compose logs --tail=10 backend
     Esperado: event=health_degraded database=error
@@ -117,7 +117,7 @@ develop y manual. Un fallo rompe el pipeline antes de integrar.
   ./scripts/run.sh stop      # detiene también la base de DEV si estaba activa
 
 Tiempo total del ensayo, sin contar la explicación: 1m 40s (pruebas 6 s, stack
-18 s, caída/recuperación 25 s y cierre 2 s); el resto son preguntas.
+18 s, caída/recuperación unos 15 s y cierre 2 s); el resto son preguntas.
 
 --------------------------------------------------------------------------------
 7. CONTINGENCIAS

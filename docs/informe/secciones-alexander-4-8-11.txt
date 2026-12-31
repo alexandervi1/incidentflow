@@ -261,12 +261,14 @@ Tabla 11.2. Pruebas de despliegue ejecutadas y su resultado.
 | 6 | Proxy frontend → backend | `GET :8081/api/health` | 200 con el mismo JSON (Nginx recorta `/api/`) |
 | 7 | Logs estructurados | `docker compose logs backend` | `event=startup env=prod debug=False`, `event=db_ready`, `event=request … status=200 duration_ms=2.4` |
 | 8 | Fallo controlado de la BD | `docker compose stop db` + `GET /health` | 503 `{"status":"degraded","database":"error"}` y log `event=health_degraded` |
-| 9 | Recuperación | `docker compose start db` + `GET /health` | 200 en 2 s, sin reiniciar el backend |
+| 9 | Recuperación | `docker compose start db` + `GET /health` | 200 en menos de 1 s, sin reiniciar el backend |
 | 10 | Detención y persistencia | `docker compose down` + `docker volume ls` | Contenedores y red eliminados; volumen `incidentflow_pgdata` conservado |
 
 Tiempos observados: `up -d --build` completo en 13 s; `/health` respondió en
-1.4–2.4 ms con la BD sana; la comprobación fallida tardó 3 828 ms antes de
-devolver 503 (incluye el timeout de conexión); la recuperación fue de 2 s.
+1,4–2,4 ms con la BD sana. La caída se detecta cuando se agota el timeout de
+conexión: entre 4 y 9 s según la corrida (3 828 ms en la primera medición y
+8 930 ms en la segunda). La recuperación, al volver la base, fue automática e
+inmediata: menos de 1 s, sin reiniciar el backend.
 
 11.3 Relación con los requerimientos no funcionales
 

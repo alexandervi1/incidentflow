@@ -31,9 +31,10 @@ entorno sin tocar el código.
 - El backend en PROD arranca solo con secretos reales: `docker compose up` se
   ejecutó con un `.env` generado con `DB_PASSWORD` y `SECRET_KEY` aleatorias
   (`.env` está en `.gitignore`).
-- La recuperación tras detener la BD fue automática: `/health` pasó de 503
-  `degraded` a 200 `ok` en menos de 1 s, sin reiniciar el backend. La medición
-  del 30/12 dio 503 a los 3,8 s de detener la base.
+- La caída se detecta cuando se agota el timeout de conexión: 3,8 s en la corrida
+  del 30/12 y 8,9 s en la del 31/12. La recuperación tras volver la BD fue
+  automática: `/health` pasó de 503 `degraded` a 200 `ok` en menos de 1 s, sin
+  reiniciar el backend.
 
 ## Cómo usarlas
 

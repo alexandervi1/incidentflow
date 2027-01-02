@@ -124,8 +124,8 @@ docs/             guías, bitácoras, informe y evidencias
   Alembic.
 - `/metrics` guarda contadores en memoria: se reinician con el proceso y no se
   agregarían entre varias réplicas.
-- El frontend aún no contiene la interfaz (ver §11.4); su contenedor sirve la
-  página por defecto de Nginx mientras se completa esa tarea.
+- El frontend se publica como archivos estáticos servidos por Nginx con proxy
+  hacia `/api/*`; no incluye un servidor de aplicación propio.
 
 
 8. CI/CD

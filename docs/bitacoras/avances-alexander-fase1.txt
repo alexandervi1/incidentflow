@@ -265,9 +265,19 @@ quedan a validación de esa persona antes de firmarse.
     Anexos C y E embebidos; las figuras de anexo (E.1, E.2) ahora se insertan.
 [X] Anexo D ampliado con D-20 a D-25 (tablero final, casos de sistema y
     negativos, JMeter y las tres evidencias de Kevin).
-[X] Medición final: 29 páginas, cuerpo de 19 (límite 20), 11 334 palabras, 15
+[X] Medición final: 30 páginas, cuerpo de 19 (límite 20), 11 474 palabras, 15
     figuras y 29 tablas, sin notas internas.
-[ ] Release nuevo a main con §9, §12 y los anexos C y E.
+[X] PR #41 (integración) y PR #42 (release): `develop` y `main` en `4c4ccca`,
+    con §9, §12 y los anexos C y E; pipeline verde en ambos.
+[X] Revisión contra las instrucciones de la docente (PDF del 03/01):
+    - Matriz: la fila de ejemplo `CP-XXX` decía «Pendiente» y se contaba como
+      caso en los filtros; ahora dice que es ejemplo y no cuenta.
+    - §4.6 decía que el frontend no tenía interfaz; eliminado.
+    - CP-S06 (usabilidad) y CP-S07 (alcance de compatibilidad) añadidos a la
+      matriz (35 casos); §9.2, §12.2 y Anexo D actualizados.
+    - Borrador de Anexo C (ocho campos) y Anexo E (representatividad y punto
+      de degradación) en docs/pruebas/borrador-anexo-c-y-e-para-karina.md,
+      pendiente de firma de Karina.
 
 ================================================================================
 FIN DE LA BITÁCORA — FASES 1 A 9 (actualizada el 02/01/2027)

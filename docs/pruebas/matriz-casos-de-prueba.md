@@ -1,8 +1,8 @@
 # Matriz de casos de prueba y trazabilidad — IncidentFlow (Anexo B)
 
-**Responsable:** Karina Elizabeth Moreno Cadena · **Fecha:** 01/01/2027 · **Versión:** 2.0 (consolidación de ejecución).
+**Responsable:** Karina Elizabeth Moreno Cadena · **Fecha:** 01/01/2027 · **Versión:** 2.1 (consolidación de ejecución, CP-S06 y CP-S07).
 
-33 casos: 13 unitarios, 6 de integración, 5 de sistema, 4 negativos/límite y 5 de POO. La cantidad de filas representa casos documentados, no el número de pruebas parametrizadas que ejecuta pytest. Todos los IDs y resultados esperados de unitarias, integración y POO se basan en la sección 10 del aporte de Kevin; los casos de sistema y negativos son propuestas derivadas de RF y reglas. RNF07 aplica a todas las filas. La columna de resultado obtenido se completa con fecha, commit, ejecución y ruta de evidencia; no se atribuyen como propios los resultados reportados por compañeros.
+35 casos: 13 unitarios, 6 de integración, 7 de sistema, 4 negativos/límite y 5 de POO. La cantidad de filas representa casos documentados, no el número de pruebas parametrizadas que ejecuta pytest. Todos los IDs y resultados esperados de unitarias, integración y POO se basan en la sección 10 del aporte de Kevin; los casos de sistema y negativos son propuestas derivadas de RF y reglas. RNF07 aplica a todas las filas. La columna de resultado obtenido se completa con fecha, commit, ejecución y ruta de evidencia; no se atribuyen como propios los resultados reportados por compañeros.
 
 Estados: Pendiente (sin evidencia de ejecución), Bloqueado (falta precondición), Aprobado o Fallido (según resultado respaldado por evidencia). La ejecución puede ser propia o del equipo; se identifica su procedencia en cada caso. Se emplearon datos ficticios. No se incluyen tokens ni contraseñas en las evidencias.
 
@@ -39,9 +39,9 @@ Estados: Pendiente (sin evidencia de ejecución), Bloqueado (falta precondición
 | CP-I05 | RF06, RF08, RF09, Regla 6 | Verificar FK, filtros y borrado | Admin autenticado; usuarios e incidencias | responsable_id y filtros | Asignar; filtrar; eliminar como admin; consultar tablas | Relación válida, filtros correctos, historial dependiente eliminado en cascada | EV-CI: caso informado como aprobado en §10; respaldo del run 52869054534. Consolidado 01/01/2027. | Aprobado (equipo) |
 | CP-I06 | RF03, RF09 | Comprobar rollback transaccional | BD aislada; fallo de historial inducido en prueba | Incidencia válida | Provocar fallo al confirmar historial; verificar BD | 500 y ninguna fila huérfana | EV-CI: caso informado como aprobado en §10; respaldo del run 52869054534. Consolidado 01/01/2027. | Aprobado (equipo) |
 
-## Sistema y funcionales (5)
+## Sistema y funcionales (7)
 
-Precondición común: interfaz integrada, backend y BD saludables; datos ficticios preparados. La interfaz quedó integrada (PR #29 y #31); se ejecutaron los cinco casos utilizando la interfaz y, cuando corresponde, la API para consultar historial y filtros.
+Precondición común: interfaz integrada, backend y BD saludables; datos ficticios preparados. La interfaz quedó integrada (PR #29 y #31); se ejecutaron los siete casos utilizando la interfaz y, cuando corresponde, la API para consultar historial y filtros. CP-S06 y CP-S07 son revisiones sobre las mismas ejecuciones (usabilidad y alcance de compatibilidad), añadidas para cubrir los criterios de la Actividad 5.
 
 | ID | Requerimiento | Objetivo | Precondiciones | Datos de entrada | Procedimiento | Resultado esperado | Resultado obtenido | Estado |
 |---|---|---|---|---|---|---|---|---|
@@ -50,6 +50,8 @@ Precondición común: interfaz integrada, backend y BD saludables; datos fictici
 | CP-S03 | RF05, RF06 | Actualizar y asignar responsable | Incidencia modificable; usuario registrado | Nuevo título, responsable existente | Editar título y asignar desde interfaz; recargar | Los cambios se muestran y persisten | EV-LOCAL (01/01/2027; `0e04a6c`): Título actualizado a Fallo de impresora administrativa y responsable Usuario QA Karina asignado; los cambios permanecen visibles tras recarga y sin asignar pasa a 0. Evidencia: [CP-S03](../evidencias/CP-S03.png). | Aprobado |
 | CP-S04 | RF07, RF09 | Gestionar estados y consultar historial | Incidencia creada | en_proceso, resuelta, cerrada y reapertura | Cambiar estados desde interfaz y revisar historial | Estado visible actualizado; cambios y reapertura registrados | EV-LOCAL (01/01/2027; `0e04a6c`): Transiciones pendiente → en_proceso → resuelta → cerrada → en_proceso (reapertura) visibles en interfaz; historial consultado mediante GET /api/incidencias/1/historial, con siete registros que incluyen cambios de estado y reapertura. Evidencias: [estados](../evidencias/CP-S04-estados.png), [reapertura](../evidencias/CP-S04-reapertura.png), [historial JSON](../evidencias/CP-S04-historial.json). | Aprobado |
 | CP-S05 | RF08, RF10 | Buscar, filtrar y verificar panel | Datos semilla con conteos conocidos | Texto, prioridad, estado, responsable | Aplicar filtros; comparar lista y panel con datos semilla | Solo registros coincidentes; indicadores coherentes | EV-LOCAL (01/01/2027; `0e04a6c`): Con dos incidencias: total 2, resueltas 50 %, sin asignar 1, promedio 0,21 h. Filtros por texto impresora, prioridad media y estado resuelta devuelven únicamente ID 1; filtro por responsable_id=1 verificado también mediante API. Evidencias: [indicadores](../evidencias/CP-S05-indicadores.png), [filtros](../evidencias/CP-S05-filtros.png), [API JSON](../evidencias/CP-S05-filtros.json). | Aprobado |
+| CP-S06 | RF01, RF02, RF03, RF04 | Revisar usabilidad de los flujos ejecutados (mensajes y retroalimentación) | Interfaz integrada; ejecuciones de CP-S01 a CP-S05 y de CP-N01 a CP-N03 | Capturas de CP-S01 a CP-S05, CP-N03 y de la interfaz (`ui-01` a `ui-03`) | Recorrer las pantallas de los flujos ejecutados y revisar mensajes, etiquetas y retroalimentación | Mensajes de error que nombran la causa; cualquier hallazgo de retroalimentación registrado | EV-LOCAL (01/01/2027; `0e04a6c`): Los mensajes de validación observados en CP-N01, CP-N02 y CP-N03 indican la causa del rechazo (título obligatorio, prioridades admitidas, reabrir la incidencia cerrada). Hallazgo: tras cerrar sesión, el mensaje «Sesión iniciada» permanece visible hasta recargar (CP-S01, §12.2). Evidencias: [logout](../evidencias/CP-S01-logout.png), [cierre rechazado](../evidencias/CP-N03.png), [login](../imagenes/ui-01-login.png), [listado](../imagenes/ui-02-listado.png), [formulario](../imagenes/ui-03-formulario.png). | Aprobado |
+| CP-S07 | RNF04, RF04 | Delimitar la compatibilidad del entorno evaluado | Interfaz integrada; stack PROD por Docker Compose | Capturas de CP-S01 a CP-S05 y `ui-01` a `ui-03` | Identificar navegador y entorno de las ejecuciones de sistema y registrar los entornos no evaluados | Interfaz operativa en el entorno usado; límites declarados | EV-LOCAL (01/01/2027; `0e04a6c`): La interfaz se usó en el navegador de escritorio de las estaciones del equipo sobre el stack de Docker Compose; no se registró navegador ni versión, ni se ejecutó una matriz de navegadores o dispositivos móviles (excluidos en §9.1). Se declara como limitación en §12.2. Evidencias: [CP-S02](../evidencias/CP-S02.png), [indicadores](../evidencias/CP-S05-indicadores.png), [listado](../imagenes/ui-02-listado.png). | Aprobado (alcance declarado) |
 
 ## Negativas y valores límite (4)
 
@@ -74,7 +76,7 @@ Precondición común: interfaz integrada, backend y BD saludables; datos fictici
 
 | ID | Requerimiento | Objetivo | Precondiciones | Datos de entrada | Procedimiento | Resultado esperado | Resultado obtenido | Estado |
 |---|---|---|---|---|---|---|---|---|
-| CP-XXX | RF/RNF/regla | Qué se verifica | Ambiente y datos previos | Valores ficticios | Pasos reproducibles | Comportamiento observable | Fecha, commit, resultado y evidencia | Pendiente |
+| CP-XXX | RF/RNF/regla | Qué se verifica | Ambiente y datos previos | Valores ficticios | Pasos reproducibles | Comportamiento observable | Fecha, commit, resultado y evidencia | — (fila de ejemplo, no cuenta en el consolidado) |
 
 ## Fuente y control
 
@@ -86,11 +88,11 @@ Fuentes: docs/guias/plan-de-trabajo---karina-moreno-solo-v-v.txt; docs/informe/s
 |---|---:|---:|---:|---:|---|
 | Unitarias | 13 | 13 | 0 | 0 | EV-CI |
 | Integración | 6 | 6 | 0 | 0 | EV-CI |
-| Sistema y funcionales | 5 | 5 | 0 | 0 | EV-LOCAL |
+| Sistema y funcionales | 7 | 7 | 0 | 0 | EV-LOCAL |
 | Negativas y límite | 4 | 4 | 0 | 0 | EV-LOCAL |
 | POO | 5 | 5 | 0 | 0 | EV-CI |
-| **Total** | **33** | **33** | **0** | **0** | **24 EV-CI + 9 EV-LOCAL** |
+| **Total** | **35** | **35** | **0** | **0** | **24 EV-CI + 11 EV-LOCAL** |
 
-Los 33 casos documentados cuentan con resultados aprobados según la evidencia local y la evidencia automatizada referenciada del equipo. La matriz distingue los casos de la cantidad de pruebas parametrizadas: 51 ejecuciones de pruebas unitarias/API/POO y 6 de integración se reportan en §10. La observación visual de CP-S01 no modifica el resultado de autenticación y se recomienda tratarla como mejora de retroalimentación de la interfaz.
+Los 35 casos documentados cuentan con resultados aprobados según la evidencia local y la evidencia automatizada referenciada del equipo. La matriz distingue los casos de la cantidad de pruebas parametrizadas: 51 ejecuciones de pruebas unitarias/API/POO y 6 de integración se reportan en §10. La observación visual de CP-S01 no modifica el resultado de autenticación y se recomienda tratarla como mejora de retroalimentación de la interfaz.
 
-Las pruebas de rendimiento RNF02 se documentan por separado en el [Anexo E](../informe/anexos/anexo-e-jmeter.txt); no se suman como filas adicionales a los 33 casos. Las ejecuciones locales se limitan a los datos y el entorno descritos; no sustituyen las evidencias de CI.
+Las pruebas de rendimiento RNF02 se documentan por separado en el [Anexo E](../informe/anexos/anexo-e-jmeter.txt); no se suman como filas adicionales a los 35 casos. Las ejecuciones locales se limitan a los datos y el entorno descritos; no sustituyen las evidencias de CI.

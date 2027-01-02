@@ -81,7 +81,7 @@ El proyecto contiene tres ambientes que hacen uso de un mismo código y solo
 cambian las variables de entorno: DEV para programar y depurar, TEST para las
 pruebas automatizadas y PROD para la demostración final en Docker. El módulo
 backend/app/config.py lee esas variables al arrancar y decide la base de datos,
-el nivel de logs y el modo depuración.
+el nivel de logs y el modo de depuración.
 
 6.1 Diferencias entre ambientes
 

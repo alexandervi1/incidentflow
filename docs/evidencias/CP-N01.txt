@@ -1,0 +1,2 @@
+{"detail":"No se permite registrar una incidencia sin título"}
+HTTP 422

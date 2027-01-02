@@ -1,0 +1,43 @@
+9. ESTRATEGIA DE VERIFICACIÓN Y VALIDACIÓN
+
+9.1 Objetivo y alcance
+
+La estrategia de verificación y validación de IncidentFlow se estableció para comprobar el cumplimiento de los requerimientos funcionales, las reglas de negocio y los criterios no funcionales definidos. La verificación se orientó a comprobar la coherencia entre el diseño, el código y el contrato de la API; la validación, a confirmar que los componentes integrados respondieran a los escenarios de uso previstos. El alcance comprende la autenticación, gestión de incidencias, asignación de responsables, historial, indicadores, persistencia, disponibilidad y rendimiento. Se utilizaron ambientes aislados y datos ficticios. Se excluyeron las aplicaciones móviles, las notificaciones y las integraciones externas. El Anexo A contiene el Plan de Pruebas y el Anexo B, la matriz de trazabilidad.
+
+9.2 Niveles de prueba
+
+Las pruebas unitarias comprobaron individualmente las validaciones del dominio, los servicios, la configuración y el contrato HTTP. Las pruebas orientadas a objetos verificaron estados, excepciones e interacciones entre el gestor y el repositorio. Las pruebas de integración comprobaron la comunicación con PostgreSQL, la persistencia de usuarios e incidencias, la integridad referencial y la atomicidad del historial. La validación de sistema incluyó registro, inicio y cierre de sesión, creación, modificación, asignación, transiciones y búsqueda de incidencias, además del panel de indicadores. Se incorporaron pruebas negativas y de límites para verificar el rechazo de entradas inválidas y operaciones no permitidas.
+
+La matriz registra 33 casos, diferenciados de las 51 pruebas unitarias, de API y POO y las 6 de integración reportadas por el equipo. Los nueve casos de sistema y negativos se ejecutaron localmente sobre la versión 0e04a6c mediante la interfaz y la API. Los 24 casos restantes se respaldan con la sección 10 y el run 52869054534, sin atribuir su ejecución a una nueva corrida individual.
+
+9.3 Técnicas aplicadas
+
+Se utilizaron técnicas de caja negra, particiones de equivalencia y análisis de valores límite para seleccionar datos representativos de entradas válidas e inválidas. Las reglas relacionadas con estados se verificaron mediante transiciones, incluyendo la reapertura de incidencias cerradas. Se emplearon técnicas de caja blanca para comprobar ramas de decisión mediante pruebas y aserciones sobre métodos del dominio, complementadas con cobertura de líneas. La simulación del repositorio permitió aislar dependencias y verificar interacciones. Las pruebas de regresión se incorporaron después de corregir defectos. Para RNF02 se ejecutó una prueba de carga con 20 usuarios durante 180 segundos y tres escalones independientes de estrés con 20, 40 y 60 usuarios. Los reportes se conservan en el Anexo E.
+
+9.4 Herramientas
+
+Se utilizaron pytest y pytest-cov para automatizar pruebas y medir cobertura; MagicMock, para simular dependencias; FastAPI TestClient, para verificar la API; PostgreSQL 16, para integración; y el navegador y curl, para validar los flujos finales y conservar evidencias. Apache JMeter 5.6.3 permitió medir latencia, percentiles, throughput y errores. Docker Compose proporcionó un entorno reproducible y GitHub Actions automatizó la verificación continua. Git permitió vincular cambios, resultados, evidencias y correcciones.
+
+9.5 Criterios de entrada y salida
+
+La entrada exigió requerimientos revisados, contrato disponible, código actualizado, dependencias instaladas, datos ficticios, matriz definida e infraestructura operativa. La salida estableció aprobación del 100 % de los casos planificados, cobertura de líneas mínima del 80 %, ausencia de defectos críticos abiertos, pipeline satisfactorio y p95 inferior a 2 segundos para RNF02. Los escenarios de estrés deben documentar cualquier degradación observada. Los resultados, incluida la cobertura del 98,53 %, se detallan en la sección 10 del informe; la evidencia se consolida en los anexos B, C, D y E.
+
+12. PROBLEMAS ENCONTRADOS
+
+12.1 Registro de defectos
+
+Durante el desarrollo de IncidentFlow se identificaron seis defectos que afectaban la seguridad, las validaciones, la integridad de los datos y la presentación de la interfaz. El Anexo C registra su descripción, severidad, corrección y commit asociado, diferenciando la modificación realizada de la evidencia de verificación posterior.
+
+Los defectos DEF-001 y DEF-002 correspondieron al inicio del ambiente PROD con secretos de ejemplo y a la aceptación de fechas futuras de registro. Se incorporaron validaciones estrictas de configuración y controles temporales. El DEF-003 estuvo relacionado con el tratamiento ambiguo de fecha_resolucion nula mediante PUT; se estableció su rechazo explícito. El DEF-004 afectaba el promedio de resolución al considerar incidencias no resueltas; se ajustó el cálculo. El DEF-005 comprometía la atomicidad de la incidencia y su historial; se unificó la transacción y se aseguró la confirmación antes de responder. El DEF-006 se manifestó cuando Nginx servía su página predeterminada en lugar de IncidentFlow; se integraron las vistas y se corrigió la publicación de archivos del frontend.
+
+Las correcciones se documentaron en los commits 0add5d8, 5a4fbcf, a18c704 y 29d05ba. La matriz conserva la trazabilidad de las pruebas relacionadas; las correcciones no se confunden con una nueva ejecución de todos los casos.
+
+12.2 Riesgos y limitaciones conocidas
+
+La integración tardía de la interfaz representó un riesgo para la planificación, puesto que inicialmente impedía validar los flujos completos. Su incorporación permitió ejecutar los casos de sistema y negativos. Durante el despliegue local se encontró una incompatibilidad entre la sintaxis de env_file y Docker Compose 2.18.1; se adaptó temporalmente la configuración local sin modificar la lógica del sistema.
+
+Como observación de usabilidad, después del cierre de sesión permaneció visible el mensaje anterior de inicio de sesión hasta recargar la página, aunque se exigió autenticación para volver a acceder. Se recomienda corregir esta retroalimentación visual en una revisión posterior. Asimismo, la evaluación de rendimiento se limitó al listado paginado, datos ficticios y un entorno local compartido por el generador de carga y el sistema. Los resultados no permiten establecer la capacidad máxima ni extrapolar el comportamiento a infraestructura de producción.
+
+12.3 Lecciones aprendidas
+
+La experiencia permitió reconocer que la calidad debe comprobarse desde el inicio del desarrollo, combinando validaciones aisladas, integración y escenarios reales. Resultó importante mantener la información de pruebas sincronizada con el código, separar ambientes y conservar evidencias vinculadas a cada versión. La revisión de defectos mostró la necesidad de comprobar regresiones antes del cierre. Finalmente, el trabajo colaborativo y el registro transparente del apoyo de inteligencia artificial permitieron distinguir los resultados efectivamente ejecutados de los aportados por otros integrantes.

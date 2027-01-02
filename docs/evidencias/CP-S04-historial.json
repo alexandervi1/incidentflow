@@ -1,0 +1,58 @@
+[
+    {
+        "id": 1,
+        "incidencia_id": 1,
+        "usuario_id": 1,
+        "accion": "creacion",
+        "detalle": "Incidencia creada: Fallo de impresora",
+        "fecha": "2027-01-02T04:06:43.422269"
+    },
+    {
+        "id": 2,
+        "incidencia_id": 1,
+        "usuario_id": 1,
+        "accion": "asignacion",
+        "detalle": "responsable: \u00e2\u20ac\u201d -> 1 (Usuario QA Karina)",
+        "fecha": "2027-01-02T04:08:55.680386"
+    },
+    {
+        "id": 3,
+        "incidencia_id": 1,
+        "usuario_id": 1,
+        "accion": "actualizacion",
+        "detalle": "titulo: Fallo de impresora -> Fallo de impresora administrativa",
+        "fecha": "2027-01-02T04:09:12.142818"
+    },
+    {
+        "id": 4,
+        "incidencia_id": 1,
+        "usuario_id": 1,
+        "accion": "cambio_estado",
+        "detalle": "estado: pendiente -> en_proceso",
+        "fecha": "2027-01-02T04:10:37.121059"
+    },
+    {
+        "id": 5,
+        "incidencia_id": 1,
+        "usuario_id": 1,
+        "accion": "cambio_estado",
+        "detalle": "estado: en_proceso -> resuelta",
+        "fecha": "2027-01-02T04:10:53.307788"
+    },
+    {
+        "id": 6,
+        "incidencia_id": 1,
+        "usuario_id": 1,
+        "accion": "cambio_estado",
+        "detalle": "estado: resuelta -> cerrada",
+        "fecha": "2027-01-02T04:10:56.255845"
+    },
+    {
+        "id": 7,
+        "incidencia_id": 1,
+        "usuario_id": 1,
+        "accion": "reapertura",
+        "detalle": "estado: cerrada -> en_proceso",
+        "fecha": "2027-01-02T04:16:17.483970"
+    }
+]

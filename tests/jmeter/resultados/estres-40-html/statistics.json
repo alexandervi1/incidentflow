@@ -1,0 +1,34 @@
+{
+  "Total" : {
+    "transaction" : "Total",
+    "sampleCount" : 2072,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 121.13079150579165,
+    "medianResTime" : 64.0,
+    "minResTime" : 7.0,
+    "maxResTime" : 600.0,
+    "pct1ResTime" : 320.0,
+    "pct2ResTime" : 371.3499999999999,
+    "pct3ResTime" : 548.9699999999998,
+    "throughput" : 35.67124608339359,
+    "receivedKBytesPerSec" : 393.95129097372865,
+    "sentKBytesPerSec" : 13.446387683779225
+  },
+  "GET listado de incidencias RF04" : {
+    "transaction" : "GET listado de incidencias RF04",
+    "sampleCount" : 2072,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 121.13079150579165,
+    "medianResTime" : 64.0,
+    "minResTime" : 7.0,
+    "maxResTime" : 600.0,
+    "pct1ResTime" : 320.0,
+    "pct2ResTime" : 371.3499999999999,
+    "pct3ResTime" : 548.9699999999998,
+    "throughput" : 35.67124608339359,
+    "receivedKBytesPerSec" : 393.95129097372865,
+    "sentKBytesPerSec" : 13.446387683779225
+  }
+}

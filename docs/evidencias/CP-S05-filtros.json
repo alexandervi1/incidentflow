@@ -1,0 +1,13 @@
+[
+    {
+        "id": 1,
+        "titulo": "Fallo de impresora administrativa",
+        "descripcion": "La impresora del \u00c3\u00a1rea administrativa no responde.",
+        "prioridad": "media",
+        "estado": "resuelta",
+        "fecha_registro": "2027-01-02T04:06:43.302248",
+        "fecha_resolucion": "2027-01-02T04:19:09.542947",
+        "creador_id": 1,
+        "responsable_id": 1
+    }
+]

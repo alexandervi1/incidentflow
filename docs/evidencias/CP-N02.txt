@@ -1,0 +1,2 @@
+{"detail":"La prioridad debe ser baja, media, alta o crítica"}
+HTTP 422

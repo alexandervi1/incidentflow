@@ -38,3 +38,63 @@ Archivos preparados:
 - docs/bitacoras/bitacora-karina-2026-12-29.txt
 
 Revisión humana: pendiente de Karina.
+
+============================================================
+ACTUALIZACIÓN DE BITÁCORA — CIERRE DE V&V
+Fecha: 01/01/2027 - 02/01/2027
+Responsable: Karina Elizabeth Moreno Cadena
+Herramienta: ChatGPT
+
+Seguimiento del 29/12/2026:
+- Se revisó y publicó el Plan de Pruebas y la matriz inicial.
+- Se abrió el Pull Request #28 hacia develop el 29/12/2026.
+- El PR fue integrado posteriormente mediante el commit 06e35d1.
+- La indicación anterior de que no se había creado un PR
+  correspondía al momento inicial de redacción de la bitácora.
+
+Actividades realizadas:
+- Actualización de la rama personal desde develop.
+- Consolidación de seis defectos reales en el Anexo C,
+  utilizando los commits de corrección como respaldo.
+- Despliegue local del sistema mediante Docker Compose.
+- Ejecución de cinco casos de sistema y cuatro casos negativos
+  y de valores límite.
+- Obtención de evidencias mediante capturas de pantalla
+  y consultas a la API.
+- Ejecución de pruebas de carga con 20 usuarios durante
+  180 segundos y estrés con 20, 40 y 60 usuarios en JMeter.
+- Generación de reportes HTML y archivos CSV.
+- Elaboración del Anexo E y gráficos de rendimiento.
+- Actualización de la matriz de los 33 casos de prueba.
+
+Aporte de la IA:
+- Orientación para configurar el ambiente de pruebas.
+- Apoyo en la elaboración del archivo JMX y comandos.
+- Interpretación y consolidación de resultados reales.
+- Generación de gráficos y documentación de evidencias.
+- Apoyo en la actualización de la matriz y los anexos.
+
+Validación humana:
+- Karina ejecutó las pruebas funcionales, negativas y de
+  rendimiento en su equipo local.
+- Los nueve casos ejecutados se respaldan con evidencias
+  almacenadas en docs/evidencias/.
+- Se utilizó como referencia el commit 0e04a6c.
+- Los 24 casos restantes se respaldan mediante los resultados
+  automatizados del equipo y el run 52869054534.
+- No se atribuyen a Karina ejecuciones automatizadas ajenas.
+- Los resultados de rendimiento provienen de JMeter;
+  no se generaron datos de ejecución ficticios.
+- No se incluyen contraseñas, tokens ni secretos.
+
+Cierre documental — 02/01/2027:
+- Elaboración de las secciones 9 y 12 del informe con apoyo
+  de ChatGPT, a partir del Plan de Pruebas y las evidencias.
+- Consolidación de la estrategia de verificación y validación,
+  problemas encontrados, riesgos y lecciones aprendidas.
+- Se respetó el presupuesto de 576 palabras para la sección 9
+  y 432 palabras para la sección 12, incluidos los encabezados.
+- Archivo: docs/informe/secciones-karina-9-12.txt.
+- La revisión final de la redacción y su integración al
+  informe corresponde a los integrantes responsables.
+============================================================

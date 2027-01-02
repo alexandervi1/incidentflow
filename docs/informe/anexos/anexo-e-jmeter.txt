@@ -76,7 +76,7 @@ Tabla E.2. Resultados del listado con 20 usuarios durante 180 segundos.
 El p95 fue de 163,40 ms, equivalente a 0,1634 s: se cumple el umbral de
 2000 ms del RNF02. No se observaron errores durante esta ejecución.
 
-Figura 10.2. Resultados de la prueba de carga con 20 usuarios.
+Figura E.1. Resultados de la prueba de carga con 20 usuarios.
 Archivo: docs/imagenes/figura-10-2-carga.png.
 
 E.4 Resultados de las pruebas de estrés
@@ -105,7 +105,7 @@ escenarios el p95 permaneció por debajo de 2000 ms y no se registraron
 solicitudes fallidas. Los tres escalones permitieron observar el rendimiento
 bajo mayor concurrencia, sin identificar saturación dentro del rango evaluado.
 
-Figura 10.3. Comparación del rendimiento en los escalones de estrés.
+Figura E.2. Comparación del rendimiento en los escalones de estrés.
 Archivo: docs/imagenes/figura-10-3-estres.png.
 
 E.5 Evidencias y reproducibilidad

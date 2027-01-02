@@ -20,8 +20,8 @@ contenizado reproducible.
 | Pipeline CI/CD | **Verde**, 4 jobs y 9 etapas | [run en develop](https://github.com/alexandervi1/incidentflow/actions/runs/52864647337) |
 | Despliegue con Docker Compose | **Verificado**, incluida caída y recuperación de la base | `docs/evidencias/docker-04-logs-y-fallo.txt` |
 | Frontend | **Operativo**: login/registro, tablero de incidencias con filtros, formulario de alta/edición, cambio de estado, asignación, KPIs y cierre de sesión | `frontend/`, capturas en `docs/imagenes/ui-*.png` |
-| Pruebas de sistema y JMeter | Pendientes del plan de pruebas | — |
-| Informe técnico | Secciones 1–8, 10, 11, 13 y 14, bibliografía y anexos A, B, D, F y G; faltan §9 y §12 | `docs/informe/` |
+| Pruebas de sistema y JMeter | **Completas**: 5 casos de sistema y 4 negativos/límite con evidencia, y carga de 20 usuarios con p95 de 163,40 ms (límite 2 000 ms) | `tests/jmeter/`, `docs/evidencias/CP-*` |
+| Informe técnico | **14 secciones** y anexos A–G; 30 páginas con cuerpo de 19 | `docs/informe/` |
 
 ---
 
@@ -102,7 +102,8 @@ incidentflow/
 ├── tools/                    # capturas_terminal.py: figuras de terminal del informe
 ├── tests/
 │   ├── unit/                 # Unitarias, POO y API con pytest
-│   └── integration/          # CP-I01..CP-I06 contra PostgreSQL
+│   ├── integration/          # CP-I01..CP-I06 contra PostgreSQL
+│   └── jmeter/               # Plan de carga y resultados (CSV y statistics.json)
 ├── .github/workflows/ci-cd.yml  # Pipeline de 9 etapas
 ├── compose.yaml              # db + backend + frontend con healthchecks
 ├── docs/
@@ -119,8 +120,8 @@ incidentflow/
 └── README.md
 ```
 
-`tests/jmeter/` se añadirá cuando Karina entregue el plan de pruebas y los
-scripts de carga.
+Los informes HTML de JMeter no se versionan: se regeneran desde el `.jmx` y los
+CSV, y solo se conservan las métricas resumidas de cada escenario.
 
 ---
 

@@ -1,0 +1,149 @@
+================================================================================
+ANEXO E. PRUEBAS DE CARGA Y ESTRÉS CON JMETER
+Proyecto Integrador IncidentFlow — Grupo 6
+Responsable: Karina Elizabeth Moreno Cadena
+Fecha de ejecución: sesión iniciada el 01/01/2027 (hora local de Ecuador)
+Versión del código evaluada: 0e04a6c (develop)
+================================================================================
+
+E.1 Objetivo y criterio de aceptación
+
+Evaluar el rendimiento del listado de incidencias (RF04) y obtener evidencia
+del cumplimiento del requisito no funcional RNF02. El criterio establecido
+es que el percentil 95 del tiempo de respuesta sea inferior a 2 segundos
+(2000 ms) con 20 usuarios concurrentes durante 180 segundos. Adicionalmente,
+se realizan escenarios de estrés de 20, 40 y 60 usuarios para observar el
+comportamiento ante el incremento de concurrencia.
+
+El percentil 95 (p95) indica un tiempo de respuesta que aproximadamente el
+95 % de las solicitudes no supera. Se registran también el promedio, el
+máximo, el throughput y el porcentaje de errores.
+
+E.2 Ambiente y configuración
+
+La evaluación se ejecutó en un entorno local Windows con Apache JMeter 5.6.3,
+OpenJDK 25, Docker 24.0.2 y Docker Compose 2.18.1. El despliegue local en modo
+PROD contiene frontend Nginx, backend FastAPI y PostgreSQL 16. Se utilizó
+una base de datos de prueba con incidencias ficticias y autenticación Bearer.
+Por compatibilidad con la versión local de Compose se adaptó temporalmente
+la sintaxis de env_file; no se modificó la lógica de la aplicación.
+
+Tabla E.1. Configuración de los escenarios de rendimiento.
+
+| Parámetro | Carga | Estrés |
+|---|---|---|
+| Método y recurso | GET /api/incidencias?limite=50 | GET /api/incidencias?limite=50 |
+| Servidor | http://localhost:8080 | http://localhost:8080 |
+| Usuarios virtuales | 20 | 20, 40 y 60 (ejecuciones independientes) |
+| Duración | 180 s | 60 s por escalón |
+| Ramp-up | 1 s | 1 s |
+| Pausa por hilo | 1000 ms | 1000 ms |
+| Autenticación | Bearer (token de prueba) | Bearer (token de prueba) |
+| Validación | Código HTTP 200 | Código HTTP 200 |
+| Modo de ejecución | No gráfico (CLI) | No gráfico (CLI) |
+
+El plan parametrizable se conserva en tests/jmeter/listado-incidencias.jmx.
+Los usuarios corresponden a hilos virtuales autenticados mediante un token
+de prueba compartido; no representan cuentas independientes. El token se
+proporciona mediante la variable de entorno INCIDENTFLOW_QA_TOKEN y no
+forma parte del archivo JMX ni debe incorporarse al repositorio.
+
+Recursos del ambiente de ejecución:
+- Procesador: Intel Core i5-10300H @ 2,50 GHz.
+- Núcleos físicos: 4.
+- Procesadores lógicos: 8.
+- Recursos disponibles para Docker: 8 CPU y 6,07 GiB de RAM.
+
+E.3 Resultados de la prueba de carga
+
+Tabla E.2. Resultados del listado con 20 usuarios durante 180 segundos.
+
+| Métrica | Resultado |
+|---|---|
+| Solicitudes procesadas | 3383 |
+| Solicitudes con error | 0 |
+| Porcentaje de errores | 0,00 % |
+| Tiempo promedio | 46,29 ms |
+| Mediana | 27,00 ms |
+| Tiempo mínimo | 7,00 ms |
+| Tiempo máximo | 380,00 ms |
+| Percentil 90 | 107,00 ms |
+| Percentil 95 | 163,40 ms |
+| Percentil 99 | 276,16 ms |
+| Throughput | 19,02 solicitudes/s |
+| Evaluación RNF02 | Aprobado |
+
+El p95 fue de 163,40 ms, equivalente a 0,1634 s: se cumple el umbral de
+2000 ms del RNF02. No se observaron errores durante esta ejecución.
+
+Figura E.1. Resultados de la prueba de carga con 20 usuarios.
+Archivo: docs/imagenes/figura-10-2-carga.png.
+
+E.4 Resultados de las pruebas de estrés
+
+Tabla E.3. Comparación de los tres escalones de concurrencia.
+
+| Métrica | 20 usuarios | 40 usuarios | 60 usuarios |
+|---|---:|---:|---:|
+| Solicitudes procesadas | 1082 | 2072 | 3083 |
+| Solicitudes con error | 0 | 0 | 0 |
+| Porcentaje de errores | 0,00 % | 0,00 % | 0,00 % |
+| Tiempo promedio (ms) | 59,56 | 121,13 | 126,73 |
+| Mediana (ms) | 30,00 | 64,00 | 70,00 |
+| Tiempo mínimo (ms) | 6,00 | 7,00 | 7,00 |
+| Tiempo máximo (ms) | 386,00 | 600,00 | 775,00 |
+| Percentil 90 (ms) | 164,00 | 320,00 | 311,00 |
+| Percentil 95 (ms) | 256,55 | 371,35 | 346,80 |
+| Percentil 99 (ms) | 373,00 | 548,97 | 647,96 |
+| Throughput (solicitudes/s) | 18,82 | 35,67 | 53,17 |
+| Comparación con el umbral RNF02 | Cumple | Cumple | Cumple |
+
+Con el incremento de usuarios se elevó el tiempo promedio y también el
+throughput. El mayor p95 se registró con 40 usuarios (371,35 ms), mientras
+que el mayor tiempo máximo se produjo con 60 (775 ms). En todos los
+escenarios el p95 permaneció por debajo de 2000 ms y no se registraron
+solicitudes fallidas. Los tres escalones permitieron observar el rendimiento
+bajo mayor concurrencia, sin identificar saturación dentro del rango evaluado.
+
+Figura E.2. Comparación del rendimiento en los escalones de estrés.
+Archivo: docs/imagenes/figura-10-3-estres.png.
+
+E.5 Evidencias y reproducibilidad
+
+Los cuatro escenarios se respaldan mediante los archivos CSV originales y las
+métricas que JMeter consolidó en cada corrida, en tests/jmeter/resultados/:
+
+| Escenario | Archivo CSV | Métricas consolidadas |
+|---|---|---|
+| Carga 20 | carga-20.csv | carga-20-html/statistics.json |
+| Estrés 20 | estres-20.csv | estres-20-html/statistics.json |
+| Estrés 40 | estres-40.csv | estres-40-html/statistics.json |
+| Estrés 60 | estres-60.csv | estres-60-html/statistics.json |
+
+El informe HTML completo de JMeter se regenera con el plan y los CSV; sus
+dependencias web (jQuery, Bootstrap y flot) no se versionan para no inflar el
+repositorio. Cada carpeta conserva statistics.json, fuente de las métricas
+consolidadas y de los gráficos. Los CSV conservan las muestras individuales
+y sus marcas temporales. verificacion.csv corresponde a una corrida breve
+de comprobación y no forma parte de los cuatro escenarios de evaluación.
+
+Para reproducir las pruebas, levantar el sistema local, disponer de datos
+de prueba y exportar un token válido en INCIDENTFLOW_QA_TOKEN. Ejecutar
+el plan JMX en modo no gráfico con los parámetros usuarios, duracion,
+rampup y pausa_ms. Los reportes deben generarse en rutas nuevas o vacías,
+para no sobrescribir los resultados originales. No publicar el token ni el
+archivo .env.
+
+E.6 Conclusión y limitaciones
+
+En total se procesaron 9620 solicitudes en los cuatro escenarios formales,
+sin errores. La prueba de carga acredita el cumplimiento del RNF02 en las
+condiciones evaluadas; los tres escenarios de estrés también mantienen
+el p95 por debajo de 2 segundos. Los resultados corresponden al equipo,
+conjunto de datos, paginación y patrón de solicitudes usados en esta prueba.
+No permiten generalizar el rendimiento a otros tamaños de base de datos,
+mezclas de operaciones, servidores remotos o niveles ilimitados de carga.
+La ejecución local y el generador de carga en el mismo equipo pueden
+introducir competencia por recursos. No se ha medido la capacidad máxima
+del sistema.
+================================================================================

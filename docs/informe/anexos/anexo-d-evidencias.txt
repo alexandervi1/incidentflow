@@ -34,13 +34,19 @@ Tabla D.1. Evidencias del proyecto, archivo y sección donde se citan.
 | D-17 | Frontend servido por Nginx | Capturas D-14 a D-16 sobre `http://localhost:8080` | Pantallas reales con el proxy `/api/*`, sin abrir el backend directamente | §4.3, §11.3 |
 | D-18 | Salidas de terminal | `docs/imagenes/figura-6-1` a `figura-7-3` (PNG) y `tools/capturas_terminal.py` | Ejecución real de `setup.sh`, `test.sh`, `run.sh dev`, `run.sh prod` y `run.sh stop`, compuesta desde la transcripción | §6.1–6.3, §7.1–7.3 |
 | D-19 | Run 52683014933 | `docs/imagenes/figura-7-4-pipeline.png` y `figura-7-5-artifacts.png` | Cuatro jobs en verde, 1 m 28 s y los tres artifacts del run | §7.4–7.5 |
+| D-20 | Tablero al cierre | `docs/imagenes/figura-5-2-tablero-cierre.png` | Tarjetas #5, #8, #10 y #11 en HECHO; captura del 02/01 | §5.2, figura 5.2 |
+| D-21 | Casos de sistema | `docs/evidencias/CP-S01-login.png`, `CP-S01-logout.png`, `CP-S02.png`, `CP-S03.png`, `CP-S04-*.png`, `CP-S04-historial.json`, `CP-S05-*.png`, `CP-S05-filtros.json` | Flujos de registro, alta, asignación, estados con historial, filtros e indicadores ejecutados por QA | Anexo B, CP-S01 a CP-S05 |
+| D-22 | Casos negativos y límite | `docs/evidencias/CP-N01.txt`, `CP-N02.txt`, `CP-N03.png`, `CP-N04-limite200.txt` y `CP-N04-limite201.txt` | Rechazos 422 y 409, y límite de paginación 200/201 | Anexo B, CP-N01 a CP-N04 |
+| D-23 | JMeter: plan y muestras | `tests/jmeter/listado-incidencias.jmx` y `tests/jmeter/resultados/*.csv` | Carga de 20 usuarios y escalones de 20, 40 y 60, sin errores | Anexo E |
+| D-24 | JMeter: métricas y gráficos | `tests/jmeter/resultados/*-html/statistics.json`, `docs/imagenes/figura-10-2-carga.png` y `figura-10-3-estres.png` | p95 de 163,40 ms en carga y 346,80–371,35 ms en estrés, todos bajo 2 s | Anexo E, figuras E.1 y E.2 |
+| D-25 | Mapas del backend para la defensa | `docs/imagenes/evidencia-kevin-swagger-endpoints.png`, `evidencia-kevin-logs-backend.png`, `evidencia-kevin-pull-request.png` | Endpoints en Swagger, log estructurado y flujo de Pull Request | Defensa |
 
-D.3 Evidencias pendientes de captura
+D.3 Evidencias pendientes
 
-Solo queda una figura sin imagen: la 5.2 (tablero al cierre), que depende del
-estado del tablero del equipo. Las figuras 6.1–6.3 y 7.1–7.5 ya están
-generadas a partir de ejecuciones reales y del run 52683014933. Los gráficos de
-JMeter (§10.3) siguen pendientes del plan de pruebas.
+Ya está capturada la figura 5.2 y los gráficos de JMeter están en `docs/imagenes/`.
+Las figuras 6.1–6.3 y 7.1–7.3 son capturas de terminal tomadas por el equipo del
+backend; `tools/capturas_terminal.py` las regenera si hace falta, sobrescribiendo
+los mismos archivos.
 
 La cobertura está capturada en `cobertura-10-1.png`, pero su reporte redondea a
 99 % mientras el texto de §10.5 cita 98,53 % con dos decimales: si se inserta

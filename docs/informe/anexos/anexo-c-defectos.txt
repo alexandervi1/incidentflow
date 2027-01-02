@@ -1,0 +1,41 @@
+================================================================================
+ANEXO C. REGISTRO DE DEFECTOS
+Proyecto Integrador IncidentFlow — Grupo 6
+Responsable: Karina Elizabeth Moreno Cadena
+Fecha de consolidación: 01/01/2027
+================================================================================
+
+C.1 Registro de defectos corregidos
+
+La Tabla C.1 consolida seis defectos identificados durante el desarrollo y las
+correcciones documentadas en el historial de Git. La severidad se clasifica
+según el impacto funcional, de seguridad e integridad de los datos.
+Los seis se encuentran corregidos según los commits citados; la verificación
+de una ejecución posterior se conserva en la matriz y sus evidencias.
+
+Tabla C.1. Registro de defectos y trazabilidad de las correcciones.
+
+| DEF | Descripción | Severidad | Corrección | Commit |
+|---|---|---|---|---|
+| DEF-001 | El ambiente PROD permitía iniciar con secretos de ejemplo o una configuración de base de datos no válida. | Crítica | Se impide el inicio sin SECRET_KEY propia, con DB_PASSWORD de ejemplo o sin PostgreSQL; se generan claves aleatorias para la configuración de PROD. | 0add5d8, 5a4fbcf |
+| DEF-002 | La creación de incidencias aceptaba una fecha de registro futura. | Alta | Se valida fecha_registro y se rechaza una fecha futura que supere la tolerancia de cinco minutos; se incorpora CP-U11. | 0add5d8 |
+| DEF-003 | La actualización mediante PUT con fecha_resolucion: null era ignorada, dejando una semántica ambigua respecto de la resolución. | Media | Se rechaza explícitamente el valor null con HTTP 422; la fecha se limpia mediante un cambio de estado, no mediante PUT. Se incorpora CP-U12. | 0add5d8 |
+| DEF-004 | El promedio de tiempo de resolución consideraba incidencias que aún no se encontraban resueltas. | Media | Se ajusta el cálculo para considerar exclusivamente incidencias resueltas o cerradas; se verifica con CP-U07c. | 5a4fbcf |
+| DEF-005 | La incidencia y su historial podían escribirse sin atomicidad, con riesgo de persistencia parcial ante un error. | Alta | Se utiliza flush y una transacción por solicitud con confirmación antes de responder; ante fallo de persistencia se revierte la operación completa. | 0add5d8, 5a4fbcf |
+| DEF-006 | El frontend servía la página predeterminada de Nginx en lugar de la aplicación IncidentFlow. | Alta | Se integran las vistas de autenticación e incidencias, lógica y estilos mediante PR #29; se ajusta el Dockerfile para publicar exclusivamente los archivos de la aplicación mediante PR #31. | a18c704, 29d05ba |
+
+C.2 Trazabilidad y seguimiento
+
+Las correcciones se localizan en el historial de develop. Los identificadores
+abreviados se corresponden con los commits de validación del backend,
+persistencia e indicadores, e integración del frontend. Para DEF-003, el
+mensaje de 0add5d8 confirma que el valor null era ignorado antes del cambio;
+no se afirma que se borrara la fecha sin evidencia de ese comportamiento.
+
+Evidencias relacionadas: CP-U07c, CP-U11, CP-U12, CP-I06, pruebas de
+configuración estricta, sección 10 del informe y capturas del frontend en
+el Anexo D. El estado "corregido" describe la modificación incorporada;
+la matriz registra independientemente el resultado de las pruebas.
+
+Fuente: historial Git de develop, consultado en 0e04a6c.
+================================================================================

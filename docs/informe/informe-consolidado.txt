@@ -43,21 +43,19 @@ A.2 Estado por sección
 | 6 | Infraestructura y ambientes | Kevin | LISTO — `secciones-kevin-3-6-7-10.txt` | 576 | 1,2 |
 | 7 | Automatización | Kevin | LISTO — `secciones-kevin-3-6-7-10.txt` | 593 | 1,3 |
 | 8 | CI/CD | Alexander | LISTO — `secciones-alexander-4-8-11.txt` | 764 | 1,6 |
-| 9 | Estrategia de V&V | Karina | PENDIENTE — insumos listos: plan (`docs/pruebas/plan-de-pruebas.md`) y matriz (Anexo B); falta el texto de la sección | 0 | 1,2 |
-| 10 | Resultados de pruebas | Kevin + Karina | PARCIAL — cuerpo en `secciones-kevin…`; matriz y JMeter pendientes | 974 | 2,1 |
+| 9 | Estrategia de V&V | Karina | LISTO — `secciones-karina-9-12.txt` | 576 | 1,3 |
+| 10 | Resultados de pruebas | Kevin + Karina | LISTO — `secciones-kevin-3-6-7-10.txt`; matriz en Anexo B y JMeter en Anexo E | 974 | 2,1 |
 | 11 | Verificación del despliegue | Alexander | LISTO — `secciones-alexander-4-8-11.txt` | 845 | 1,8 |
-| 12 | Problemas encontrados | Karina | PENDIENTE | 0 | 0,9 |
+| 12 | Problemas encontrados | Karina | LISTO — `secciones-karina-9-12.txt` y Anexo C | 430 | 1,0 |
 | 13 | Conclusiones | Andrea | LISTO — `secciones-andrea-1-2-5-13-14.txt` | 361 | 0,8 |
 | 14 | Recomendaciones | Andrea | LISTO — `secciones-andrea-1-2-5-13-14.txt` | 225 | 0,5 |
-| — | Bibliografía y anexos | Alexander | Bibliografía y anexos A, B, D, F y G LISTOS; C y E pendientes de Karina | — | aparte |
+| — | Bibliografía y anexos | Alexander | Bibliografía y anexos A–G LISTOS | — | aparte |
 
-Totales: 12 secciones escritas con 7 698 palabras. Medido en Word con el
-generador (`plantilla-informe.docx`): el cuerpo ocupa 17 páginas y el documento
-completo 24, ya con las ocho figuras de ambientes, scripts y pipeline. Con §9
-(576 palabras) y §12 (432) el cuerpo queda en 18 páginas y el documento en 25
-físicas (portada, preliminares, bibliografía y anexos incluidos). La columna
-"Págs. objetivo" es orientativa: el control real es la medición en Word y el
-máximo de 20 páginas de cuerpo.
+Totales: las 14 secciones están escritas con 8 704 palabras. Medido en Word con
+el generador (`plantilla-informe.docx`): el cuerpo ocupa **19 páginas** y el
+documento completo **30**, con 15 figuras y 29 tablas. La columna "Págs.
+objetivo" es orientativa: el control real es la medición en Word y el máximo de
+20 páginas de cuerpo; el margen actual es de una página.
 
 A.3 Presupuesto de extensión
 
@@ -102,14 +100,14 @@ A.5 Mapa de figuras y tablas
 | 4.1 | Diagrama de contenedores y red | LISTO: `docs/diagramas/figura-4-1-contenedores.png` |
 | 4.2 | Flujo de una petición (Nginx → API → BD) | LISTO: `docs/diagramas/figura-4-2-flujo-peticion.png` |
 | 5.1 | Tablero Kanban inicial | LISTO: `docs/imagenes/captura-1-kanban-inicial.jpeg` |
-| 5.2 | Tablero al cierre o reunión de equipo | ÚNICA PENDIENTE (Andrea): `figura-5-2-tablero-cierre.png` |
+| 5.2 | Tablero al cierre o reunión de equipo | LISTO: `figura-5-2-tablero-cierre.png` (tarjetas #5, #8, #10 y #11 en HECHO) |
 | 6.1–6.3 | Ambientes DEV, TEST y PROD | LISTO: `figura-6-1`, `6-2` y `6-3-*.png`, generadas desde la salida real de los scripts |
 | 7.1–7.3 | Ejecución de `setup.sh`, `test.sh` y `run.sh stop` | LISTO: `figura-7-1`, `7-2` y `7-3-*.png` |
 | 7.4–7.5 | Pipeline en verde y artifacts | LISTO: capturas del run 52683014933 (`figura-7-4`, `7-5-*.png`) |
-| 9.1 | Pirámide o mapa de la estrategia de pruebas | PENDIENTE (Karina) |
+| 9.1 | Pirámide o mapa de la estrategia de pruebas | NO SE INCLUYE: §9 explica los niveles en texto y en la Tabla 9.1 |
 | 10.1 | Reporte de cobertura HTML | Capturado en `docs/imagenes/cobertura-10-1.png`; §10.5 no incluye figura |
 | 10.2 | Matriz de trazabilidad | Va al Anexo B; en el cuerpo solo el resumen |
-| 10.3 | Gráficos JMeter de carga y estrés | PENDIENTE (Karina) |
+| E.1–E.2 | Gráficos JMeter de carga y estrés | LISTO: figuras E.1 y E.2 en el Anexo E |
 | 11.1–11.5 | Build, stack, salud, caída/recuperación y `down` | Evidencias `.txt` citadas en §11.6 (`docs/evidencias/docker-0*.txt`); no se insertan como figura |
 
 Toda figura del cuerpo necesita pie y referencia en el texto. Doce de las trece
@@ -122,27 +120,25 @@ A.6 Anexos
 |---|---|---|---|
 | 0 | Plantilla y armado del documento (márgenes, tipografía, portada, secciones y anexos) | LISTO: `plantilla-informe.docx`, `portada-y-plantilla.txt` y `plantilla/generar_plantilla.py`, que compone todo desde los `.txt` | Alexander |
 | A | Plan de Pruebas (9 puntos) | LISTO: `docs/pruebas/plan-de-pruebas.md` (v1.0 del 29/12, revisado el 31/12) | Karina |
-| B | Matriz de trazabilidad 25+ casos (CP-U01…U12, CP-I01…I06, CP-OO01…OO05, sistema y negativas) | LISTO: `docs/pruebas/matriz-casos-de-prueba.md` (33 casos; CP-N04 aprobado, el resto por ejecutar) | Karina |
-| C | Registro de defectos (DEF-001…) | Por crear | Karina |
+| B | Matriz de trazabilidad 25+ casos (CP-U01…U12, CP-I01…I06, CP-OO01…OO05, sistema y negativas) | LISTO: `docs/pruebas/matriz-casos-de-prueba.md` (33 casos con resultados) | Karina |
+| C | Registro de defectos (DEF-001…) | LISTO: `docs/informe/anexos/anexo-c-defectos.txt` | Karina |
 | D | Evidencias: índice de las salidas de Docker, pipeline, pruebas y diagramas, con las capturas pendientes listadas | LISTO: `docs/informe/anexos/anexo-d-evidencias.txt` | Alexander |
-| E | JMeter: `.jmx`, reportes y gráficos de carga y estrés | Por crear | Karina |
+| E | JMeter: `.jmx`, reportes y gráficos de carga y estrés | LISTO: `docs/informe/anexos/anexo-e-jmeter.txt` y `tests/jmeter/` | Karina |
 | F | Contrato de la API: endpoints, códigos de respuesta, valores permitidos y reglas | LISTO: `docs/informe/anexos/anexo-f-contrato-api.txt` (fuente: `backend/README.md`) | Alexander, sobre Kevin |
 | G | Guía de despliegue reproducible | LISTO: `docs/informe/anexos/anexo-g-despliegue.txt` | Alexander |
 
 A.7 Bloqueos del armado
 
-1. **Captura 5.2**: única figura sin imagen. Depende del estado del tablero del
-   equipo; se guarda como `docs/imagenes/figura-5-2-tablero-cierre.png`.
-2. **Material de Karina**: Plan de Pruebas y matriz recibidos (Anexos A y B).
-   Faltan el texto de §9 y §12, el registro de defectos (Anexo C), JMeter
-   (Anexo E) y los resultados de los 5 casos de sistema y 4 negativos/límite.
-3. **Pruebas de sistema y negativas**: la interfaz ya está integrada; los casos
-   están desbloqueados y solo falta ejecutarlos y registrar el resultado de cada
-   uno en la matriz.
-4. **Resueltos**: frontend servido por Nginx con sus vistas, capturas 6.1–6.3 y
-   7.1–7.5, diagramas 2.1/4.1/4.2, anexos A, B, D, F y G, y numeración de tablas.
-5. **PR final**: el PR #22 (`develop → main`) está abierto, verde y sin
-   conflictos; se mergea cuando entren §9 y §12.
+1. **Ninguno pendiente de terceros.** Andrea entregó la captura 5.2 (PR #38),
+   Kevin las capturas 6.1–7.3 y sus tres evidencias (PR #40), y Karina §9, §12,
+   los Anexos C y E, JMeter y los resultados de los nueve casos de sistema y
+   negativos (PR #39).
+2. **Resuelto en esta fase**: interfaz servida por Nginx, 15 figuras insertadas,
+   Tabla 7.1 con la fila de `run.sh` completa, JMeter sin dependencias web
+   versionadas y §10 sin contradicción con la matriz.
+3. **Release**: el PR #22 se mergeó el 31/12 (`db590c6`); con este material hace
+   falta un release nuevo (`develop → main`) para que el PDF entregado incluya
+   §9, §12 y los anexos C y E.
 
 A.8 Calendario de armado (hito 3: 02/01, entrega 03/01)
 
@@ -150,9 +146,9 @@ A.8 Calendario de armado (hito 3: 02/01, entrega 03/01)
 |---|---|---|
 | 29/12 | PR #29, #30 y #31: vistas del frontend, corrección de KPIs y XSS, y ajustes de §13.3 y §14.2 | Hecho |
 | 30/12 | Capturas 6.1–6.3 y 7.1–7.5, anexos D y F, numeración de tablas, Anexo G y portada completa | Hecho |
-| 31/12 | Consolidar §9 y §12 cuando lleguen; anexos A, C y E; control de A.5 y PDF final | Pendiente de Karina |
-| 01/01 | Revisión cruzada: cifras contra `develop`, ortografía y numeración | Pendiente |
-| 02/01 | Ensayo de defensa con el documento final y el pipeline en vivo | Pendiente |
+| 31/12 | Release a `main` con §1–§8 y §10–§14 | Hecho (`db590c6`) |
+| 02/01 | Recepción de §9 y §12, Anexos C y E, captura 5.2 y capturas de terminal; integración y verificación de JMeter | Hecho |
+| 02/01 | PDF definitivo con las 14 secciones y los siete anexos, y release nuevo | En curso |
 | 03/01 | PR `develop → main` y entrega | Pendiente |
 
 

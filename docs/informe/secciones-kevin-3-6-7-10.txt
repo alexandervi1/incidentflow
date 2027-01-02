@@ -33,9 +33,10 @@ Tabla 3.1. Requerimientos funcionales, endpoint y clase responsable.
 | RF09   | Historial de cambios           | GET /incidencias/{id}/historial            | RegistroHistorial, GestorIncidencias.obtener_historial |
 | RF10   | Panel de indicadores           | GET /indicadores                           | GestorIncidencias.calcular_indicadores              |
 
-El primer usuario registrado recibe el rol de administrador y los siguientes el
-rol estándar. Pasar una incidencia de "cerrada" a otro estado equivale a
-reabrirla y queda registrado en el historial como "reapertura".
+El primer usuario que se registra es el que tiene el rol de administrador y los
+siguientes tendrán el rol estándar. Pasar una incidencia de "cerrada" a un
+estado diferente es equivalente a abrirla de nuevo y queda registrado en el
+historial como reapertura.
 
 3.2 Reglas de negocio
 
@@ -76,9 +77,9 @@ Tabla 3.3. Requerimientos no funcionales y evidencia de cumplimiento.
 
 6. INFRAESTRUCTURA Y AMBIENTES
 --------------------------------------------------------------------------------
-El proyecto tiene tres ambientes que usan el mismo código y cambian solo por
-variables de entorno: DEV para programar y depurar, TEST para las pruebas
-automatizadas y PROD para la demostración final en Docker. El módulo
+El proyecto contiene tres ambientes que hacen uso de un mismo código y solo
+cambian las variables de entorno: DEV para programar y depurar, TEST para las
+pruebas automatizadas y PROD para la demostración final en Docker. El módulo
 backend/app/config.py lee esas variables al arrancar y decide la base de datos,
 el nivel de logs y el modo de depuración.
 
@@ -157,7 +158,7 @@ Tabla 7.1. Scripts implementados: uso y comportamiento.
 | Script   | Uso                              | Qué hace                                                                 |
 |----------|----------------------------------|--------------------------------------------------------------------------|
 | setup.sh | ./scripts/setup.sh               | Verifica Python >= 3.10, crea .venv, instala backend/requirements-dev.txt, crea .env.dev desde la plantilla y verifica Docker y Docker Compose |
-| run.sh   | ./scripts/run.sh dev|prod|stop   | dev: levanta PostgreSQL de DEV, espera a que acepte conexiones e inicia la API con recarga automática. prod: crea .env con claves aleatorias si no existe, valida compose.yaml, levanta db, backend y frontend, y espera hasta 60 s a que /health responda. stop: detiene los contenedores (también la BD de DEV) y conserva los volúmenes |
+| run.sh   | `./scripts/run.sh dev|prod|stop` | dev: levanta PostgreSQL de DEV, espera a que acepte conexiones e inicia la API con recarga automática. prod: crea .env con claves aleatorias si no existe, valida compose.yaml, levanta db, backend y frontend, y espera hasta 60 s a que /health responda. stop: detiene los contenedores (también la BD de DEV) y conserva los volúmenes |
 | test.sh  | ./scripts/test.sh                | Carga el ambiente TEST, ejecuta ruff y pytest, exige cobertura >= 80 % y genera reportes en htmlcov/ (HTML, XML y JUnit) |
 
 7.2 Requisitos que cumplen los scripts

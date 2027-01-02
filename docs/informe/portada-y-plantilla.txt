@@ -58,11 +58,10 @@ Archivos:
 
 ## Extensión
 
-- Cuerpo (secciones 1–14): entre 15 y 20 páginas. Medido en Word: 17 páginas con
-  las 12 secciones disponibles; 19 previstas al añadir §9 y §12 (unas 1 000
-  palabras).
+- Cuerpo (secciones 1–14): entre 15 y 20 páginas. Medido en Word: 19 con las 14
+  secciones.
 - Preliminares: 2 páginas (resumen en i, índice en ii).
-- Bibliografía y anexos: 4 páginas; no cuentan para el límite.
+- Bibliografía y anexos: 8 páginas; no cuentan para el límite.
 
 ## Cómo regenerar
 
@@ -89,13 +88,11 @@ El PDF se genera en `docs/informe/plantilla-informe.pdf`; no se versiona.
 
 - Portada completa: docente, ESPOCH, Facultad de Informática y Electrónica,
   carrera de Software y fecha de entrega, sin marcadores.
-- Word abre y exporta el documento sin reparaciones: 24 páginas y 8 914
-  palabras; el cuerpo ocupa 17 páginas.
-- Con §9 y §12 (unas 1 000 palabras) el cuerpo queda en 19 páginas, dentro del
-  límite de 20.
+- Word abre y exporta el documento sin reparaciones: 30 páginas y 11 474
+  palabras; el cuerpo ocupa 19 páginas, dentro del límite de 20.
 - Índice en una sola página, solo con Título 1; incluye bibliografía y anexos.
 - Pie de preliminares `Página i`; pie del cuerpo `Página X de N`.
-- Figuras 2.1, 4.1, 4.2, 5.1 y 6.1–7.5 insertadas con su pie (12 de 13); solo la
-  5.2 conserva el pie con la nota de captura pendiente.
-- Las 24 tablas llevan título `Tabla N.M` (o `Tabla D.1`/`F.1` en anexos) y se
-  citan en el texto: 22 del cuerpo y 2 de anexos.
+- Las 15 figuras insertadas con su pie: 2.1, 4.1, 4.2, 5.1, 5.2, 6.1–6.3,
+  7.1–7.5 y E.1–E.2.
+- Las 29 tablas llevan título `Tabla N.M` (o letra de anexo, como `C.1` o `E.3`)
+  y se citan en el texto.

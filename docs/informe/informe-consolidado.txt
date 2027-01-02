@@ -120,7 +120,7 @@ A.6 Anexos
 |---|---|---|---|
 | 0 | Plantilla y armado del documento (márgenes, tipografía, portada, secciones y anexos) | LISTO: `plantilla-informe.docx`, `portada-y-plantilla.txt` y `plantilla/generar_plantilla.py`, que compone todo desde los `.txt` | Alexander |
 | A | Plan de Pruebas (9 puntos) | LISTO: `docs/pruebas/plan-de-pruebas.md` (v1.0 del 29/12, revisado el 31/12) | Karina |
-| B | Matriz de trazabilidad 25+ casos (CP-U01…U12, CP-I01…I06, CP-OO01…OO05, sistema y negativas) | LISTO: `docs/pruebas/matriz-casos-de-prueba.md` (33 casos con resultados) | Karina |
+| B | Matriz de trazabilidad 25+ casos (CP-U01…U12, CP-I01…I06, CP-OO01…OO05, sistema y negativas) | LISTO: `docs/pruebas/matriz-casos-de-prueba.md` (35 casos con resultados) | Karina |
 | C | Registro de defectos (DEF-001…) | LISTO: `docs/informe/anexos/anexo-c-defectos.txt` | Karina |
 | D | Evidencias: índice de las salidas de Docker, pipeline, pruebas y diagramas, con las capturas pendientes listadas | LISTO: `docs/informe/anexos/anexo-d-evidencias.txt` | Alexander |
 | E | JMeter: `.jmx`, reportes y gráficos de carga y estrés | LISTO: `docs/informe/anexos/anexo-e-jmeter.txt` y `tests/jmeter/` | Karina |
@@ -131,8 +131,8 @@ A.7 Bloqueos del armado
 
 1. **Ninguno pendiente de terceros.** Andrea entregó la captura 5.2 (PR #38),
    Kevin las capturas 6.1–7.3 y sus tres evidencias (PR #40), y Karina §9, §12,
-   los Anexos C y E, JMeter y los resultados de los nueve casos de sistema y
-   negativos (PR #39).
+   los Anexos C y E, JMeter y los resultados de los once casos de sistema y
+   negativos (PR #39; CP-S06 y CP-S07 añadidos después).
 2. **Resuelto en esta fase**: interfaz servida por Nginx, 15 figuras insertadas,
    Tabla 7.1 con la fila de `run.sh` completa, JMeter sin dependencias web
    versionadas y §10 sin contradicción con la matriz.
@@ -209,7 +209,7 @@ PARTE B — ESQUELETO POR SECCIÓN
 9. ESTRATEGIA DE V&V — Karina · PENDIENTE · 576 palabras
    Insumos disponibles: `docs/pruebas/plan-de-pruebas.md` (§1–9 del plan) y la
    matriz. El texto de la sección se deriva de ahí; cifras a coordinar con §10
-   (51 unitarias, 6 de integración, 33 casos de matriz, 98,53 % de cobertura).
+   (51 unitarias, 6 de integración, 35 casos de matriz, 98,53 % de cobertura).
    9.1 Objetivo de la verificación y validación en el proyecto.
    9.2 Niveles: unitarias, POO, API, integración, sistema, negativas/límite,
        rendimiento (JMeter) — con la cantidad real de cada nivel.

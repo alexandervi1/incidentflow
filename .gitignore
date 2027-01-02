@@ -14,3 +14,8 @@ htmlcov/
 .DS_Store
 *.jtl
 docs/informe/plantilla-informe.pdf
+
+# Informes HTML de JMeter: se regeneran; solo se versionan las metricas
+# resumidas (statistics.json) y los CSV.
+tests/jmeter/resultados/*-html/*
+!tests/jmeter/resultados/*-html/statistics.json

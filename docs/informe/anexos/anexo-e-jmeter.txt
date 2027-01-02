@@ -110,17 +110,19 @@ Archivo: docs/imagenes/figura-10-3-estres.png.
 
 E.5 Evidencias y reproducibilidad
 
-Los cuatro escenarios se respaldan mediante los archivos CSV originales y
-los informes HTML generados por JMeter, en tests/jmeter/resultados/:
+Los cuatro escenarios se respaldan mediante los archivos CSV originales y las
+métricas que JMeter consolidó en cada corrida, en tests/jmeter/resultados/:
 
-| Escenario | Archivo CSV | Punto de entrada del informe HTML |
+| Escenario | Archivo CSV | Métricas consolidadas |
 |---|---|---|
-| Carga 20 | carga-20.csv | carga-20-html/index.html |
-| Estrés 20 | estres-20.csv | estres-20-html/index.html |
-| Estrés 40 | estres-40.csv | estres-40-html/index.html |
-| Estrés 60 | estres-60.csv | estres-60-html/index.html |
+| Carga 20 | carga-20.csv | carga-20-html/statistics.json |
+| Estrés 20 | estres-20.csv | estres-20-html/statistics.json |
+| Estrés 40 | estres-40.csv | estres-40-html/statistics.json |
+| Estrés 60 | estres-60.csv | estres-60-html/statistics.json |
 
-Cada carpeta HTML contiene statistics.json, fuente de las métricas
+El informe HTML completo de JMeter se regenera con el plan y los CSV; sus
+dependencias web (jQuery, Bootstrap y flot) no se versionan para no inflar el
+repositorio. Cada carpeta conserva statistics.json, fuente de las métricas
 consolidadas y de los gráficos. Los CSV conservan las muestras individuales
 y sus marcas temporales. verificacion.csv corresponde a una corrida breve
 de comprobación y no forma parte de los cuatro escenarios de evaluación.

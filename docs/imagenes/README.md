@@ -3,6 +3,10 @@
 Imágenes que acompañan al informe y a la defensa. Los diagramas están en
 `docs/diagramas/`; aquí van las capturas de pantalla.
 
+Las capturas de terminal 6.1–6.3 y 7.1–7.3 son del equipo del backend, tomadas en
+Codespaces. `tools/capturas_terminal.py` las regenera desde la salida real de los
+scripts y sobrescribe los mismos nombres si se reejecuta.
+
 El generador inserta una figura en el `.docx` si encuentra un archivo cuyo
 nombre empiece por `figura-<sección>-<número>-`, en `docs/imagenes/` o en
 `docs/diagramas/`. No hace falta tocar el texto ni el pie: basta dejar el

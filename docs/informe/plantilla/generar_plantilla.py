@@ -43,6 +43,8 @@ FUENTES = {
     5: "secciones-andrea-1-2-5-13-14.txt",
     13: "secciones-andrea-1-2-5-13-14.txt",
     14: "secciones-andrea-1-2-5-13-14.txt",
+    9: "secciones-karina-9-12.txt",
+    12: "secciones-karina-9-12.txt",
 }
 
 SECCIONES = [
@@ -76,7 +78,9 @@ ANEXOS = [
         "docs/pruebas/matriz-casos-de-prueba.md",
         "Se entrega como documento separado del informe.",
     ),
+    ("Anexo C. Registro de defectos", "docs/informe/anexos/anexo-c-defectos.txt", None, None),
     ("Anexo D. Evidencias", "docs/informe/anexos/anexo-d-evidencias.txt", None, None),
+    ("Anexo E. Pruebas de carga y estrés", "docs/informe/anexos/anexo-e-jmeter.txt", None, None),
     ("Anexo F. Contrato de la API", "docs/informe/anexos/anexo-f-contrato-api.txt", None, None),
     (
         "Anexo G. Guía de despliegue reproducible",
@@ -338,7 +342,7 @@ SECCION = re.compile(r"^(\d+)\.\s+[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ0-9\s,()/&+:�
 SUBTITULO = re.compile(r"^(?:([A-Z])\.(\d+)|(\d+)\.(\d+))\s+(\S.*)$")
 BULLET = re.compile(r"^-\s+")
 NUMERADA = re.compile(r"^\d+\.\s+")
-FIGURA = re.compile(r"^Figura\s+(\d+)\.(\d+)\.\s*(.*)$")
+FIGURA = re.compile(r"^Figura\s+([A-Z0-9]+)\.(\d+)\.\s*(.*)$")
 PIE_TABLA = re.compile(r"^Tabla\s+[A-Z0-9]+\.\d+\.")
 TOKENS = re.compile(r"(\*\*[^*]+\*\*|`[^`]+`)")
 RUTA_IMAGEN = re.compile(r"([\w./-]+\.(?:png|jpe?g))")
@@ -458,7 +462,7 @@ def agregar_tabla(doc: Document, cabecera: list[str], filas: list[list[str]]) ->
     hueco.paragraph_format.line_spacing = 1.0
 
 
-def imagen_para(numero: int, inciso: int, pie: str) -> Path | None:
+def imagen_para(numero: str, inciso: str, pie: str) -> Path | None:
     encontrada = RUTA_IMAGEN.search(pie)
     if encontrada:
         ruta = RAIZ / encontrada.group(1)
@@ -481,7 +485,7 @@ def limpiar_pie(texto: str) -> str:
     return texto.replace("`", "").rstrip()
 
 
-def agregar_figura(doc: Document, numero: int, inciso: int, pie: str) -> None:
+def agregar_figura(doc: Document, numero: str, inciso: str, pie: str) -> None:
     ruta = imagen_para(numero, inciso, pie)
     if ruta is None:
         parrafo(doc, limpiar_pie(pie), estilo="Pie de figura")
@@ -564,7 +568,7 @@ def insertar_bloques(doc: Document, lineas: list[str]) -> None:
             while i < len(lineas) and not es_marca(lineas[i]):
                 pie.append(lineas[i].strip())
                 i += 1
-            agregar_figura(doc, int(figura.group(1)), int(figura.group(2)), " ".join(pie))
+            agregar_figura(doc, figura.group(1), figura.group(2), " ".join(pie))
             continue
         if desnuda.startswith("|"):
             volcar()

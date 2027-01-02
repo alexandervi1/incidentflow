@@ -1,5 +1,5 @@
 ================================================================================
-BITÁCORA PERSONAL DE AVANCES — ALEXANDER — FASES 1 A 8
+BITÁCORA PERSONAL DE AVANCES — ALEXANDER — FASES 1 A 9
 Proyecto Integrador IncidentFlow (Grupo 6) — DevOps + V&V
 ================================================================================
 
@@ -245,6 +245,30 @@ quedan a validación de esa persona antes de firmarse.
     Karina; el plan y la matriz ya están en develop.
 [ ] Captura 5.2 del tablero: pendiente de Andrea.
 
+--------------------------------------------------------------------------------
+10. FASE 9 — CIERRE DEL INFORME (02/01/2027)
+--------------------------------------------------------------------------------
+[X] PR #38 de Andrea: captura 5.2 del tablero con las tarjetas #5, #8, #10 y #11
+    en HECHO, verificada contra el mensaje de ella. Merge 7f9cf5b.
+[X] PR #40 de Kevin: capturas reales de terminal 6.1–7.3 en reemplazo de las
+    generadas, y corrección de la fila de run.sh en la Tabla 7.1, que en develop
+    había perdido las comillas invertidas y partía la tabla. Corregido también
+    «el modo de depuración». Merge 7256036.
+[X] PR #39 de Karina: §9 (576 palabras), §12 (430), Anexos C y E, plan JMeter,
+    CSV y resultados de los nueve casos de sistema y negativos. Verificado:
+    los 3 383 registros de la carga y el p95 de 163,40 ms salen de
+    statistics.json y de los CSV; los commits de los defectos existen.
+[X] Limpieza del PR #39: se eliminaron 504 archivos del informe HTML de JMeter
+    (155 312 líneas, dependencias web), se conservaron CSV y statistics.json y
+    el .gitignore evita que vuelvan. Anexo E.5 apunta a esas métricas.
+[X] Integración en el generador: §9 y §12 desde secciones-karina-9-12.txt y
+    Anexos C y E embebidos; las figuras de anexo (E.1, E.2) ahora se insertan.
+[X] Anexo D ampliado con D-20 a D-25 (tablero final, casos de sistema y
+    negativos, JMeter y las tres evidencias de Kevin).
+[X] Medición final: 29 páginas, cuerpo de 19 (límite 20), 11 334 palabras, 15
+    figuras y 29 tablas, sin notas internas.
+[ ] Release nuevo a main con §9, §12 y los anexos C y E.
+
 ================================================================================
-FIN DE LA BITÁCORA — FASES 1 A 8 (actualizada el 31/12/2026)
+FIN DE LA BITÁCORA — FASES 1 A 9 (actualizada el 02/01/2027)
 ================================================================================
